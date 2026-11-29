@@ -1,0 +1,20 @@
+---
+import { resolveLocale } from '../../i18n';
+import { t } from '../../i18n';
+
+/** Petites cartes de réussite : 1RM et exercices travaillés. */
+interface Props {}
+const locale = resolveLocale(Astro.url.pathname);
+const L = t(locale);
+---
+
+<section class="dash__milestones" aria-label={L.dashboard.kpisAria}>
+  <div class="dash__milestone">
+    <span class="dash__milestone-label">{L.dashboard.top1RM}</span>
+    <strong class="dash__milestone-value u-tabular" x-text="formatVolume(kpis.top1RM)"></strong>
+  </div>
+  <div class="dash__milestone">
+    <span class="dash__milestone-label" x-text="labels.trackedExercisesLabel"></span>
+    <strong class="dash__milestone-value u-tabular" x-text="kpis.bestPRs"></strong>
+  </div>
+</section>

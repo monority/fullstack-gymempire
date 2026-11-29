@@ -8,6 +8,7 @@ import NextSession from '../components/dashboard/NextSession.astro';
 import VolumeTrend from '../components/dashboard/VolumeTrend.astro';
 import RecentSessions from '../components/dashboard/RecentSessions.astro';
 import WeekMetrics from '../components/dashboard/WeekMetrics.astro';
+import Milestones from '../components/dashboard/Milestones.astro';
 import { t, localizedPath } from '../i18n';
 
 const locale = resolveLocale(Astro.url.pathname);
@@ -44,6 +45,8 @@ const L = t(locale);
       </div>
 
       <WeekMetrics labels={L.dashboard} />
+
+      <Milestones />
 
       <div class="dash__charts">
         <VolumeTrend />

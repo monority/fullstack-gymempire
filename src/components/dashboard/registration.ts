@@ -11,6 +11,7 @@ export function registerDashboard(): void {
       {
         ...LABELS.dashboard,
         kg: LABELS.common.kg,
+        trackedExercisesLabel: LABELS.progression.exercisePlural,
         status: {
           completed: LABELS.sessions.completed,
           inProgress: LABELS.sessions.inProgress,

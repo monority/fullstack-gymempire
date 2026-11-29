@@ -244,3 +244,38 @@ test('progression: an exercise card opens its history', async ({ page }) => {
   await card.click();
   await expect(page).toHaveURL(/\/exercises\/history\?id=e1$/);
 });
+
+test('dashboard milestones show top 1RM and trained exercises', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('muscu-auth', JSON.stringify({ email: 'e2e@test.fr', name: 'E2E' }));
+    const ex = [
+      {
+        exerciseId: 'e1',
+        name: 'Développé couché',
+        muscle: 'Pectoraux',
+        sets: [
+          {
+            exerciseId: 'e1',
+            setNumber: 1,
+            type: 'work',
+            weight: 100,
+            reps: 5,
+            completed: true,
+          },
+        ],
+      },
+    ];
+    localStorage.setItem(
+      'muscu:sessions',
+      JSON.stringify([
+        { id: 's1', name: 'Push', date: '2026-11-27', status: 'completed', exercises: ex },
+      ])
+    );
+  });
+
+  await page.goto('/');
+  const values = page.locator('.dash__milestone-value');
+  await expect(values).toHaveCount(2);
+  await expect(values.first()).toContainText('kg');
+  await expect(values.nth(1)).toHaveText('1');
+});

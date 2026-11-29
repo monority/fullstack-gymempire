@@ -41,7 +41,11 @@ export interface DashboardApp {
   sessions: Session[];
   settings: Settings;
   weeklyDone: number;
-  labels: Dictionary['dashboard'] & { kg: string; status: StatusLabels };
+  labels: Dictionary['dashboard'] & {
+    kg: string;
+    status: StatusLabels;
+    trackedExercisesLabel: string;
+  };
   localizedPath: (path: string) => string;
   formatWeightValue(kg: number): string;
   isLoading: boolean;
@@ -91,7 +95,11 @@ const DAY_LABELS = {
 };
 
 export function createDashboardApp(
-  labels: Dictionary['dashboard'] & { kg: string; status: StatusLabels },
+  labels: Dictionary['dashboard'] & {
+    kg: string;
+    status: StatusLabels;
+    trackedExercisesLabel: string;
+  },
   localizedPath: (path: string) => string,
   deps: DashboardAppDeps
 ): DashboardApp {
