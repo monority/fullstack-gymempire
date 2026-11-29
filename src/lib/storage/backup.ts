@@ -213,9 +213,10 @@ export function importAllData(snapshot: unknown): void {
 }
 
 /**
- * Wipes every muscu app key from localStorage. Settings fall back to
+ * Wipes every app data key listed in APP_DATA_KEYS. Settings fall back to
  * defaults; exercises/sessions/progress are emptied (a re-seed happens
- * lazily on the next `getExercises()` call).
+ * lazily on the next `getExercises()` call). Auth, theme, drawer state and
+ * the demo backup are intentionally preserved.
  */
 export function resetAllData(): void {
   if (typeof window === 'undefined' || !window.localStorage) return;

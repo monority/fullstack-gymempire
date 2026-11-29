@@ -12,8 +12,7 @@
  * Components render the tone as the CSS class `badge--cat-<tone>`
  * (see src/components/ui/Badge.astro). The helper stays i18n-agnostic:
  * it takes the stored key and returns a tone name; Alpine consumers
- * read it from `window.muscleHue` (exposed in AppLayout.astro, same
- * pattern as `window.trMuscle`).
+ * read it from the typed Alpine i18n store (`$store.i18n.muscleHue`).
  *
  * Unknown / custom muscles (the exercice editor allows free-text
  * muscle names) fall back to `other` → a neutral badge with no hue.

@@ -129,9 +129,9 @@ export interface Settings {
   // through the DEFAULT_SETTINGS fallback in `getSettings()`.
   reminders: ReminderSettings;
   // ── WebDAV sync ──
-  // Credentials live in localStorage only (never sent anywhere but the
-  // user-configured WebDAV host). `lastSyncAt` drives the "last sync"
-  // status line on the settings page.
+  // The password lives in sessionStorage for the tab only; URL and username
+  // are persisted so the sync form can be restored. `lastSyncAt` drives the
+  // "last sync" status line on the settings page.
   webdav: WebdavSettings;
   // ── Community benchmarks opt-in ──
   // Records INTENT only: no server exists yet, so enabling this never
