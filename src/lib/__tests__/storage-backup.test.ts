@@ -153,3 +153,16 @@ describe('exportAllData', () => {
     Object.defineProperty(window, 'localStorage', original!);
   });
 });
+
+describe('resetAllData', () => {
+  it('wipes the builder draft along with app data', async () => {
+    const { resetAllData } = await import('../storage/backup');
+    window.localStorage.setItem('muscu:builder-draft', '{"name":"Brouillon"}');
+    window.localStorage.setItem(STORAGE_KEYS.sessions, '[]');
+
+    resetAllData();
+
+    expect(window.localStorage.getItem('muscu:builder-draft')).toBeNull();
+    expect(window.localStorage.getItem(STORAGE_KEYS.sessions)).toBeNull();
+  });
+});

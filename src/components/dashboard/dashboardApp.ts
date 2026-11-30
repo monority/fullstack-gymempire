@@ -24,11 +24,7 @@ import {
   computeWeeklyActivityByDay,
   computeSessionPrimaryMuscle,
 } from '../../lib/dashboard-stats';
-import {
-  formatDateShort,
-  formatWeightValue,
-  formatVolume as formatVolumeLib,
-} from '../../lib/format';
+import { formatDateShort, formatVolume as formatVolumeLib } from '../../lib/format';
 
 export interface DashboardAppDeps {
   locale(): 'fr' | 'en';
@@ -47,7 +43,6 @@ export interface DashboardApp {
     trackedExercisesLabel: string;
   };
   localizedPath: (path: string) => string;
-  formatWeightValue(kg: number): string;
   isLoading: boolean;
   loadError: boolean;
   init(): void;
@@ -206,10 +201,6 @@ export function createDashboardApp(
         top1RM: computeTop1RM(this.sessions),
         streak: computeStreak(this.sessions),
       };
-    },
-
-    formatWeightValue(kg: number): string {
-      return formatWeightValue(kg, this.settings.unit);
     },
 
     formatVolume(kg: number): string {

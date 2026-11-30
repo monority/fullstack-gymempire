@@ -43,6 +43,7 @@ const APP_DATA_KEYS: ReadonlyArray<{ key: string }> = [
   { key: STORAGE_KEYS.settings },
   { key: STORAGE_KEYS.body },
   { key: STORAGE_KEYS.reminderNotified },
+  { key: 'muscu:builder-draft' },
 ];
 
 /**

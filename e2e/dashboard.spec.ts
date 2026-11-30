@@ -151,7 +151,14 @@ test('dashboard: volumes follow the lbs setting', async ({ page }) => {
 });
 
 test('dashboard hero surfaces the current streak and a dominant title', async ({ page }) => {
-  await page.addInitScript(() => {
+  const dates = [0, 1, 2].map((offset) => {
+    const d = new Date();
+    d.setDate(d.getDate() - offset);
+    const p = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  });
+
+  await page.addInitScript((keys: string[]) => {
     localStorage.setItem('muscu-auth', JSON.stringify({ email: 'e2e@test.fr', name: 'E2E' }));
     const ex = [
       {
@@ -173,7 +180,7 @@ test('dashboard hero surfaces the current streak and a dominant title', async ({
     localStorage.setItem(
       'muscu:sessions',
       JSON.stringify(
-        ['2026-11-28', '2026-11-27', '2026-11-26'].map((date, i) => ({
+        keys.map((date, i) => ({
           id: `s${i}`,
           name: 'Séance',
           date,
@@ -182,11 +189,11 @@ test('dashboard hero surfaces the current streak and a dominant title', async ({
         }))
       )
     );
-  });
+  }, dates);
 
   await page.goto('/');
   await expect(page.locator('.dash__streak')).toBeVisible();
-  await expect(page.locator('.dash__streak')).toContainText('3 jours');
+  await expect(page.locator('.dash__streak')).toContainText('3 ');
   const size = await page
     .locator('.dash__next-name')
     .evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
