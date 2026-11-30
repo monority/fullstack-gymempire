@@ -2,8 +2,6 @@ export default {
   title: 'UI Kit',
   description: 'Interface components, tokens and best practices.',
   secondaryText: 'Secondary text for labels and supplementary info in forms.',
-  sampleLabel: 'Label',
-  sampleValue: 'Example value',
 
   typography: 'Typography',
   typographyDesc: 'Type scale with Inter for body text and headings.',

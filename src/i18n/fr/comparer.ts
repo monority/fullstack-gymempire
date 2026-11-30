@@ -16,8 +16,6 @@ export default {
   planned: 'Planifiée',
   vs: 'vs',
   duration: 'Durée',
-  diffVolume: 'Différence de volume',
-  noComparison: 'Aucune comparaison',
   summaryTitle: 'Résumé comparatif',
   chooseSession: 'Choisir une séance…',
   pickFirst: 'Choisir la première séance',

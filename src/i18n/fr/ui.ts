@@ -3,8 +3,6 @@ export default {
   description: "Composants de l'interface, tokens et bonnes pratiques.",
   secondaryText:
     'Texte secondaire pour les labels et informations complémentaires dans les formulaires.',
-  sampleLabel: 'Libellé',
-  sampleValue: "Valeur d'exemple",
 
   typography: 'Typographie',
   typographyDesc: 'Échelle typographique avec Inter pour le corps et les titres.',

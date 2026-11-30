@@ -15,8 +15,6 @@ export default {
   planned: 'Planned',
   vs: 'vs',
   duration: 'Duration',
-  diffVolume: 'Volume difference',
-  noComparison: 'No comparison',
   summaryTitle: 'Comparison summary',
   chooseSession: 'Choose a session…',
   pickFirst: 'Choose the first session',

@@ -22,7 +22,6 @@ import timer from './timer';
 import settings from './settings';
 import login from './login';
 import ui from './ui';
-import offline from './offline';
 
 import command from './command';
 
@@ -50,7 +49,6 @@ const en: Dictionary = {
   settings,
   login,
   ui,
-  offline,
 
   command,
 };
