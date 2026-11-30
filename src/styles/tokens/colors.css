@@ -10,24 +10,32 @@
     /* Couleurs de base */
     /* Voile des overlays, identique en dark et light */
     --color-scrim: #000000;
-    --color-bg: #0f172a;
-    --color-surface: #192134;
-    --color-surface-2: #212c42;
-    --color-surface-3: #2a3852;
-    --color-text: #f8fafc;
-    --color-muted: #94a3b8;
+    --color-bg: hsl(220 8% 11%);
+    --color-surface: hsl(220 7% 15%);
+    --color-surface-2: hsl(220 6% 19%);
+    --color-surface-3: hsl(220 6% 24%);
+    --color-text: hsl(220 10% 96%);
+    --color-text-tertiary: hsl(220 5% 56%);
+    --color-muted: hsl(220 6% 68%);
     --color-accent: hsl(21 90% 48%);
     /* Texte accentue sur surfaces sombres : #EA580C trop sombre en texte. */
     --color-accent-text: #fb923c;
     --color-accent-hover: hsl(24 95% 53%);
     --color-accent-foreground: #1b1005;
-    --color-border-strong: hsl(215 25% 65% / 0.22);
+    --color-accent-subtle: color-mix(in srgb, var(--color-accent) 14%, transparent);
+    --color-accent-border: color-mix(in srgb, var(--color-accent) 35%, transparent);
+    --color-border: hsl(220 6% 60% / 0.14);
+    --color-border-subtle: hsl(220 6% 60% / 0.08);
+    --color-border-strong: hsl(220 6% 65% / 0.28);
+    --color-border-control: hsl(220 6% 65% / 0.28);
     --color-success: #10b981;
+    --color-success-subtle: color-mix(in srgb, var(--color-success) 14%, transparent);
+    --color-destructive-subtle: color-mix(in srgb, var(--color-destructive) 14%, transparent);
     --color-success-foreground: #000000;
     --color-destructive: #fca5a5;
     --color-warning: #eab308;
     --color-info: #3b82f6;
-    --color-border: hsl(215 25% 65% / 0.14);
+    --color-info-subtle: color-mix(in srgb, var(--color-info) 14%, transparent);
 
     /* Teintes des KPI */
     --color-stat-volume: hsl(158 80% 48%);
@@ -75,31 +83,43 @@
     --alpha-text-faint: hsl(0 0% 100% / 0.25);
     --alpha-highlight: hsl(0 0% 100% / 0.22);
     --alpha-inset-shadow: hsl(30 90% 20% / 0.35);
-    --shadow-1: 0 1px 2px hsl(220 30% 2% / 0.28);
-    --shadow-2: 0 12px 28px hsl(220 30% 2% / 0.22);
-    --shadow-overlay: 0 24px 48px hsl(220 30% 2% / 0.45);
+    --shadow-1: inset 0 1px 0 hsl(0 0% 100% / 0.05), 0 1px 3px hsl(220 20% 2% / 0.22);
+    --shadow-2: 0 4px 12px hsl(220 20% 2% / 0.28), 0 1px 2px hsl(220 20% 2% / 0.18);
+    --shadow-overlay: 0 24px 48px hsl(220 20% 2% / 0.45);
   }
 
   /* Thème clair : seules les couleurs changent, jamais la structure. */
   [data-theme='light'] {
     color-scheme: light;
-    --color-bg: #f5f7f5;
-    --color-surface: #ffffff;
-    --color-surface-2: #e9eee9;
-    --color-surface-3: #dde5de;
-    --color-border: #cbd5cc;
-    --color-border-strong: #aebcaf;
-    --color-text: #172018;
-    --color-text-secondary: #4c5a4e;
-    --color-muted: #647266;
+    --color-bg: hsl(220 12% 98%);
+    --color-surface: hsl(0 0% 100%);
+    --color-surface-2: hsl(220 10% 95%);
+    --color-surface-3: hsl(220 10% 91%);
+    --color-border: hsl(220 8% 78%);
+    --color-border-subtle: hsl(220 8% 88%);
+    --color-border-strong: hsl(220 8% 65%);
+    --color-border-control: hsl(220 8% 65%);
+    --color-text: hsl(220 12% 16%);
+    --color-text-secondary: hsl(220 6% 34%);
+    --color-text-tertiary: hsl(220 6% 52%);
+    --color-muted: hsl(220 7% 40%);
     --color-destructive: #dc2626;
     /* Accent plus sombre en clair : #EA580C n'atteint pas 4.5:1 sur fond clair. */
     --color-accent: #c2410c;
     --color-accent-text: #c2410c;
     --color-accent-hover: #9a3412;
     --color-accent-foreground: #ffffff;
+    --color-accent-subtle: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+    --color-accent-border: color-mix(in srgb, var(--color-accent) 32%, transparent);
     --color-success: #047857;
     --color-success-foreground: #ffffff;
+    --color-success-subtle: color-mix(in srgb, var(--color-success) 12%, var(--color-surface));
+    --color-destructive-subtle: color-mix(
+      in srgb,
+      var(--color-destructive) 10%,
+      var(--color-surface)
+    );
+    --color-info-subtle: color-mix(in srgb, var(--color-info) 10%, var(--color-surface));
     --color-stat-volume: hsl(160 84% 30%);
     --color-stat-volume-bg: hsl(160 84% 30% / 0.12);
     --color-stat-pr: hsl(270 50% 45%);
@@ -137,8 +157,8 @@
     --alpha-border: hsl(0 0% 0% / 0.14);
     --alpha-text-faint: hsl(0 0% 0% / 0.22);
     --alpha-highlight: hsl(0 0% 100% / 0);
-    --shadow-1: 0 1px 2px hsl(0 0% 0% / 0.08);
-    --shadow-2: 0 6px 14px hsl(0 0% 0% / 0.08);
+    --shadow-1: 0 1px 2px hsl(0 0% 0% / 0.06), 0 1px 1px hsl(0 0% 0% / 0.04);
+    --shadow-2: 0 4px 12px hsl(0 0% 0% / 0.08), 0 1px 2px hsl(0 0% 0% / 0.04);
     --shadow-overlay: 0 24px 48px hsl(0 0% 0% / 0.18);
   }
 }
