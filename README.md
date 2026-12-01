@@ -19,4 +19,4 @@ Local-first app with no account and no server storage. Data lives in the browser
 
 ## License
 
-All rights reserved. The code may be consulted, but copying, modifying, and redistributing it is not authorized.
+Copyright (c) 2026 Ronan Chenu. All rights reserved. See LICENSE.
