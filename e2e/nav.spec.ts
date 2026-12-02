@@ -62,6 +62,25 @@ test('accordion state survives route changes without a persisted sidebar', async
   await expect(page.locator('.sidebar')).toBeVisible();
 });
 
+test.describe('desktop shell', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('topbar does not cover the sidebar brand', async ({ page }) => {
+    await page.addInitScript(seed);
+    await page.goto('/');
+
+    const logo = page.locator('.sidebar__logo');
+    const topbar = page.locator('.topbar');
+    await expect(logo).toBeVisible();
+
+    const logoBox = await logo.boundingBox();
+    const topbarBox = await topbar.boundingBox();
+    expect(logoBox).not.toBeNull();
+    expect(topbarBox).not.toBeNull();
+    expect(topbarBox!.x).toBeGreaterThanOrEqual(logoBox!.x + logoBox!.width - 1);
+  });
+});
+
 test.describe('mobile bottom navigation', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 

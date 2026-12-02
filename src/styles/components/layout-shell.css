@@ -845,6 +845,14 @@
     }
   }
 
+  /* La règle mobile générique ci-dessus remonte après le media query desktop :
+     on réaffirme le décalage ici pour ne pas masquer le logo de la sidebar. */
+  @media (min-width: 1024px) {
+    .topbar {
+      left: var(--sidebar-width);
+    }
+  }
+
   .topbar__inner {
     display: flex;
     align-items: center;
