@@ -39,16 +39,29 @@ test('timer: the pop-out window inherits the host theme', async ({ page, context
 
   // Sans copie des feuilles de style, le document about:blank du PiP n'a
   // aucun token et le widget s'affiche en noir sur fond transparent.
+  // On compare au token vivant de la page hôte, pas à une valeur figée.
+  const hostToken = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim()
+  );
+  expect(hostToken).not.toBe('');
+
   await expect
     .poll(() =>
       pip.evaluate(() =>
         getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim()
       )
     )
-    .toBe('#0f172a');
-  const bg = await pip.evaluate(
-    () => getComputedStyle(document.querySelector('.tw') as HTMLElement).backgroundColor
-  );
-  expect(bg).toBe('rgb(15, 23, 42)');
+    .toBe(hostToken);
+
+  const colors = await pip.evaluate(() => {
+    const probe = document.createElement('div');
+    probe.style.background = 'var(--color-bg)';
+    document.body.appendChild(probe);
+    const expected = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    const widget = document.querySelector('.tw') as HTMLElement;
+    return { expected, bg: getComputedStyle(widget).backgroundColor };
+  });
+  expect(colors.bg).toBe(colors.expected);
   await pip.close();
 });

@@ -4,10 +4,7 @@ import { expect, test } from '@playwright/test';
  * Le widget est injecté dans un <style> non layeré depuis une feuille CSS
  * gouvernée. Ces assertions protègent la cascade (thèmes, états [hidden]).
  */
-for (const [theme, background] of [
-  ['dark', 'rgb(15, 23, 42)'],
-  ['light', 'rgb(245, 247, 245)'],
-] as const) {
+for (const theme of ['dark', 'light'] as const) {
   test(`timer/pop: widget styles are intact in ${theme} theme`, async ({ page }) => {
     await page.addInitScript((value) => {
       localStorage.setItem('muscu-auth', JSON.stringify({ email: 'e2e@test.fr', name: 'E2E' }));
@@ -23,15 +20,24 @@ for (const [theme, background] of [
         const el = document.querySelector(selector) as HTMLElement | null;
         return el ? getComputedStyle(el) : null;
       };
+      // Resolve the live token instead of hardcoding a palette value: the
+      // widget must follow --color-bg whatever the current design tokens are.
+      const probe = document.createElement('div');
+      probe.style.background = 'var(--color-bg)';
+      document.body.appendChild(probe);
+      const expectedBg = getComputedStyle(probe).backgroundColor;
+      probe.remove();
       return {
         bg: css('.tw')?.backgroundColor,
+        expectedBg,
         color: css('.tw')?.color,
         clockSize: css('.tw__clock')?.fontSize,
         activeTab: css('.tw__tab.is-active')?.fontWeight,
       };
     });
 
-    expect(countdown.bg).toBe(background);
+    expect(countdown.expectedBg).not.toBe('');
+    expect(countdown.bg).toBe(countdown.expectedBg);
     expect(countdown.color).not.toBe('');
     expect(Number.parseFloat(countdown.clockSize ?? '0')).toBeGreaterThan(20);
     expect(Number(countdown.activeTab)).toBeGreaterThanOrEqual(600);
