@@ -2,7 +2,7 @@
 import { registerAlpine } from '../../lib/alpine';
 import { createPrintSheetApp } from './printSheetApp';
 import { getAuth } from '../../lib/auth';
-import { t, getLocale, localizedPath, trExercise } from '../../i18n';
+import { t, getLocale, localizedPath, trExercise } from '../../i18n/client';
 
 export function registerPrintSheet(): void {
   const LABELS = t(getLocale());

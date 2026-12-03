@@ -202,7 +202,7 @@ const groupsWithActive = groups.map((g) => ({
     </script>
 
     <script>
-      import { t, getLocale } from '../i18n';
+      import { t, getLocale } from '../i18n/client';
 
       // Native number spinners are hidden in src/styles/components/stepper.css (they
       // can't be themed reliably cross-browser). Here we inject designed
@@ -317,7 +317,19 @@ const groupsWithActive = groups.map((g) => ({
       // readyState==='loading' / else boot() pattern: at module
       // execution time readyState is already 'interactive', so the
       // else branch would boot before the post-</html> listeners.)
-      document.addEventListener('DOMContentLoaded', () => Alpine.start(), { once: true });
+      document.addEventListener(
+        'DOMContentLoaded',
+        () => {
+          // Le module i18n client publie cette promesse avant son import
+          // dynamique : Alpine ne démarre qu'une fois t() utilisable.
+          Promise.resolve(window.__DICTIONARY_READY__).then(() => {
+            // Laisse les modules de registration (eux aussi en attente du
+            // dictionnaire) terminer leur évaluation avant Alpine.start().
+            window.setTimeout(() => Alpine.start(), 0);
+          });
+        },
+        { once: true }
+      );
     </script>
 
     {/* Lifecycle ClientRouter (theme, x-ignore, re-registration) — module typé, ADR-001. */}

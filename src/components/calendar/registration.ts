@@ -1,7 +1,7 @@
 /** Enregistrement Alpine extrait d'une page (ratchet script). */
 import { registerAlpine } from '../../lib/alpine';
 import { createCalendarApp } from './calendarApp';
-import { t, getLocale, localizedPath } from '../../i18n';
+import { t, getLocale, localizedPath } from '../../i18n/client';
 
 export function registerCalendar(): void {
   const LABELS = t(getLocale());

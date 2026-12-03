@@ -1,7 +1,7 @@
 /** Enregistrement Alpine extrait d'une page (ratchet script). */
 import { registerAlpine } from '../../lib/alpine';
 import { createDashboardApp } from './dashboardApp';
-import { t, getLocale, localizedPath, trMuscle } from '../../i18n';
+import { t, getLocale, localizedPath, trMuscle } from '../../i18n/client';
 
 export function registerDashboard(): void {
   const LABELS = t(getLocale());

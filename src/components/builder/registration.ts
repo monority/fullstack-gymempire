@@ -5,7 +5,7 @@ import { registerAlpine, getAlpine } from '../../lib/alpine';
 import { createSessionBuilderApp } from './sessionBuilder';
 import { pickBuilderLabels } from './builderLabels';
 import { exerciseCard } from './exerciseCard';
-import { t, getLocale, localizedPath, DATE_LOCALE } from '../../i18n';
+import { t, getLocale, localizedPath, DATE_LOCALE } from '../../i18n/client';
 
 export function registerBuilder(): void {
   const LABELS = t(getLocale());

@@ -7,7 +7,7 @@
  * The rest countdown itself lives in quickRest.ts.
  */
 
-import type { Dictionary } from '../../i18n';
+import type { Dictionary } from '../../i18n/client';
 import type { Session, SessionSet, SetType } from '../../lib/storage/types';
 import { RPE_OPTIONS } from '../../lib/storage/types';
 import { weightFromInput } from '../../lib/format';

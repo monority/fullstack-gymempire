@@ -38,3 +38,17 @@ export function dateLocale(locale: Locale): string {
 
 /** Conservé pour compatibilité des imports existants ; déprécié. */
 export const DATE_LOCALE = (): string => dateLocale(getLocale());
+
+/**
+ * Construit un chemin localisé. Sans locale explicite côté serveur, on refuse
+ * de deviner : le HTML FR/EN doit rester déterministe (ADR-010).
+ */
+export function localizedPath(path: string, locale?: Locale): string {
+  if (typeof document === 'undefined' && locale === undefined) {
+    throw new Error('localizedPath(): locale explicite requise côté serveur');
+  }
+  const resolved = locale ?? getLocale();
+  if (resolved === defaultLocale) return path;
+  if (path === '/') return `/${resolved}`;
+  return `/${resolved}${path}`;
+}

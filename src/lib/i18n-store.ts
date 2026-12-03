@@ -2,7 +2,7 @@
  * Store Alpine i18n — injection explicite des helpers de traduction.
  * Remplace les globals `window.trExercise/trMuscle/trCategory/muscleHue`.
  */
-import { getLocale, dateLocale, type Locale } from '../i18n';
+import { getLocale, dateLocale, type Locale } from '../i18n/locale';
 import {
   EXERCISE_NAMES_EN,
   MUSCLES_EN,

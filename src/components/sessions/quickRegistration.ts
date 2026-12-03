@@ -1,5 +1,5 @@
 /** Enregistrement Alpine extrait d'une page (ratchet script). */
-import { t, getLocale, localizedPath } from '../../i18n';
+import { t, getLocale, localizedPath } from '../../i18n/client';
 import { getSessions, saveSession, updateSession } from '../../lib/storage/sessions';
 import { getSettings } from '../../lib/storage/settings';
 import { getRestTime } from '../../lib/rest-times';

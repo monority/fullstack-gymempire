@@ -148,7 +148,7 @@ import Icon from '../components/ui/Icon.astro';
 
 <script>
   import { registerAlpine } from '../lib/alpine';
-  import { t, getLocale } from '../i18n';
+  import { t, getLocale } from '../i18n/client';
   import { createPlateCalculator } from '../components/calculator/plateCalculator';
 
   const LABELS = t(getLocale()).calculateur;

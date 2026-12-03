@@ -1,5 +1,5 @@
 import { getAlpine, registerAlpine } from '../../lib/alpine';
-import { t, getLocale, localizedPath, trExercise, trMuscle, dateLocale } from '../../i18n';
+import { t, getLocale, localizedPath, trExercise, trMuscle, dateLocale } from '../../i18n/client';
 import { getExercises } from '../../lib/storage/exercises';
 import { getSessions } from '../../lib/storage/sessions';
 import { normalize } from '../../lib/text';

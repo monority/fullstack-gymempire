@@ -3,7 +3,7 @@
  * `window`, le dialogue d'impression et la locale sont injectés.
  */
 
-import { dateLocale } from '../../i18n';
+import { dateLocale } from '../../i18n/client';
 import { getSessionById } from '../../lib/storage/sessions';
 import { formatSetRpe } from '../../lib/workout-helpers';
 import type {

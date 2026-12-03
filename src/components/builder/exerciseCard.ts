@@ -17,7 +17,7 @@ function builderLabels(): I18nStore['builderLabels'] {
 
 import { suggestLoadSuggestion } from '../../lib/mrv';
 import { currentUnit, formatWeightValue, weightFromInput } from '../../lib/format';
-import { getLocale, t } from '../../i18n';
+import { getLocale, t } from '../../i18n/client';
 import {
   formatExerciseSummary,
   generateWarmupSets,

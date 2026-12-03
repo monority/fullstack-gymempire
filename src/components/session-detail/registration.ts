@@ -2,7 +2,7 @@
 import { singleton as uiStore } from '../../lib/ui-store';
 import { registerAlpine } from '../../lib/alpine';
 import { createSessionDetailApp, buildSessionDetailLabels } from './sessionDetailApp';
-import { t, getLocale, localizedPath, trExercise } from '../../i18n';
+import { t, getLocale, localizedPath, trExercise } from '../../i18n/client';
 
 export function registerSessionDetail(): void {
   const LABELS = t(getLocale());

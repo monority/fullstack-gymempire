@@ -1,6 +1,6 @@
 /** Logique Alpine de la page Statistiques — extraite de stats.astro (P3). */
 import type { Dictionary } from '../../i18n/types';
-import { trExercise, trMuscle } from '../../i18n';
+import { trExercise, trMuscle } from '../../i18n/client';
 import { formatDateShort, formatNumber, formatWeightValue } from '../../lib/format';
 import type { WeightUnit } from '../../lib/storage/types';
 import { cssVar, cssVarAlpha } from '../../lib/css-var';

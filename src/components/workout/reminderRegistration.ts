@@ -4,7 +4,7 @@ import { getSettings, updateSettings } from '../../lib/storage/settings';
 import { getSessions } from '../../lib/storage/sessions';
 import { getStore, setStore } from '../../lib/storage/store';
 import { STORAGE_KEYS } from '../../lib/storage/defaults';
-import { t, getLocale } from '../../i18n';
+import { t, getLocale } from '../../i18n/client';
 import { singleton as uiStore } from '../../lib/ui-store';
 import { createReminderSettings, type ReminderDeps } from './reminderSettings';
 

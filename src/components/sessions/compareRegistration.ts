@@ -1,7 +1,7 @@
 /** Enregistrement Alpine extrait d'une page (ratchet script). */
 import { registerAlpine } from '../../lib/alpine';
 import { createComparisonApp } from './compareApp';
-import { t, getLocale } from '../../i18n';
+import { t, getLocale } from '../../i18n/client';
 
 export function registerCompare(): void {
   const LABELS = t(getLocale());

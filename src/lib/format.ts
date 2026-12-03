@@ -6,7 +6,7 @@ import { parseLocalDate } from './date';
  * implementations across pages into a single source of truth.
  */
 
-import { DATE_LOCALE } from '../i18n';
+import { DATE_LOCALE } from '../i18n/locale';
 import { getSettings } from './storage/settings';
 import {
   roundForUnit,

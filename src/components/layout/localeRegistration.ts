@@ -1,6 +1,6 @@
 /** Enregistrement Alpine extrait du header (ratchet script). */
 import { registerAlpine } from '../../lib/alpine';
-import { t, getLocale } from '../../i18n';
+import { t, getLocale } from '../../i18n/client';
 import { createLocaleApp } from './localeApp';
 
 export function registerLocale(): void {

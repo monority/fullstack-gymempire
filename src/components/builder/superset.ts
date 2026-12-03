@@ -10,7 +10,7 @@ import {
   supersetChain,
   type BuilderExercise,
 } from '../../lib/session-builder-stats';
-import { trExercise } from '../../i18n';
+import { trExercise } from '../../i18n/client';
 
 export function availableSupersetIds(exercises: BuilderExercise[]): number[] {
   return getSupersetIds(exercises);

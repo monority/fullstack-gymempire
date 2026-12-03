@@ -2,7 +2,7 @@
 import { singleton as uiStore } from '../../lib/ui-store';
 import { registerAlpine } from '../../lib/alpine';
 import { createExercisesApp, buildExercisesLabels } from './exercisesApp';
-import { t, getLocale, localizedPath, DATE_LOCALE } from '../../i18n';
+import { t, getLocale, localizedPath, DATE_LOCALE } from '../../i18n/client';
 import { icons } from '../../lib/icons';
 
 export function registerExercises(): void {

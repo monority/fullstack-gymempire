@@ -162,7 +162,7 @@ const L = t(locale);
 <script>
   import { createProgressionApp } from '../../components/progression/progressionApp';
   import { registerAlpine } from '../../lib/alpine';
-  import { localizedPath } from '../../i18n';
+  import { localizedPath } from '../../i18n/locale';
 
   registerAlpine('progressionApp', () => createProgressionApp(localizedPath));
 </script>
