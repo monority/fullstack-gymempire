@@ -66,6 +66,3 @@
 
 /* 6. Overrides — exceptions documentées (doit rester quasi vide) */
 @import './overrides.css';
-
-/* Page autonome (calculatrice) — isolée, importée en dernier. */
-@import './calculator.css';

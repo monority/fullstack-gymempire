@@ -1,6 +1,6 @@
 /**
  * Styles de la calculatrice — objets .calc__ (aucun conflit hors page).
- * Couche CSS : `components`. Importée une seule fois par global.css.
+ * Couche CSS : `components`. Importée uniquement par la route calculatrice.
  */
 @layer components {
   /* ── Layout ── */
