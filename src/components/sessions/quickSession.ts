@@ -14,6 +14,15 @@ import { weightFromInput } from '../../lib/format';
 import { undoLastCompletedSet } from '../../lib/session-utils';
 import { createRestTimer, type RestTimer } from './quickRest';
 import {
+  installQuickSessionKeyboard,
+  type QuickSessionKeyboardActions,
+} from '../../lib/quick-session-keyboard';
+import {
+  requestScreenWakeLock,
+  releaseScreenWakeLock,
+  type ScreenWakeLock,
+} from '../../lib/wake-lock';
+import {
   formatWeightValue,
   formatDuration,
   formatRestTime,
@@ -27,6 +36,36 @@ import {
   completionTitle as completionTitleFn,
   completionMessage as completionMessageFn,
 } from '../../lib/quick-session-stats';
+
+interface QuickSessionKeyboardHost {
+  state: QuickSessionKeyboardActions['state'];
+  isResting: boolean;
+  skipRest(): void;
+  completeSet(): void;
+  nextSet(): void;
+  prevSet(): void;
+  reset(): void;
+}
+
+function keyboardActions(
+  host: QuickSessionKeyboardHost,
+  exit: () => void
+): QuickSessionKeyboardActions {
+  return {
+    get state() {
+      return host.state;
+    },
+    get isResting() {
+      return host.isResting;
+    },
+    skipRest: () => host.skipRest(),
+    completeSet: () => host.completeSet(),
+    nextSet: () => host.nextSet(),
+    prevSet: () => host.prevSet(),
+    reset: () => host.reset(),
+    exit,
+  };
+}
 
 export interface QuickSessionStorage {
   getSessions: () => Session[];
@@ -74,12 +113,12 @@ export function createQuickSession(deps: QuickSessionDeps) {
 
     restRemaining: 0,
 
-    wakeLock: null as any,
+    wakeLock: null as ScreenWakeLock | null,
 
     _touchStartX: 0,
     _touchStartY: 0,
 
-    _keyHandler: null as ((e: KeyboardEvent) => void) | null,
+    _cleanupKeyboard: null as (() => void) | null,
     _visibilityHandler: null as (() => void) | null,
     _previousCache: null as null | { key: string; value: string },
 
@@ -119,9 +158,9 @@ export function createQuickSession(deps: QuickSessionDeps) {
         this._visibilityHandler = null;
       }
       this._rest?.stop();
-      if (this._keyHandler) {
-        window.removeEventListener('keydown', this._keyHandler);
-        this._keyHandler = null;
+      if (this._cleanupKeyboard) {
+        this._cleanupKeyboard();
+        this._cleanupKeyboard = null;
       }
       this._releaseWakeLock();
     },
@@ -467,62 +506,17 @@ export function createQuickSession(deps: QuickSessionDeps) {
     },
 
     _installKeyboard() {
-      this._keyHandler = (e: KeyboardEvent) => {
-        const target = e.target as HTMLElement | null;
-        if (
-          target &&
-          (target.tagName === 'INPUT' ||
-            target.tagName === 'TEXTAREA' ||
-            target.tagName === 'SELECT')
-        ) {
-          return;
-        }
-        if (this.state === 'working') {
-          if (this.isResting && (e.key === ' ' || e.key === 'Enter')) {
-            e.preventDefault();
-            this.skipRest();
-          } else if (e.key === ' ' || e.key === 'Enter') {
-            e.preventDefault();
-            this.completeSet();
-          } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-            e.preventDefault();
-            this.nextSet();
-          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-            e.preventDefault();
-            this.prevSet();
-          }
-        } else if (this.state === 'selecting' || this.state === 'completed') {
-          if (e.key === 'Escape') {
-            if (this.state === 'completed') this.reset();
-            else deps.navigate(deps.sessionsHref);
-          }
-        }
-      };
-      window.addEventListener('keydown', this._keyHandler);
+      this._cleanupKeyboard = installQuickSessionKeyboard(
+        keyboardActions(this, () => deps.navigate(deps.sessionsHref))
+      );
     },
 
     async _requestWakeLock(): Promise<void> {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const nav = navigator as any;
-      if (!nav.wakeLock || typeof nav.wakeLock.request !== 'function') {
-        return;
-      }
-      try {
-        this.wakeLock = await nav.wakeLock.request('screen');
-      } catch {
-        // Permission denied, no user activation, or insecure context.
-      }
+      this.wakeLock = await requestScreenWakeLock();
     },
 
     _releaseWakeLock() {
-      try {
-        if (this.wakeLock && typeof this.wakeLock.release === 'function') {
-          this.wakeLock.release();
-        }
-      } catch {
-        // ignore
-      }
-      this.wakeLock = null;
+      this.wakeLock = releaseScreenWakeLock(this.wakeLock);
     },
 
     setsShortLabel: labels.setsShort,

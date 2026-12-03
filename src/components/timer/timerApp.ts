@@ -16,6 +16,7 @@ import {
 import { playBeep } from '../../lib/sound';
 import { formatTime, formatShort, formatStopwatch } from '../../lib/timer-format';
 import { installTimerKeyboard } from '../../lib/timer-input';
+import { copyHostStyles, hostBackgroundValue } from '../../lib/timer-pip';
 import {
   createCountdown,
   createStopwatch,
@@ -298,25 +299,9 @@ export function createTimerApp(deps: TimerAppDeps): TimerApp {
         document.documentElement.getAttribute('data-theme') || 'dark'
       );
       // Une fenêtre Picture-in-Picture est un document about:blank : elle ne
-      // reçoit aucune feuille de style. Le widget utilise les tokens --color-*
-      // / --alpha-* / --radius-* de global.css ; sans copie, ils n'existent pas
-      // et l'affichage diffère totalement de la page principale.
-      for (const sheet of Array.from(document.styleSheets)) {
-        try {
-          const rules = Array.from(sheet.cssRules)
-            .map((rule) => rule.cssText)
-            .join('\n');
-          if (!rules) continue;
-          const style = doc.createElement('style');
-          style.textContent = rules;
-          doc.head.appendChild(style);
-        } catch {
-          // Feuille cross-origin : ses règles ne sont pas exposées, on ignore.
-        }
-      }
-      const bodyBg =
-        getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim() ||
-        '#0d0d0d';
+      // reçoit aucune feuille de style. On copie donc celles de la page hôte.
+      copyHostStyles(document, doc);
+      const bodyBg = hostBackgroundValue(document);
       doc.body.style.cssText = 'margin:0;background:' + bodyBg + ';overflow:hidden';
       const root = doc.createElement('div');
       root.id = 'tw-mount';
