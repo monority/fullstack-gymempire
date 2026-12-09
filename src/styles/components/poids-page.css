@@ -112,7 +112,7 @@
       grid-template-columns: repeat(3, 1fr);
     }
 
-    :global(.poids__stat:nth-child(even)) {
+    .poids__stat:nth-child(even) {
       border-left: 1px solid var(--color-border);
     }
   }
