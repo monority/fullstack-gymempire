@@ -5,10 +5,13 @@
 @layer components {
   .input {
     width: 100%;
-    background-color: var(--color-surface-2);
-    border: 1px solid var(--color-border-control);
-    border-radius: var(--radius-sm);
+    min-height: var(--control-height-md);
+    padding: var(--control-pad-y) var(--control-pad-x);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
     color: var(--color-text);
+    font-variant-numeric: tabular-nums;
     outline: none;
     transition:
       border-color var(--transition-fast),
@@ -29,25 +32,27 @@
   }
 
   .input--sm {
-    height: 4.4rem;
-    padding: 0 1rem;
+    min-height: var(--control-height-sm);
+    height: var(--control-height-sm);
+    padding: 0 var(--control-pad-x);
     font-size: 1.3rem;
   }
 
   .input--md {
-    min-height: 4.4rem;
-    padding: 0.8rem 1.2rem;
+    min-height: var(--control-height-md);
+    padding: var(--control-pad-y) var(--control-pad-x);
     font-size: 1.4rem;
   }
 
   .input--lg {
-    height: 5.2rem;
-    padding: 0 1.6rem;
+    min-height: var(--control-height-lg);
+    height: var(--control-height-lg);
+    padding: 0 var(--control-pad-x);
     font-size: 1.5rem;
   }
 
   .input::placeholder {
-    color: var(--alpha-text-faint);
+    color: var(--color-text-tertiary);
   }
 
   .input:disabled {
@@ -66,14 +71,15 @@
 
   .select {
     width: 100%;
-    min-height: 4.4rem;
-    padding: 0.8rem 3.6rem 0.8rem 1.2rem;
-    background-color: var(--color-surface-2);
-    border: 1px solid var(--color-border-control);
-    border-radius: var(--radius-sm);
+    min-height: var(--control-height-md);
+    padding: var(--control-pad-y) 3.6rem var(--control-pad-y) var(--control-pad-x);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
     color: var(--color-text);
     font-family: var(--font-body);
     font-size: 1.4rem;
+    font-variant-numeric: tabular-nums;
     outline: none;
     appearance: none;
     cursor: pointer;
@@ -117,8 +123,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.8rem;
-    min-height: 4.4rem;
-    min-width: 4.4rem;
+    min-height: var(--control-height-md);
+    min-width: var(--control-height-md);
     padding: 0.8rem 0.8rem 0.8rem 0.4rem;
     cursor: pointer;
     user-select: none;
@@ -145,21 +151,21 @@
     justify-content: center;
     width: 2.2rem;
     height: 2.2rem;
-    border: 1px solid var(--color-border);
-    border-radius: 5px;
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-xs);
     background: transparent;
     transition:
-      background-color 200ms ease,
-      border-color 200ms ease,
-      box-shadow 200ms ease;
+      background-color var(--transition-base),
+      border-color var(--transition-base),
+      box-shadow var(--transition-base);
   }
 
   .checkbox__check {
     width: 1.4rem;
     height: 1.4rem;
-    color: white;
+    color: var(--color-accent-foreground);
     opacity: 0;
-    transition: opacity 200ms ease;
+    transition: opacity var(--transition-base);
   }
 
   .checkbox__text {
@@ -199,7 +205,7 @@
     align-items: center;
     gap: 0.8rem;
     cursor: pointer;
-    min-height: 4.4rem;
+    min-height: var(--control-height-md);
   }
   .toggle-wrapper.disabled {
     opacity: 0.5;

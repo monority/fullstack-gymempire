@@ -1,0 +1,42 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { t, type Locale } from '../../i18n';
+import BrandMark from '../ui/BrandMark.astro';
+import LocaleSwitch from '../ui/LocaleSwitch.astro';
+import ThemeToggle from '../ui/ThemeToggle.astro';
+
+interface Props extends HTMLAttributes<'header'> {
+  locale: Locale;
+  class?: string;
+}
+
+const { locale, class: className = '', ...rest } = Astro.props;
+const L = t(locale);
+const initialLocaleAria = `${L.layout.switchLocale} : ${locale === 'en' ? L.layout.langFr : L.layout.langEn}`;
+---
+
+<header class:list={['login-header', className]} {...rest}>
+  <div class="login-header__inner">
+    <BrandMark class="login-header__wordmark" />
+
+    <div class="login-header__actions">
+      <ThemeToggle
+        class="login-header__theme"
+        lightLabelExpr="labels.switchToLight"
+        darkLabelExpr="labels.switchToDark"
+        initialLabel={L.layout.switchToDark}
+      />
+
+      <LocaleSwitch
+        locale={locale}
+        variant="pill"
+        optClass="login-header__lang-opt"
+        class="login-header__lang"
+        @click="toggleLocale()"
+        aria-label={initialLocaleAria}
+        :aria-label="labels.switchLocaleAria + ' : ' + langTarget"
+        title={L.layout.switchLocale}
+      />
+    </div>
+  </div>
+</header>

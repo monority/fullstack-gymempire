@@ -10,6 +10,9 @@ import {
   hasWorkingWeight,
   generateWarmupRows,
   formatCountLabel,
+  computeBestRecords,
+  computeExistingMuscles,
+  isCustomExercise,
   CUSTOM_MUSCLE,
   DEFAULT_MUSCLES,
 } from '../exercises-stats';
@@ -238,5 +241,80 @@ describe('formatCountLabel', () => {
 
   it('uses plural for 2+', () => {
     expect(formatCountLabel(5, 'exercice', 'exercices')).toBe('5 exercices');
+  });
+});
+
+describe('computeBestRecords', () => {
+  it('picks best completed working set by estimated 1RM and ignores incomplete sets', () => {
+    const sessions: Session[] = [
+      {
+        id: 's1',
+        name: 'Push',
+        date: '2026-01-01',
+        status: 'completed',
+        exercises: [
+          {
+            exerciseId: 'e1',
+            name: 'Bench',
+            muscle: 'Pectoraux',
+            sets: [
+              {
+                exerciseId: 'e1',
+                setNumber: 1,
+                weight: 80,
+                reps: 8,
+                type: 'work',
+                completed: true,
+              },
+              {
+                exerciseId: 'e1',
+                setNumber: 2,
+                weight: 100,
+                reps: 5,
+                type: 'work',
+                completed: true,
+              },
+              {
+                exerciseId: 'e1',
+                setNumber: 3,
+                weight: 150,
+                reps: 1,
+                type: 'work',
+                completed: false,
+              },
+            ],
+          },
+        ],
+      },
+    ];
+    const records = computeBestRecords(sessions);
+    expect(records['e1'].weight).toBe(100);
+    expect(records['e1'].reps).toBe(5);
+  });
+});
+
+describe('computeExistingMuscles & isCustomExercise', () => {
+  it('derives sorted unique muscles present in catalog', () => {
+    const list = [
+      makeExercise({ muscle: 'Pectoraux' }),
+      makeExercise({ id: 'e2', muscle: 'Dos' }),
+      makeExercise({ id: 'e3', muscle: 'Dos' }),
+    ];
+    expect(computeExistingMuscles(list)).toEqual(['Dos', 'Pectoraux']);
+  });
+
+  it('distinguishes default exercises from custom ones', () => {
+    expect(isCustomExercise({ name: 'Développé couché barre', muscle: 'Pectoraux' })).toBe(false);
+    expect(isCustomExercise({ name: 'Mon Exo Perso', muscle: 'Pectoraux' })).toBe(true);
+  });
+
+  it('matches translated exercise names in filterExercises', () => {
+    const list = [makeExercise({ name: 'Développé couché barre', muscle: 'Pectoraux' })];
+    const result = filterExercises(list, {
+      search: 'barbell bench',
+      muscle: '',
+      translateName: (n) => (n === 'Développé couché barre' ? 'Barbell Bench Press' : n),
+    });
+    expect(result).toHaveLength(1);
   });
 });

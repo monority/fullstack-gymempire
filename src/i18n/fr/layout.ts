@@ -7,6 +7,7 @@ export default {
   searchAria: 'Rechercher',
   searchPlaceholder: 'Rechercher…',
   signedInAs: 'Connecté en tant que',
+  signIn: 'Se connecter',
   logoutAria: 'Se déconnecter',
   logout: 'Déconnexion',
   switchToLight: 'Passer au thème clair',
@@ -19,4 +20,15 @@ export default {
   appTagline: 'Application de musculation',
   demoBanner:
     'Compte démo · données fictives · lecture seule — les modifications ne sont pas enregistrées.',
+  dockWorkout: 'Séance',
+  dockExercises: 'Exercices',
+  dockProgress: 'Suivi',
+  toolsGroupLabel: 'Outils',
+  preferencesGroupLabel: 'Préférences',
+  quickRestTitle: 'Repos rapide',
+  backToHome: 'Accueil',
+  fullTimer: 'Minuteur complet',
+  fullTimerLink: 'Minuteur complet →',
+  sessionsHistory: 'Historique des séances',
+  langBadge: 'FR / EN',
 };

@@ -1,0 +1,99 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { localizedPath, resolveLocale, t } from '../../i18n';
+import Icon from '../ui/Icon.astro';
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string;
+}
+
+const { class: className = '', ...rest } = Astro.props;
+const locale = resolveLocale(Astro.url.pathname);
+const L = t(locale);
+
+const presets = [
+  { seconds: 45, label: '45s' },
+  { seconds: 60, label: '1m' },
+  { seconds: 90, label: '1m30' },
+  { seconds: 120, label: '2m' },
+] as const;
+---
+
+<div
+  class:list={['quick-rest-sheet', className]}
+  id="timer-sheet"
+  role="dialog"
+  aria-label={L.layout.quickRestTitle}
+  x-data="quickRestApp()"
+  x-init="init()"
+  :hidden="!open"
+  @keydown.escape.window="closeSheet()"
+  @click.outside="if (!$event.target.closest('#global-timer-btn')) closeSheet()"
+  hidden
+  x-cloak
+  {...rest}
+>
+  <div class="quick-rest-sheet__head">
+    <span class="quick-rest-sheet__title">{L.layout.quickRestTitle}</span>
+    <button
+      type="button"
+      class="quick-rest-sheet__close"
+      @click="closeSheet()"
+      aria-label={L.common.close}
+    >
+      <Icon name="closeX" size={16} />
+    </button>
+  </div>
+
+  <div class="quick-rest-sheet__clock u-tabular" x-text="formatted">
+    01:30
+  </div>
+
+  <div class="quick-rest-sheet__presets" role="group" aria-label={L.timer.presetsAria}>
+    {presets.map((preset) => (
+      <button
+        type="button"
+        class="quick-rest-sheet__preset"
+        :class={`{ 'is-active': activePreset === ${preset.seconds} }`}
+        @click={`selectPreset(${preset.seconds})`}
+      >
+        {preset.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="quick-rest-sheet__actions">
+    <button
+      type="button"
+      class="quick-rest-sheet__btn"
+      aria-label={L.timer.reduce15}
+      @click="adjust(-15)"
+    >
+      -15s
+    </button>
+    <button
+      type="button"
+      class="quick-rest-sheet__btn quick-rest-sheet__btn--primary"
+      @click="toggleRun()"
+      x-text="runLabel"
+    >
+      {L.timer.start}
+    </button>
+    <button
+      type="button"
+      class="quick-rest-sheet__btn"
+      aria-label={L.timer.increase15}
+      @click="adjust(15)"
+    >
+      +15s
+    </button>
+  </div>
+
+  <a
+    class="quick-rest-sheet__footer-link"
+    href={localizedPath('/timer', locale)}
+    @click="closeSheet()"
+  >
+    {L.layout.fullTimerLink}
+  </a>
+</div>

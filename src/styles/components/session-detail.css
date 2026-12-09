@@ -7,6 +7,8 @@
     display: flex;
     flex-direction: column;
     gap: 1.4rem;
+    padding: 1.8rem 0;
+    border-top: 1px solid var(--color-border);
   }
 
   .exo-row__head {
@@ -20,7 +22,7 @@
   .exo-row__name {
     font-family: var(--font-display);
     font-size: 1.9rem;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--color-text);
     line-height: 1.2;
   }
@@ -78,22 +80,27 @@
 
   .exo-row--g1 {
     background-color: color-mix(in srgb, var(--color-superset-g1) 6%, transparent);
+    padding-inline: 1.2rem;
   }
 
   .exo-row--g2 {
     background-color: color-mix(in srgb, var(--color-superset-g2) 6%, transparent);
+    padding-inline: 1.2rem;
   }
 
   .exo-row--g3 {
     background-color: color-mix(in srgb, var(--color-superset-g3) 6%, transparent);
+    padding-inline: 1.2rem;
   }
 
   .exo-row--g4 {
     background-color: color-mix(in srgb, var(--color-superset-g4) 6%, transparent);
+    padding-inline: 1.2rem;
   }
 
   .exo-row--g5 {
     background-color: color-mix(in srgb, var(--color-superset-g5) 6%, transparent);
+    padding-inline: 1.2rem;
   }
 
   /* ── Per-exercise header actions ── */
@@ -143,15 +150,14 @@
   }
 
   .exo-row__table thead th {
-    background-color: var(--color-surface-3);
+    background-color: transparent;
     color: var(--color-muted);
-    font-family: var(--font-display);
-    font-size: 1.1rem;
-    font-weight: 700;
-
-    letter-spacing: 0.14em;
+    font-family: var(--font-body);
+    font-size: 1.2rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
     text-align: left;
-    padding: 1.2rem 1.4rem;
+    padding: 1rem 1.4rem;
     border-bottom: 1px solid var(--color-border);
     white-space: nowrap;
   }
@@ -168,10 +174,6 @@
 
   .exo-row__table tbody tr:last-child td {
     border-bottom: none;
-  }
-
-  .exo-row__table tbody tr:nth-child(even) {
-    background-color: var(--color-surface-2);
   }
 
   .exo-row__tr.is-completed {
@@ -276,25 +278,21 @@
     display: flex;
     align-items: flex-start;
     gap: 1.4rem;
-    padding: 1.8rem 2rem;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--color-border);
-    background-color: var(--color-surface-2);
+    padding: 0.4rem 0 0.4rem 1.6rem;
+    border-left: 2px solid var(--color-border);
+    background-color: transparent;
   }
 
   .suggestion--up {
-    background-color: color-mix(in srgb, var(--color-success) 8%, var(--color-surface-2));
-    border-color: color-mix(in srgb, var(--color-success) 40%, transparent);
+    border-left-color: var(--color-success);
   }
 
   .suggestion--maintain {
-    background-color: var(--alpha-bg-subtle);
-    border-color: var(--color-border);
+    border-left-color: var(--color-border);
   }
 
   .suggestion--down {
-    background-color: color-mix(in srgb, var(--color-warning) 8%, var(--color-surface-2));
-    border-color: color-mix(in srgb, var(--color-warning) 40%, transparent);
+    border-left-color: var(--color-warning);
   }
 
   .suggestion__icon {
@@ -340,7 +338,7 @@
   .suggestion__headline {
     font-family: var(--font-display);
     font-size: 1.8rem;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--color-text);
     line-height: 1.2;
   }
@@ -465,8 +463,12 @@
     display: inline-flex;
     align-items: center;
     gap: 0.8rem;
-    height: 4.2rem;
+    height: 4rem;
     padding: 0 1.4rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    color: var(--color-text);
   }
 
   .notes__mood-icon {
@@ -474,6 +476,7 @@
     align-items: center;
     justify-content: center;
     line-height: 1;
+    color: var(--color-muted);
   }
 
   .notes__mood-icon svg {
@@ -481,49 +484,16 @@
   }
 
   .notes__mood-label {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: 1.3rem;
-    font-weight: 700;
-
-    letter-spacing: 0.1em;
+    font-weight: 500;
     color: var(--color-text);
-  }
-
-  .notes__mood--great {
-    background-color: color-mix(in srgb, var(--color-success) 12%, transparent);
-    border-color: color-mix(in srgb, var(--color-success) 40%, transparent);
-    color: var(--color-success);
-  }
-
-  .notes__mood--good {
-    background-color: var(--color-stat-sessions-bg);
-    border-color: color-mix(in srgb, var(--color-stat-sessions) 35%, transparent);
-    color: var(--color-stat-sessions);
-  }
-
-  .notes__mood--ok {
-    background-color: color-mix(in srgb, var(--color-warning) 10%, transparent);
-    border-color: color-mix(in srgb, var(--color-warning) 32%, transparent);
-    color: var(--color-warning);
-  }
-
-  .notes__mood--tired {
-    background-color: var(--color-superset-g1-bg);
-    border-color: color-mix(in srgb, var(--color-superset-g1) 40%, transparent);
-    color: var(--color-superset-g1);
-  }
-
-  .notes__mood--bad {
-    background-color: color-mix(in srgb, var(--color-destructive) 12%, transparent);
-    border-color: color-mix(in srgb, var(--color-destructive) 40%, transparent);
-    color: var(--color-destructive);
   }
 
   /* ── Free text ── */
   .notes__text {
     margin: 0;
-    padding: 1.2rem 1.4rem;
-
+    padding: 0;
     color: var(--color-text);
     font-size: 1.4rem;
     line-height: 1.6;
@@ -565,15 +535,15 @@
     justify-content: center;
     gap: 0.6rem;
     min-height: 4.4rem;
-    padding: 0 1.2rem;
+    padding: 0 1.4rem;
     background-color: var(--color-surface);
     color: var(--color-muted);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-pill);
     font-family: var(--font-body);
     font-size: 1.3rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
+    font-weight: 600;
+    letter-spacing: 0.01em;
     line-height: 1;
     cursor: pointer;
     transition:

@@ -1,0 +1,30 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { localizedPath, type Locale } from '../../i18n';
+import type { Dictionary } from '../../i18n/types';
+
+interface Props extends HTMLAttributes<'nav'> {
+  locale: Locale;
+  labels: Dictionary['progression'];
+  navLabels: Dictionary['nav'];
+  class?: string;
+}
+
+const { locale, labels, navLabels, class: className = '', ...rest } = Astro.props;
+
+const links = [
+  { href: localizedPath('/progression/poids', locale), label: navLabels.poidsMesures },
+  { href: localizedPath('/progression/records', locale), label: navLabels.records },
+  { href: localizedPath('/progression/stats', locale), label: navLabels.statistiques },
+  { href: localizedPath('/calendar', locale), label: navLabels.calendrier },
+  { href: localizedPath('/sessions', locale), label: labels.fullHistory },
+] as const;
+---
+
+<nav class:list={['prog-sublinks', className]} aria-label={labels.detailedViewsAria} {...rest}>
+  {links.map((link) => (
+    <a class="prog-sublinks__item" href={link.href}>
+      {link.label}
+    </a>
+  ))}
+</nav>

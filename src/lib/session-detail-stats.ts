@@ -172,3 +172,60 @@ export function fatigueLabel(level: number | undefined | null, labels: FatigueLa
   if (level === 4) return labels.tired;
   return labels.exhausted;
 }
+
+export interface SessionShareTextOptions {
+  labels: {
+    exercises: string;
+    sets: string;
+    volume: string;
+    duration?: string;
+    setSingular: string;
+    setPlural: string;
+    shareFooter?: string;
+  };
+  formatDate?: (iso: string) => string;
+  formatVolume?: (kg: number) => string;
+  formatDuration?: (seconds: number) => string;
+  trExercise?: (name: string) => string;
+}
+
+/** Format a clean plain-text summary of a session for clipboard or native sharing. */
+export function formatSessionShareText(
+  session: Session | null,
+  opts: SessionShareTextOptions
+): string {
+  if (!session) return '';
+  const { labels, formatDate, formatVolume, formatDuration, trExercise } = opts;
+  const dateStr = formatDate ? formatDate(session.date) : session.date;
+  const totalSets = computeTotalSets(session);
+  const totalVolume = computeSessionTotalVolume(session);
+  const volumeStr = formatVolume ? formatVolume(totalVolume) : `${totalVolume} kg`;
+
+  const lines: string[] = [
+    session.name,
+    dateStr,
+    '',
+    `${labels.exercises}: ${session.exercises.length} · ${labels.sets}: ${totalSets} · ${labels.volume}: ${volumeStr}`,
+  ];
+
+  if (session.duration && session.duration > 0 && formatDuration) {
+    const durStr = formatDuration(session.duration);
+    lines.push(labels.duration ? `${labels.duration}: ${durStr}` : durStr);
+  }
+
+  if (session.exercises.length > 0) {
+    lines.push('');
+    for (const ex of session.exercises) {
+      const name = trExercise ? trExercise(ex.name) : ex.name;
+      const n = ex.sets.length;
+      const unit = n > 1 ? labels.setPlural : labels.setSingular;
+      lines.push(`• ${name} — ${n} ${unit}`);
+    }
+  }
+
+  if (labels.shareFooter) {
+    lines.push('', labels.shareFooter);
+  }
+
+  return lines.join('\n');
+}

@@ -4,136 +4,128 @@ import { resolveLocale } from '../../i18n';
 /** Composant sans props — contrat explicite (ratchet CSS). */
 interface Props {}
 import { t } from '../../i18n';
-import Card from '../ui/Card.astro';
-import CardHeader from '../ui/CardHeader.astro';
-import CardTitle from '../ui/CardTitle.astro';
-import CardContent from '../ui/CardContent.astro';
 import Icon from '../ui/Icon.astro';
 const locale = resolveLocale(Astro.url.pathname);
 const L = t(locale);
 ---
 
 <div data-advanced-only>
-  <Card>
-    <CardHeader>
-      <CardTitle>{L.builder.notesTitle}</CardTitle>
-    </CardHeader>
-    <CardContent>
-      <div class="create__notes">
-        <div class="create__field">
-          <div class="create__field-row">
-            <label for="ses-rpe" class="create__label">
-              {L.builder.rpe}
-            </label>
-            <span class="rpe-value" :class="'tone--' + rpeTone" x-text="sessionRpe ?? '—'"></span>
-          </div>
-          <div class="create__rpe-slider">
-            <input
-              id="ses-rpe"
-              type="range"
-              min="1"
-              max="10"
-              step="1"
-              class="ses-rpe-input create__rpe-input"
-              :class="'ses-rpe-input--' + rpeTone"
-              :value="sessionRpe ?? 5"
-              @input="sessionRpe = Number($event.target.value)"
-              aria-label={L.builder.rpeAria}
-            />
-            <div class="create__rpe-label">
-              <span x-text="rpeLabel"></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="create__field">
-          <label class="create__label">{L.builder.fatigueTitle}</label>
-          <div class="create__fatigue-group" role="radiogroup" aria-label={L.builder.fatigueAria}>
-            <template x-for="i in 5" :key="'fat-' + i">
-              <button
-                type="button"
-                class="ses-fatigue-btn create__fatigue-btn"
-                :class="{ 'is-active': sessionFatigue >= i }"
-                :aria-pressed="sessionFatigue >= i"
-                :aria-label="labels.fatigueOn + ' ' + i + ' ' + labels.fatigueOutOf5"
-                @click="setFatigue(i)"
-              >
-                <Icon name="flame" size={20} />
-              </button>
-            </template>
-          </div>
-        </div>
-
-        <div class="create__field">
-          <label class="create__label">{L.builder.moodTitle}</label>
-          <div class="create__mood-group" role="radiogroup" aria-label={L.builder.moodAria}>
-            <button
-              type="button"
-              class="ses-mood-btn create__mood-btn"
-              :class="{ 'is-active': sessionMood === 'great' }"
-              :aria-pressed="sessionMood === 'great'"
-              :aria-label="labels.moodLabel + ' : ' + labels.moodGreat"
-              @click="setMood('great')"
-            >
-              <Icon name="smile" size={22} />
-            </button>
-            <button
-              type="button"
-              class="ses-mood-btn create__mood-btn"
-              :class="{ 'is-active': sessionMood === 'good' }"
-              :aria-pressed="sessionMood === 'good'"
-              :aria-label="labels.moodLabel + ' : ' + labels.moodGood"
-              @click="setMood('good')"
-            >
-              <Icon name="heart" size={22} />
-            </button>
-            <button
-              type="button"
-              class="ses-mood-btn create__mood-btn"
-              :class="{ 'is-active': sessionMood === 'ok' }"
-              :aria-pressed="sessionMood === 'ok'"
-              :aria-label="labels.moodLabel + ' : ' + labels.moodOk"
-              @click="setMood('ok')"
-            >
-              <Icon name="Meh" size={22} />
-            </button>
-            <button
-              type="button"
-              class="ses-mood-btn create__mood-btn"
-              :class="{ 'is-active': sessionMood === 'tired' }"
-              :aria-pressed="sessionMood === 'tired'"
-              :aria-label="labels.moodLabel + ' : ' + labels.moodTired"
-              @click="setMood('tired')"
-            >
-              <Icon name="frown" size={22} />
-            </button>
-            <button
-              type="button"
-              class="ses-mood-btn create__mood-btn"
-              :class="{ 'is-active': sessionMood === 'bad' }"
-              :aria-pressed="sessionMood === 'bad'"
-              :aria-label="labels.moodLabel + ' : ' + labels.moodBad"
-              @click="setMood('bad')"
-            >
-              <Icon name="sad" size={22} />
-            </button>
-          </div>
-        </div>
-
-        <div class="create__field">
-          <label for="ses-notes" class="create__label">
-            {L.builder.notesLabel}
+  <section class="create__section">
+    <h2 class="create__section-title">{L.builder.notesTitle}</h2>
+    <div class="create__notes">
+      <div class="create__field">
+        <div class="create__field-row">
+          <label for="ses-rpe" class="create__label">
+            {L.builder.rpe}
           </label>
-          <textarea
-            id="ses-notes"
-            class="create__textarea u-surface"
-            x-model="sessionNotes"
-            placeholder={L.builder.notesPlaceholder}
-            rows="3"
-            maxlength="500"
-          ></textarea>
+          <span class="rpe-value" :class="'tone--' + rpeTone" x-text="sessionRpe ?? '—'"></span>
+        </div>
+        <div class="create__rpe-slider">
+          <input
+            id="ses-rpe"
+            type="range"
+            min="1"
+            max="10"
+            step="1"
+            class="ses-rpe-input create__rpe-input"
+            :class="'ses-rpe-input--' + rpeTone"
+            :value="sessionRpe ?? 5"
+            @input="sessionRpe = Number($event.target.value)"
+            aria-label={L.builder.rpeAria}
+          />
+          <div class="create__rpe-label">
+            <span x-text="rpeLabel"></span>
+          </div>
         </div>
       </div>
-    </CardContent>
-  </Card>
+
+      <div class="create__field">
+        <label class="create__label">{L.builder.fatigueTitle}</label>
+        <div class="create__fatigue-group" role="radiogroup" aria-label={L.builder.fatigueAria}>
+          <template x-for="i in 5" :key="'fat-' + i">
+            <button
+              type="button"
+              class="ses-fatigue-btn create__fatigue-btn"
+              :class="{ 'is-active': sessionFatigue >= i }"
+              :aria-pressed="sessionFatigue >= i"
+              :aria-label="labels.fatigueOn + ' ' + i + ' ' + labels.fatigueOutOf5"
+              @click="setFatigue(i)"
+            >
+              <Icon name="flame" size={20} />
+            </button>
+          </template>
+        </div>
+      </div>
+
+      <div class="create__field">
+        <label class="create__label">{L.builder.moodTitle}</label>
+        <div class="create__mood-group" role="radiogroup" aria-label={L.builder.moodAria}>
+          <button
+            type="button"
+            class="ses-mood-btn create__mood-btn"
+            :class="{ 'is-active': sessionMood === 'great' }"
+            :aria-pressed="sessionMood === 'great'"
+            :aria-label="labels.moodLabel + ' : ' + labels.moodGreat"
+            @click="setMood('great')"
+          >
+            <Icon name="smile" size={22} />
+          </button>
+          <button
+            type="button"
+            class="ses-mood-btn create__mood-btn"
+            :class="{ 'is-active': sessionMood === 'good' }"
+            :aria-pressed="sessionMood === 'good'"
+            :aria-label="labels.moodLabel + ' : ' + labels.moodGood"
+            @click="setMood('good')"
+          >
+            <Icon name="heart" size={22} />
+          </button>
+          <button
+            type="button"
+            class="ses-mood-btn create__mood-btn"
+            :class="{ 'is-active': sessionMood === 'ok' }"
+            :aria-pressed="sessionMood === 'ok'"
+            :aria-label="labels.moodLabel + ' : ' + labels.moodOk"
+            @click="setMood('ok')"
+          >
+            <Icon name="Meh" size={22} />
+          </button>
+          <button
+            type="button"
+            class="ses-mood-btn create__mood-btn"
+            :class="{ 'is-active': sessionMood === 'tired' }"
+            :aria-pressed="sessionMood === 'tired'"
+            :aria-label="labels.moodLabel + ' : ' + labels.moodTired"
+            @click="setMood('tired')"
+          >
+            <Icon name="frown" size={22} />
+          </button>
+          <button
+            type="button"
+            class="ses-mood-btn create__mood-btn"
+            :class="{ 'is-active': sessionMood === 'bad' }"
+            :aria-pressed="sessionMood === 'bad'"
+            :aria-label="labels.moodLabel + ' : ' + labels.moodBad"
+            @click="setMood('bad')"
+          >
+            <Icon name="sad" size={22} />
+          </button>
+        </div>
+      </div>
+
+      <div class="create__field">
+        <label for="ses-notes" class="create__label">
+          {L.builder.notesLabel}
+        </label>
+        <textarea
+          id="ses-notes"
+          class="create__textarea"
+          x-model="sessionNotes"
+          placeholder={L.builder.notesPlaceholder}
+          rows="3"
+          maxlength="500"
+        ></textarea>
+      </div>
+    </div>
+  </section>
 </div>

@@ -1,0 +1,61 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { t, type Locale } from '../../i18n';
+import Button from '../ui/Button.astro';
+import Disclosure from '../ui/Disclosure.astro';
+
+interface Props extends HTMLAttributes<'div'> {
+  locale: Locale;
+  class?: string;
+}
+
+const { locale, class: className = '', ...rest } = Astro.props;
+const L = t(locale);
+---
+
+<div class:list={['login__extras', className]} {...rest}>
+  <Disclosure
+    variant="quiet"
+    fullWidth
+    label={L.login.devMode}
+    class="login__disclosure"
+    summaryClass="login__disclosure-summary"
+  >
+    <div class="login__disclosure-body">
+      <p class="login__dev-note">{L.login.devWarning}</p>
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        pill
+        @click="devLogin()"
+        class="login__dev-btn"
+      >
+        {L.login.devLogin}
+      </Button>
+    </div>
+  </Disclosure>
+
+  <div class="login__signup">
+    <span class="login__signup-prompt">{L.login.createAccount}</span>
+    <button
+      type="button"
+      class="login__signup-link"
+      aria-expanded="false"
+      :aria-expanded="String(showSignupMessage)"
+      @click="showSignupMessage = !showSignupMessage"
+    >
+      {L.login.createAccountLink}
+    </button>
+  </div>
+
+  <p
+    class="login__signup-msg"
+    x-show="showSignupMessage"
+    x-cloak
+    x-transition.opacity.duration.200ms
+    x-text="labels.signupMessage"
+  >
+    {L.login.signupMessage}
+  </p>
+</div>

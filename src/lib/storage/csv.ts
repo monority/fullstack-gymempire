@@ -3,9 +3,15 @@
  * No DOM, no window — safe to unit-test without jsdom.
  */
 
+import { getLocale, type Locale } from '../../i18n/locale';
 import { calculate1RM } from './store';
 import { getSessions } from './sessions';
 import type { Session, SessionSet } from './types';
+
+const CSV_HEADERS: Record<Locale, string> = {
+  fr: 'Date,Nom,Exercice,Série,Type,Charge (kg),Répétitions,1RM estimé,RPE,Superset',
+  en: 'Date,Session,Exercise,Set,Type,Weight (kg),Reps,Estimated 1RM,RPE,Superset',
+};
 
 /**
  * RFC 4180 field escaping: wraps the value in double quotes when it contains
@@ -52,8 +58,8 @@ function supersetGroupOrdinal(session: Session, exerciseId: string): number {
  * column holds the 1-based group number of the exercise and is empty when the
  * exercise is not grouped.
  */
-export function sessionsToCsv(sessions: Session[]): string {
-  const header = 'Date,Nom,Exercice,Série,Type,Charge (kg),Répétitions,1RM estimé,RPE,Superset';
+export function sessionsToCsv(sessions: Session[], locale: Locale = getLocale()): string {
+  const header = CSV_HEADERS[locale];
   const rows = sessions.flatMap((session) =>
     session.exercises.flatMap((exercise) =>
       exercise.sets.map((set, i) =>
@@ -79,8 +85,8 @@ export function sessionsToCsv(sessions: Session[]): string {
  * Bulk export: CSV of every session in localStorage. Delegates to the pure
  * `sessionsToCsv` so per-session sheets can reuse the exact same pipeline.
  */
-export function exportSessionsAsCSV(): string {
-  return sessionsToCsv(getSessions());
+export function exportSessionsAsCSV(locale: Locale = getLocale()): string {
+  return sessionsToCsv(getSessions(), locale);
 }
 
 /**
@@ -88,6 +94,6 @@ export function exportSessionsAsCSV(): string {
  * formulas as the bulk export (used by the « Fiche » action on the detail
  * page). One row per set.
  */
-export function exportSessionAsCsv(session: Session): string {
-  return sessionsToCsv([session]);
+export function exportSessionAsCsv(session: Session, locale: Locale = getLocale()): string {
+  return sessionsToCsv([session], locale);
 }

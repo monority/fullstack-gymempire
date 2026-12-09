@@ -1,7 +1,7 @@
 /** Enregistrement Alpine extrait d'une page (ratchet script). */
 import { registerAlpine } from '../../lib/alpine';
 import { createRecordsApp } from './recordsApp';
-import { t, getLocale, localizedPath } from '../../i18n/client';
+import { t, getLocale, localizedPath, trExercise, trMuscle } from '../../i18n/client';
 
 export function registerRecords(): void {
   const LABELS = t(getLocale());
@@ -18,6 +18,8 @@ export function registerRecords(): void {
       today: () => new Date(),
       locale: getLocale(),
       localizedPath,
+      translateExercise: trExercise,
+      translateMuscle: trMuscle,
     })
   );
 }

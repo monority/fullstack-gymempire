@@ -85,6 +85,16 @@ describe('importAllData — C4', () => {
     expect(() => importAllData({ exercises: [] })).toThrow(/Version de sauvegarde manquante/);
   });
 
+  it('localizes validation errors in English when html lang is en', () => {
+    document.documentElement.setAttribute('lang', 'en');
+    try {
+      expect(() => importAllData({ exercises: [] })).toThrow(/Missing backup version/);
+      expect(() => importAllData({ version: SNAPSHOT_VERSION + 1 })).toThrow(/too recent/);
+    } finally {
+      document.documentElement.setAttribute('lang', 'fr');
+    }
+  });
+
   it('rejects a non-object payload', () => {
     expect(() => importAllData('garbage')).toThrow(/invalide/);
     expect(() => importAllData(null)).toThrow(/invalide/);

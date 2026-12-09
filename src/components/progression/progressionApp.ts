@@ -1,87 +1,130 @@
-/** Logique Alpine de la page Progression — extraite de progression/index.astro (P3). */
+/**
+ * Logique Alpine de la vue Suivi (ProgressView V2).
+ * L'horloge, la locale et les traducteurs sont injectés : aucun `new Date()` direct.
+ */
+
+import type { Dictionary } from '../../i18n/types';
 import { getSessions } from '../../lib/storage/sessions';
-import type { ProgressRecord } from '../../lib/storage/types';
-import { formatNumPositive, formatDateShort } from '../../lib/format';
+import { getSettings } from '../../lib/storage/settings';
 import {
-  computeExerciseProgression,
-  computeMax1RM,
-  historyBarHeight as calcHistoryBarHeight,
-  type ExerciseProgression,
+  buildRecentSessions,
+  computeDayStreak,
+  computeLast7Days,
+  computeMonthCompletedCount,
+  computeWeekCompletedCount,
+  type RecentSessionItem,
+  type RollingDay,
 } from '../../lib/progression-stats';
 
-export interface ProgressionApp {
-  exerciseStats: ExerciseProgression[];
-  init(): void;
-  readonly totalSessions: number;
-  readonly max1RM: number;
-  recompute(): void;
-  formatNumber(n: number): string;
-  formatDate(iso: string): string;
-  historyDelta(stat: ExerciseProgression): number | null;
-  formatDelta(delta: number | null): string;
-  historyBarHeight(history: ProgressRecord[], value: number): number;
-  historyTooltip(history: ProgressRecord[]): string;
-  historyHref(id: string): string;
+export type ProgressionLabels = Pick<
+  Dictionary['progression'],
+  | 'daysShort'
+  | 'dayDoneLabel'
+  | 'dayRestLabel'
+  | 'today'
+  | 'yesterday'
+  | 'daysAgo'
+  | 'minUnit'
+  | 'setSingular'
+  | 'setsPlural'
+  | 'completedTag'
+  | 'fallbackSessionTitle'
+>;
+
+export interface ProgressionAppDeps {
+  labels: ProgressionLabels;
+  locale(): 'fr' | 'en';
+  today(): Date;
+  localizedPath(path: string): string;
+  translateExercise(name: string): string;
+  translateMuscle(name: string): string;
 }
 
-export function createProgressionApp(
-  localizedPath: (path: string) => string = (path) => path
-): ProgressionApp {
+export function buildProgressionDeps(
+  L: Dictionary,
+  adapters: Pick<
+    ProgressionAppDeps,
+    'locale' | 'localizedPath' | 'translateExercise' | 'translateMuscle'
+  > & {
+    today?: () => Date;
+  }
+): ProgressionAppDeps {
+  const p = L.progression;
   return {
-    exerciseStats: [],
+    labels: {
+      daysShort: p.daysShort,
+      dayDoneLabel: p.dayDoneLabel,
+      dayRestLabel: p.dayRestLabel,
+      today: p.today,
+      yesterday: p.yesterday,
+      daysAgo: p.daysAgo,
+      minUnit: p.minUnit,
+      setSingular: p.setSingular,
+      setsPlural: p.setsPlural,
+      completedTag: p.completedTag,
+      fallbackSessionTitle: p.fallbackSessionTitle,
+    },
+    locale: adapters.locale,
+    today: adapters.today ?? (() => new Date()),
+    localizedPath: adapters.localizedPath,
+    translateExercise: adapters.translateExercise,
+    translateMuscle: adapters.translateMuscle,
+  };
+}
+
+export interface ProgressionApp {
+  weekDone: number;
+  weeklyGoal: number;
+  streakDays: number;
+  monthSessions: number;
+  last7Days: RollingDay[];
+  recentSessions: RecentSessionItem[];
+  readonly weekGoalText: string;
+  readonly streakText: string;
+  init(): void;
+  recompute(): void;
+  sessionHref(id: string): string;
+}
+
+export function createProgressionApp(deps: ProgressionAppDeps): ProgressionApp {
+  const { labels } = deps;
+  return {
+    weekDone: 0,
+    weeklyGoal: 3,
+    streakDays: 0,
+    monthSessions: 0,
+    last7Days: [],
+    recentSessions: [],
 
     init() {
       this.recompute();
     },
 
-    get totalSessions() {
-      return getSessions().length;
-    },
-
-    get max1RM() {
-      return computeMax1RM(this.exerciseStats);
-    },
-
     recompute() {
-      this.exerciseStats = computeExerciseProgression(getSessions());
+      const sessions = getSessions();
+      const settings = getSettings();
+      const now = deps.today();
+      const locale = deps.locale();
+      const goal = Math.max(1, Math.min(7, settings.weeklyGoal || 3));
+
+      this.weeklyGoal = goal;
+      this.weekDone = computeWeekCompletedCount(sessions, now);
+      this.streakDays = computeDayStreak(sessions, now);
+      this.monthSessions = computeMonthCompletedCount(sessions, now);
+      this.last7Days = computeLast7Days(sessions, now, locale, labels);
+      this.recentSessions = buildRecentSessions(sessions, now, locale, settings.unit, labels, deps);
     },
 
-    formatNumber(n) {
-      return formatNumPositive(n);
+    get weekGoalText() {
+      return `${this.weekDone} / ${this.weeklyGoal}`;
     },
 
-    formatDate(iso) {
-      return iso ? formatDateShort(iso) : '—';
+    get streakText() {
+      return `${this.streakDays} ${labels.daysShort}`;
     },
 
-    historyDelta(stat) {
-      if (stat.history.length < 2) return null;
-      const ordered = [...stat.history].sort((a, b) =>
-        String(a.date).localeCompare(String(b.date))
-      );
-      const current = ordered[ordered.length - 1]?.estimated1RM;
-      const previous = ordered[ordered.length - 2]?.estimated1RM;
-      if (typeof current !== 'number' || typeof previous !== 'number') return null;
-      return current - previous;
-    },
-
-    formatDelta(delta) {
-      if (delta === null) return '';
-      return `${delta > 0 ? '+' : delta < 0 ? '−' : ''}${formatNumPositive(Math.abs(delta))} kg`;
-    },
-
-    historyBarHeight(history, value) {
-      return calcHistoryBarHeight(history, value);
-    },
-
-    historyTooltip(history) {
-      return history
-        .map((r) => `${formatNumPositive(r.estimated1RM)} kg · ${formatDateShort(r.date)}`)
-        .join('\n');
-    },
-
-    historyHref(id) {
-      return localizedPath('/exercises/history?id=' + encodeURIComponent(id));
+    sessionHref(id) {
+      return `${deps.localizedPath('/sessions/detail')}?id=${encodeURIComponent(id)}`;
     },
   };
 }

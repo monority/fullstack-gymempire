@@ -1,16 +1,16 @@
 ---
-import { resolveLocale } from '../../i18n';
+import { resolveLocale, t, trTemplateName, trTemplateDesc, localizedPath } from '../../i18n';
 
 /** Composant sans props — contrat explicite (ratchet CSS). */
 interface Props {}
-import { t } from '../../i18n';
+
 import Dialog from '../ui/Dialog.astro';
 import Button from '../ui/Button.astro';
 import Badge from '../ui/Badge.astro';
 import Icon from '../ui/Icon.astro';
-import Input from '../ui/Input.astro';
+import SearchInput from '../ui/SearchInput.astro';
 import { TRAINING_TEMPLATES } from '../../lib/templates';
-import { trTemplateName, trTemplateDesc, localizedPath } from '../../i18n';
+
 const locale = resolveLocale(Astro.url.pathname);
 const L = t(locale);
 ---
@@ -18,15 +18,12 @@ const L = t(locale);
 <Dialog id="ses-picker-dialog" title={L.builder.pickerTitle}>
   <div class="create__picker">
     <div class="create__picker-search">
-      <span class="create__picker-search-icon">
-        <Icon name="searchLine" size={20} />
-      </span>
-      <Input
-        type="search"
-        class="create__picker-input ses-search-input"
+      <SearchInput
+        class="create__picker-search-field"
+        inputClass="create__picker-input ses-search-input"
         placeholder={L.builder.searchPlaceholder}
+        label={L.builder.searchAria}
         x-model="exerciseSearch"
-        aria-label={L.builder.searchAria}
         x-ref="pickerSearch"
         @keydown.escape="closeDialogById('ses-picker-dialog')"
         autocomplete="off"
@@ -46,8 +43,8 @@ const L = t(locale);
     <div class="create__picker-filters" role="group" aria-label={L.builder.allMuscles}>
       <button
         type="button"
-        class="create__picker-filter"
-        :class="{ 'is-active': exerciseMuscleFilter === '' }"
+        class="f-pill"
+        :class="{ active: exerciseMuscleFilter === '' }"
         :aria-pressed="(exerciseMuscleFilter === '').toString()"
         @click="exerciseMuscleFilter = ''"
       >
@@ -56,8 +53,8 @@ const L = t(locale);
       <template x-for="muscle in muscleFilters" :key="muscle">
         <button
           type="button"
-          class="create__picker-filter"
-          :class="{ 'is-active': exerciseMuscleFilter === muscle }"
+          class="f-pill"
+          :class="{ active: exerciseMuscleFilter === muscle }"
           :aria-pressed="(exerciseMuscleFilter === muscle).toString()"
           @click="exerciseMuscleFilter = muscle"
           x-text="$store.i18n.trMuscle(muscle)"
@@ -67,15 +64,19 @@ const L = t(locale);
 
     <div class="create__picker-templates" x-show="exerciseSearch.trim() === ''">
       <div class="create__picker-templates-head">
-        <span class="create__picker-templates-title">Templates</span>
+        <span class="create__picker-templates-title">{L.builder.templates}</span>
         <span class="create__picker-templates-hint">{L.builder.templateHint}</span>
       </div>
       <div class="create__picker-templates-grid">
         {TRAINING_TEMPLATES.map((tpl) => (
           <button type="button" class="create__picker-tpl" @click={`loadTemplate('${tpl.id}')`}>
-            <span class="create__picker-tpl-name">{trTemplateName(tpl.name)}</span>
-            <span class="create__picker-tpl-desc">{trTemplateDesc(tpl.id)}</span>
-            <span class="create__picker-tpl-count">
+            <span class="create__picker-tpl-main">
+              <span class="create__picker-tpl-name">{trTemplateName(tpl.name, locale)}</span>
+              <span class="create__picker-tpl-desc">
+                {trTemplateDesc(tpl.id, locale, tpl.description)}
+              </span>
+            </span>
+            <span class="create__picker-tpl-count u-tabular">
               {tpl.exercises.length} {L.builder.exercisesWord}
             </span>
           </button>
@@ -115,7 +116,7 @@ const L = t(locale);
             type="button"
             class="create__picker-item-btn"
             @click="addExercise(ex)"
-            :aria-label="labels.addExoAria + ' ' + ex.name + ' ' + labels.toSession"
+            :aria-label="labels.addExoAria + ' ' + $store.i18n.trExercise(ex.name) + ' ' + labels.toSession"
           >
             <span class="create__picker-item-name" x-text="$store.i18n.trExercise(ex.name)"></span>
             <Badge
@@ -130,7 +131,7 @@ const L = t(locale);
             class="create__picker-tip-toggle"
             @click="toggleTip(ex.id)"
             :aria-expanded="isTipOpen(ex.id).toString()"
-            :aria-label="labels.showTipAria + ' ' + ex.name"
+            :aria-label="labels.showTipAria + ' ' + $store.i18n.trExercise(ex.name)"
             title={L.builder.tipTitle}
             x-show="hasTip(ex.name)"
           >
@@ -147,11 +148,11 @@ const L = t(locale);
               :href="getVideoUrl(ex.name)"
               target="_blank"
               rel="noopener noreferrer"
-              :aria-label="labels.videoAria + ' ' + ex.name + ' ' + labels.onYoutube"
+              :aria-label="labels.videoAria + ' ' + $store.i18n.trExercise(ex.name) + ' ' + labels.onYoutube"
               title={L.builder.videoTitle}
             >
               <Icon name="play" size={20} />
-              <span x-text="labels.seeTechnique">Voir la technique</span>
+              <span x-text="labels.seeTechnique">{L.builder.seeTechnique}</span>
             </a>
           </p>
         </div>
@@ -165,9 +166,8 @@ const L = t(locale);
       <span x-text="exercises.length > 1 ? labels.exercisesWord : labels.exerciseWord"></span>{' '}
       {L.builder.addedWord}
     </span>
-    <Button variant="secondary" data-dialog-close>
-      {' '}
-      {L.builder.close}{' '}
+    <Button variant="secondary" pill data-dialog-close>
+      {L.builder.close}
     </Button>
   </div>
 </Dialog>

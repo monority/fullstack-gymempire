@@ -22,6 +22,7 @@ import {
   sortByDateDesc,
   countLabel,
   computeSessionStats,
+  type SessionStatusFilter,
 } from '../../lib/session-list-stats';
 
 export function buildSessionsLabels(L: Dictionary) {
@@ -78,6 +79,7 @@ export interface SessionsAppDeps {
 export interface SessionsApp {
   sessions: Session[];
   search: string;
+  statusFilter: SessionStatusFilter;
   menuId: string;
   moveSessionId: string;
   moveDate: string;
@@ -87,6 +89,7 @@ export interface SessionsApp {
   refresh(): void;
   filtered: Session[];
   countLabel: string;
+  emptyFilterText: string;
   hasSessions: boolean;
   totalVolume(session: Session): number;
   statusLabel(status: SessionStatus): string;
@@ -96,6 +99,8 @@ export interface SessionsApp {
   moodLabel(mood: SessionMood | undefined | null): string;
   primaryMuscle(session: Session): string;
   muscleLabel(name: string): string;
+  detailHref(id: string): string;
+  resetFilters(): void;
   navigateTo(id: string): void;
   deleteSession(id: string): void;
   setStatus(id: string, status: SessionStatus): void;
@@ -112,6 +117,7 @@ export function createSessionsApp(deps: SessionsAppDeps): SessionsApp {
   return {
     sessions: [],
     search: '',
+    statusFilter: 'all',
     menuId: '',
     moveSessionId: '',
     moveDate: '',
@@ -130,10 +136,14 @@ export function createSessionsApp(deps: SessionsAppDeps): SessionsApp {
     },
 
     get filtered() {
-      return filterSessions(this.sessions, this.search);
+      return filterSessions(this.sessions, this.search, this.statusFilter);
     },
     get countLabel() {
       return countLabel(this.filtered.length, this.sessions.length, labels);
+    },
+    get emptyFilterText() {
+      const q = this.search.trim();
+      return q ? `${labels.noMatchPrefix} « ${q} ».` : labels.noMatch;
     },
     get hasSessions() {
       return this.sessions.length > 0;
@@ -164,8 +174,15 @@ export function createSessionsApp(deps: SessionsAppDeps): SessionsApp {
       return ui.translateMuscle(name);
     },
 
+    detailHref(id) {
+      return path('/sessions/detail?id=' + encodeURIComponent(id));
+    },
+    resetFilters() {
+      this.search = '';
+      this.statusFilter = 'all';
+    },
     navigateTo(id) {
-      ui.navigate(path('/sessions/detail?id=' + encodeURIComponent(id)));
+      ui.navigate(this.detailHref(id));
     },
     deleteSession(id) {
       if (!ui.confirm(labels.deleteConfirm)) return;

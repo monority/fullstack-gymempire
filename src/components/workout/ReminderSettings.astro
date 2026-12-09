@@ -6,10 +6,7 @@ interface Props {}
 /**
  * Session reminders — settings card + notification watcher.
  */
-import Card from '../ui/Card.astro';
-import CardHeader from '../ui/CardHeader.astro';
-import CardTitle from '../ui/CardTitle.astro';
-import CardContent from '../ui/CardContent.astro';
+import SettingsSection from '../ui/SettingsSection.astro';
 import Button from '../ui/Button.astro';
 import Toggle from '../ui/Toggle.astro';
 import { t } from '../../i18n';
@@ -19,125 +16,120 @@ const L = t(locale);
 import Icon from '../ui/Icon.astro';
 ---
 
-<section class="rem" id="set-reminder" x-data="reminderSettings()" x-init="init()" x-cloak>
-  <Card>
-    <CardHeader>
-      <div class="rem__heading">
-        <span class="rem__heading-icon" aria-hidden="true">
-          <Icon name="bell" size={24} />
-        </span>
-        <CardTitle>{L.settings.reminders}</CardTitle>
+<SettingsSection
+  icon="bell"
+  title={L.settings.reminders}
+  description={L.settings.remindersDesc}
+  class="rem"
+  id="set-reminder"
+  x-data="reminderSettings()"
+  x-init="init()"
+  x-cloak
+>
+  <div class="rem__rows" :class="{ 'rem__rows--disabled': !settings.reminders.enabled }">
+    {/* ── Master toggle ── */}
+    <div class="rem__row">
+      <div class="rem__row-label">
+        <span class="rem__row-title">{L.settings.reminderToggleLabel}</span>
+        <span class="rem__row-desc">{L.settings.reminderToggleDesc}</span>
       </div>
-      <p class="rem__heading-desc">{L.settings.remindersDesc}</p>
-    </CardHeader>
+      <div class="rem__row-value">
+        <Toggle
+          :checked="settings.reminders.enabled"
+          aria-label={L.settings.reminderToggleLabel}
+          :aria-checked="settings.reminders.enabled ? 'true' : 'false'"
+          @change="setEnabled($event.target.checked)"
+        />
+      </div>
+    </div>
 
-    <CardContent>
-      <div class="rem__rows" :class="{ 'rem__rows--disabled': !settings.reminders.enabled }">
-        {/* ── Master toggle ── */}
-        <div class="rem__row">
-          <div class="rem__row-label">
-            <span class="rem__row-title">{L.settings.reminderToggleLabel}</span>
-            <span class="rem__row-desc">{L.settings.reminderToggleDesc}</span>
-          </div>
-          <div class="rem__row-value">
-            <Toggle
-              :checked="settings.reminders.enabled"
-              aria-label={L.settings.reminderToggleLabel}
-              :aria-checked="settings.reminders.enabled ? 'true' : 'false'"
-              @change="setEnabled($event.target.checked)"
-            />
-          </div>
-        </div>
-
-        {/* ── Day-of-week pickers ── */}
-        <div class="rem__row rem__row--form">
-          <div class="rem__row-label">
-            <span class="rem__row-title">{L.settings.reminderDaysLabel}</span>
-            <span class="rem__row-desc">{L.settings.reminderDaysDesc}</span>
-          </div>
-          <div class="rem__row-value rem__row-value--days">
-            <div class="rem__days" role="group" :aria-disabled="!settings.reminders.enabled">
-              <template x-for="d in days" :key="d.v">
-                <button
-                  type="button"
-                  class="rem__day"
-                  :class="{ 'rem__day--active': settings.reminders.days.includes(d.v) }"
-                  :aria-pressed="settings.reminders.days.includes(d.v)"
-                  :disabled="!settings.reminders.enabled"
-                  @click="toggleDay(d.v)"
-                  x-text="d.label"
-                ></button>
-              </template>
-            </div>
-          </div>
-        </div>
-
-        {/* ── Time input ── */}
-        <div class="rem__row rem__row--form">
-          <div class="rem__row-label">
-            <span class="rem__row-title">{L.settings.reminderTimeLabel}</span>
-            <span class="rem__row-desc">{L.settings.reminderTimeDesc}</span>
-          </div>
-          <div class="rem__row-value">
-            <div class="rem__time-wrap">
-              <span class="rem__time-icon" aria-hidden="true">
-                <Icon name="clockStopwatch" size={18} />
-              </span>
-              <input
-                type="time"
-                class="rem__time"
-                :value="settings.reminders.time"
-                :disabled="!settings.reminders.enabled"
-                @change="setTime($event.target.value)"
-                aria-label={L.settings.reminderTimeLabel}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* ── Permission request / status ── */}
-        <div
-          class="rem__status"
-          x-show="settings.reminders.enabled"
-          x-cloak
-          x-transition.opacity.duration.200ms
-        >
-          <p class="rem__status-text" x-show="!supported" x-cloak x-text="labels.unsupported">
-            {L.settings.reminderUnsupported}
-          </p>
-
-          <template x-if="supported && permission === 'default'">
-            <div>
-              <Button type="button" variant="secondary" size="sm" @click="requestPermission()">
-                {L.settings.reminderEnableNotifications}
-              </Button>
-            </div>
-          </template>
-
-          <p
-            class="rem__status-text rem__status-text--success"
-            x-show="supported && permission === 'granted'"
-            x-cloak
-            x-text="labels.granted"
-          >
-            {L.settings.reminderGranted}
-          </p>
-
-          <template x-if="supported && permission === 'denied'">
-            <div>
-              <p class="rem__status-text rem__status-text--warning" x-text="labels.denied">
-                {L.settings.reminderDenied}
-              </p>
-              <p class="rem__status-desc" x-text="labels.deniedDesc">
-                {L.settings.reminderDeniedDesc}
-              </p>
-            </div>
+    {/* ── Day-of-week pickers ── */}
+    <div class="rem__row rem__row--form">
+      <div class="rem__row-label">
+        <span class="rem__row-title">{L.settings.reminderDaysLabel}</span>
+        <span class="rem__row-desc">{L.settings.reminderDaysDesc}</span>
+      </div>
+      <div class="rem__row-value rem__row-value--days">
+        <div class="rem__days" role="group" :aria-disabled="!settings.reminders.enabled">
+          <template x-for="d in days" :key="d.v">
+            <button
+              type="button"
+              class="rem__day"
+              :class="{ 'rem__day--active': settings.reminders.days.includes(d.v) }"
+              :aria-pressed="settings.reminders.days.includes(d.v)"
+              :disabled="!settings.reminders.enabled"
+              @click="toggleDay(d.v)"
+              x-text="d.label"
+            ></button>
           </template>
         </div>
       </div>
-    </CardContent>
-  </Card>
-</section>
+    </div>
+
+    {/* ── Time input ── */}
+    <div class="rem__row rem__row--form">
+      <div class="rem__row-label">
+        <span class="rem__row-title">{L.settings.reminderTimeLabel}</span>
+        <span class="rem__row-desc">{L.settings.reminderTimeDesc}</span>
+      </div>
+      <div class="rem__row-value">
+        <div class="rem__time-wrap">
+          <span class="rem__time-icon" aria-hidden="true">
+            <Icon name="clockStopwatch" size={18} />
+          </span>
+          <input
+            type="time"
+            class="rem__time"
+            :value="settings.reminders.time"
+            :disabled="!settings.reminders.enabled"
+            @change="setTime($event.target.value)"
+            aria-label={L.settings.reminderTimeLabel}
+          />
+        </div>
+      </div>
+    </div>
+
+    {/* ── Permission request / status ── */}
+    <div
+      class="rem__status"
+      x-show="settings.reminders.enabled"
+      x-cloak
+      x-transition.opacity.duration.200ms
+    >
+      <p class="rem__status-text" x-show="!supported" x-cloak x-text="labels.unsupported">
+        {L.settings.reminderUnsupported}
+      </p>
+
+      <template x-if="supported && permission === 'default'">
+        <div>
+          <Button type="button" variant="secondary" size="sm" @click="requestPermission()">
+            {L.settings.reminderEnableNotifications}
+          </Button>
+        </div>
+      </template>
+
+      <p
+        class="rem__status-text rem__status-text--success"
+        x-show="supported && permission === 'granted'"
+        x-cloak
+        x-text="labels.granted"
+      >
+        {L.settings.reminderGranted}
+      </p>
+
+      <template x-if="supported && permission === 'denied'">
+        <div>
+          <p class="rem__status-text rem__status-text--warning" x-text="labels.denied">
+            {L.settings.reminderDenied}
+          </p>
+          <p class="rem__status-desc" x-text="labels.deniedDesc">
+            {L.settings.reminderDeniedDesc}
+          </p>
+        </div>
+      </template>
+    </div>
+  </div>
+</SettingsSection>
 
 <script>
   import { registerReminderSettings } from './reminderRegistration';

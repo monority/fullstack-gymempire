@@ -1,0 +1,62 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { Dictionary } from '../../i18n/types';
+import Icon from '../ui/Icon.astro';
+import SearchInput from '../ui/SearchInput.astro';
+
+/**
+ * QuickExercisePicker — Sélecteur rapide d'exercices depuis le catalogue.
+ * Ouvert à la volée via `+ Exercice` ou affiché d'emblée en séance libre vide.
+ */
+interface Props extends HTMLAttributes<'section'> {
+  labels: Dictionary['rapide'];
+  class?: string;
+}
+
+const { labels, class: className = '', ...rest } = Astro.props;
+---
+
+<section
+  class:list={['quick-picker', className]}
+  aria-label={labels.addExerciseTitle}
+  x-show="pickerOpen || totalExercises === 0"
+  x-cloak
+  {...rest}
+>
+  <div class="quick-picker__empty" x-show="totalExercises === 0">
+    <h1 class="quick-picker__title">{labels.freeEmptyTitle}</h1>
+    <p class="quick-picker__desc">{labels.freeEmptyDesc}</p>
+  </div>
+
+  <div class="quick-picker__head" x-show="totalExercises > 0">
+    <span class="quick-picker__heading">{labels.addExerciseTitle}</span>
+    <button
+      type="button"
+      class="quick-picker__close"
+      @click="togglePicker()"
+      aria-label={labels.closePickerAria}
+    >
+      <Icon name="closeX" size={16} />
+    </button>
+  </div>
+
+  <SearchInput
+    inputClass="quick-picker__search"
+    x-model="pickerQuery"
+    placeholder={labels.searchExercisePlaceholder}
+    label={labels.searchExercisePlaceholder}
+  />
+
+  <div class="quick-picker__list" role="list">
+    <template x-for="ex in filteredCatalog" :key="ex.id">
+      <button type="button" class="quick-picker__item" role="listitem" @click="addExercise(ex)">
+        <span class="quick-picker__name" x-text="$store.i18n.trExercise(ex.name)"></span>
+        <span class="quick-picker__muscle" x-text="$store.i18n.trMuscle(ex.muscle)"></span>
+      </button>
+    </template>
+  </div>
+
+  <p class="quick-picker__none" x-show="filteredCatalog.length === 0">
+    {labels.noMatchingExercises}
+  </p>
+</section>

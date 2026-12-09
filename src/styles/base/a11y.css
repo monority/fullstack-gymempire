@@ -42,7 +42,7 @@
   /* Focus des champs : une seule règle au lieu de 10 copies dans les pages.
      Les deux conteneurs entourent un champ sans en être un. */
   :where(input, select, textarea):focus,
-  :where(.set__goal-wrap, .rec__search):focus-within {
+  .set__goal-wrap:focus-within {
     border-color: var(--color-accent);
     box-shadow: var(--focus-ring);
   }

@@ -1,0 +1,57 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { IconName } from '../../lib/icons';
+import Icon from './Icon.astro';
+
+interface Props extends HTMLAttributes<'details'> {
+  variant?: 'quiet' | 'row' | 'pill';
+  label?: string;
+  icon?: IconName;
+  chevronSize?: number;
+  hideChevron?: boolean;
+  fullWidth?: boolean;
+  summaryClass?: string;
+  class?: string;
+}
+
+const {
+  variant = 'quiet',
+  label,
+  icon,
+  chevronSize = 15,
+  hideChevron = false,
+  fullWidth = false,
+  summaryClass = '',
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+const hasSummarySlot = Astro.slots.has('summary');
+---
+
+<details
+  class:list={[
+    'disclosure',
+    `disclosure--${variant}`,
+    { 'disclosure--full': fullWidth },
+    className,
+  ]}
+  {...rest}
+>
+  <summary class:list={['disclosure__summary', summaryClass]}>
+    <span class="disclosure__label">
+      {icon && (
+        <span class="disclosure__icon" aria-hidden="true">
+          <Icon name={icon} size={14} />
+        </span>
+      )}
+      {hasSummarySlot ? <slot name="summary" /> : <span>{label}</span>}
+    </span>
+    {!hideChevron && (
+      <span class="disclosure__chev" aria-hidden="true">
+        <Icon name="chevronDown" size={chevronSize} />
+      </span>
+    )}
+  </summary>
+  <slot />
+</details>

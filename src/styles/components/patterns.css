@@ -11,10 +11,7 @@
 
   .cal__session-info,
   .comp__summary-col,
-  .comp__stat,
-  .drawer__user-info,
-  .topbar__context,
-  .sidebar__logo-text {
+  .comp__stat {
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
@@ -23,8 +20,6 @@
 
   /* Ligne d'outils : icône + texte, alignés. */
   .prog__item-title,
-  .sess__card-title-row,
-  .sess__card-title-wrap,
   .dash__session-title {
     display: flex;
     align-items: center;
@@ -35,7 +30,6 @@
 
   /* Badges empilés en colonne, alignés à droite. */
   .detail__badges,
-  .sess__card-badges,
   .dash__session-badge {
     display: inline-flex;
     flex-direction: column;
@@ -46,10 +40,6 @@
 
   /* Survol discret des boutons secondaires / éléments de liste. */
 
-  .rec__sort-btn:hover,
-  .set__seg-btn:hover:not(.is-active),
-  .drawer__item:hover,
-  .nav-item:hover,
   .pagination__page--inactive:hover,
   .rem__day:hover:not(:disabled):not(.rem__day--active) {
     background-color: var(--alpha-bg-subtle);
@@ -109,20 +99,14 @@
   .hist__table-wrap,
   .poids__table-wrap,
   .exo-row__table-wrap {
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
     overflow-x: auto;
   }
 
   /* Panneau de graphique. */
   .hist__chart,
   .trend__chart {
-    background-color: var(--color-surface-2);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
     height: auto;
     max-height: 32rem;
-    padding: 1.2rem;
     width: 100%;
   }
 }

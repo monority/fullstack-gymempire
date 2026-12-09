@@ -23,9 +23,11 @@ function create(locale: 'en' | 'fr', path: string, search = '', hash = '') {
 }
 
 describe('createLocaleApp', () => {
-  it('affiche le libellé de la langue courante', () => {
+  it('affiche le libellé de la langue courante et la langue cible', () => {
     expect(create('fr', '/').app.localeLabel).toBe('Français');
+    expect(create('fr', '/').app.targetLabel).toBe('English');
     expect(create('en', '/').app.localeLabel).toBe('English');
+    expect(create('en', '/').app.targetLabel).toBe('Français');
   });
 
   it('ajoute le préfixe /en en passant du français à l’anglais', () => {

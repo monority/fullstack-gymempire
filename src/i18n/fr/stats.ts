@@ -19,7 +19,7 @@ export default {
   freqChart: 'Fréquence des séances',
   topExercises: 'Top exercices',
   noData: 'Aucune donnée sur les 12 dernières semaines.',
-  empty: 'Enregistrez des séances pour voir vos statistiques.',
+  empty: 'Enregistre des séances pour voir tes statistiques.',
   noTimed: 'aucune séance chronométrée',
   regularity: 'Régularité',
   last12wKg: '12 dernières semaines · kg soulevés',
@@ -31,7 +31,7 @@ export default {
   freqPerWeekMany: 'séances / semaine en moyenne',
   // ── Benchmarks (roadmap P2 « Communauté / benchmarks », V1 locale) ──
   benchmarksTitle: 'Benchmarks',
-  benchmarksDesc: 'Comparez votre meilleur 1RM (Epley) à des repères de force, par exercice.',
+  benchmarksDesc: 'Compare ton meilleur 1RM (Epley) à des repères de force, par exercice.',
   benchmarksColExercise: 'Exercice',
   benchmarksColYour1RM: 'Ton 1RM',
   benchmarksPctl50: '50ᵉ',
@@ -40,9 +40,9 @@ export default {
   benchmarksThresholdHeader: 'Seuil percentile (kg)',
   benchmarksOptInLabel: 'Participer anonymement aux benchmarks',
   benchmarksOptInDesc:
-    'Aucune donnée partagée maintenant — upload à venir. Vos données restent 100 % locales (localStorage).',
+    'Aucune donnée partagée maintenant — upload à venir. Tes données restent 100 % locales (localStorage).',
   benchmarksSourceNote:
     'Données de référence (standards d\u2019entraînement). Les benchmarks communautaires arriveront avec la synchronisation serveur.',
   benchmarksNoBands: 'Aucun repère pour cet exercice',
-  benchmarksEmpty: 'Terminez des séances pour comparer votre 1RM aux repères.',
+  benchmarksEmpty: 'Termine des séances pour comparer ton 1RM aux repères.',
 };

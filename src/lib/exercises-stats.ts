@@ -1,4 +1,6 @@
 import { warmupValues, isWorkingSet } from './warmup';
+import { calculate1RM } from './storage/store';
+import { DEFAULT_EXERCISES } from './storage/defaults';
 /**
  * exercises-stats — Pure computation functions for exercises page.
  *
@@ -8,6 +10,51 @@ import { warmupValues, isWorkingSet } from './warmup';
  */
 
 import type { Exercise, Session, SetType } from './storage/types';
+
+export interface ExerciseRecord {
+  weight: number;
+  reps: number;
+  estimated1RM: number;
+}
+
+const DEFAULT_EXERCISE_KEYS = new Set(DEFAULT_EXERCISES.map((d) => `${d.name}|||${d.muscle}`));
+
+/** Returns true when an exercise was created by the user (not in DEFAULT_EXERCISES). */
+export function isCustomExercise(exercise: Pick<Exercise, 'name' | 'muscle'>): boolean {
+  return !DEFAULT_EXERCISE_KEYS.has(`${exercise.name}|||${exercise.muscle}`);
+}
+
+/** Compute best completed working-set record (by estimated 1RM) per exercise. */
+export function computeBestRecords(sessions: Session[]): Record<string, ExerciseRecord> {
+  const best: Record<string, ExerciseRecord> = {};
+  for (const session of sessions) {
+    for (const ex of session.exercises) {
+      for (const set of ex.sets) {
+        if (!set.completed) continue;
+        const estimated1RM = calculate1RM(set.weight, set.reps);
+        if (estimated1RM <= 0) continue;
+        const current = best[ex.exerciseId];
+        if (
+          !current ||
+          estimated1RM > current.estimated1RM ||
+          (estimated1RM === current.estimated1RM && set.weight > current.weight)
+        ) {
+          best[ex.exerciseId] = { weight: set.weight, reps: set.reps, estimated1RM };
+        }
+      }
+    }
+  }
+  return best;
+}
+
+/** Derive sorted unique muscle groups actually present in the catalog. */
+export function computeExistingMuscles(exercises: Exercise[], locale = 'fr'): string[] {
+  const set = new Set<string>();
+  for (const ex of exercises) {
+    if (ex.muscle) set.add(ex.muscle);
+  }
+  return Array.from(set).sort((a, b) => a.localeCompare(b, locale));
+}
 
 export interface FormState {
   name: string;
@@ -46,6 +93,29 @@ export const DEFAULT_MUSCLES = [
   'Avant-bras',
 ] as const;
 
+/** Format summary subline for an exercise row (`Muscle · Record : 80 kg × 8`). */
+export function formatExerciseSummary(
+  muscle: string,
+  record: ExerciseRecord | undefined,
+  unit: string,
+  weightText: string,
+  labels: { recordPrefix: string; noRecord: string }
+): string {
+  if (!record) return `${muscle} · ${labels.noRecord}`;
+  return `${muscle} · ${labels.recordPrefix} ${weightText} ${unit} × ${record.reps}`;
+}
+
+/** Build initial form state when editing an existing exercise. */
+export function buildEditForm(exercise: Exercise, knownMuscles: string[]): FormState {
+  const known = knownMuscles.includes(exercise.muscle);
+  return {
+    name: exercise.name,
+    muscle: known ? exercise.muscle : CUSTOM_MUSCLE,
+    customMuscle: known ? '' : exercise.muscle,
+    category: exercise.category,
+  };
+}
+
 /** Resolve form state into clean exercise data. Returns null if invalid. */
 export function resolveForm(form: FormState): ResolvedForm | null {
   const name = form.name.trim();
@@ -66,26 +136,35 @@ export function computeSetCounts(sessions: Session[]): Record<string, number> {
   return counts;
 }
 
-/** Filter exercises by search query, muscle group, and favorites flag. */
+/** Filter exercises by search query, muscle group, and optional favorites flag. */
 export function filterExercises(
   exercises: Exercise[],
-  options: { search: string; muscle: string; favorites: boolean }
+  options: {
+    search: string;
+    muscle: string;
+    favorites?: boolean;
+    translateName?: (name: string) => string;
+  }
 ): Exercise[] {
   const q = options.search.trim().toLowerCase();
-  const { muscle, favorites } = options;
+  const { muscle, favorites, translateName } = options;
   return exercises.filter((ex) => {
     if (muscle && ex.muscle !== muscle) return false;
     if (favorites && !ex.favorite) return false;
-    if (q && !ex.name.toLowerCase().includes(q)) return false;
+    if (q) {
+      const canonical = ex.name.toLowerCase();
+      const translated = translateName ? translateName(ex.name).toLowerCase() : canonical;
+      if (!canonical.includes(q) && !translated.includes(q)) return false;
+    }
     return true;
   });
 }
 
 /** Derive sorted muscle group list from exercises + defaults. */
-export function computeMuscleGroups(exercises: Exercise[]): string[] {
+export function computeMuscleGroups(exercises: Exercise[], locale = 'fr'): string[] {
   const fromData = exercises.map((e) => e.muscle);
   const set = new Set<string>([...DEFAULT_MUSCLES, ...fromData]);
-  return Array.from(set).sort((a, b) => a.localeCompare(b, 'fr'));
+  return Array.from(set).sort((a, b) => a.localeCompare(b, locale));
 }
 
 /** Build muscle options for <select> element. */

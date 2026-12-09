@@ -10,7 +10,9 @@ import { parseLocalDate, localDateKey as dateKey } from './date';
 export { dateKey };
 import { startOfWeek as sundayOfWeek } from './week-aggregation';
 import { calculate1RM } from './storage/store';
-import type { Session } from './storage/types';
+import type { Session, SessionExercise } from './storage/types';
+import type { WeightUnit } from './units';
+import { dateLocale, type Locale } from '../i18n/locale';
 
 /** Sum of weight × reps over completed sets. */
 export function computeSessionVolume(session: Session): number {
@@ -163,4 +165,213 @@ export function computeStreak(sessions: Session[]): number {
     cursor.setDate(cursor.getDate() - 1);
   }
   return count;
+}
+
+/** Estimated session duration in minutes (uses recorded duration when present). */
+export function estimateSessionMinutes(session: Session): number {
+  if (typeof session.duration === 'number' && session.duration >= 60) {
+    return Math.round(session.duration / 60);
+  }
+  const sets = session.exercises.reduce((sum, ex) => sum + (ex.sets?.length ?? 0), 0);
+  return Math.max(15, Math.round(sets * 3));
+}
+
+const STATUS_PRIORITY: Record<Session['status'], number> = {
+  'in-progress': 0,
+  planned: 1,
+  completed: 2,
+};
+
+/**
+ * Picks up to `limit` unique session templates/models from storage.
+ * Prioritizes in-progress > planned > newest completed, deduplicating by name.
+ */
+export function pickUniqueSessionModels(sessions: Session[], limit = 6): Session[] {
+  const ordered = [...sessions]
+    .filter((s) => s.exercises.length > 0)
+    .sort((a, b) => {
+      const pDiff = STATUS_PRIORITY[a.status] - STATUS_PRIORITY[b.status];
+      if (pDiff !== 0) return pDiff;
+      return new Date(b.date).getTime() - new Date(a.date).getTime();
+    });
+
+  const seen = new Set<string>();
+  const out: Session[] = [];
+  for (const s of ordered) {
+    const key = s.name.trim().toLowerCase() || s.id;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(s);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+/** Most recent logged positive weight (kg) for an exercise across sessions. */
+export function findLastExerciseWeight(
+  sessions: Session[],
+  exerciseId: string,
+  exerciseName: string
+): number {
+  const normName = exerciseName.trim().toLowerCase();
+  for (const s of sessions) {
+    if (s.status !== 'completed') continue;
+    for (const ex of s.exercises) {
+      if (ex.exerciseId !== exerciseId && ex.name.trim().toLowerCase() !== normName) continue;
+      let best = 0;
+      for (const set of ex.sets) {
+        if (set.completed && set.weight > best) best = set.weight;
+      }
+      if (best > 0) return best;
+    }
+  }
+  return 0;
+}
+
+/** Formats "3 × 10 · 22 kg" (or "3 × 10" when weight is 0). */
+export function summarizeExerciseSets(
+  ex: SessionExercise,
+  fallbackWeight: number,
+  unit: WeightUnit,
+  formatWeightFn: (kg: number, u: WeightUnit) => string
+): string {
+  const setsCount = ex.sets.length;
+  const refSet = ex.sets.find((s) => s.type === 'work') ?? ex.sets[0];
+  const reps = refSet?.reps ?? 0;
+  const ownMax = ex.sets.reduce((m, s) => Math.max(m, s.weight || 0), 0);
+  const weight = ownMax > 0 ? ownMax : fallbackWeight;
+  const base = `${setsCount} × ${reps}`;
+  return weight > 0 ? `${base} · ${formatWeightFn(weight, unit)}` : base;
+}
+
+/** Whole local calendar days elapsed between `from` and `to`. */
+export function daysBetweenCalendarDates(from: Date, to: Date): number {
+  const a = new Date(from.getFullYear(), from.getMonth(), from.getDate()).getTime();
+  const b = new Date(to.getFullYear(), to.getMonth(), to.getDate()).getTime();
+  return Math.max(0, Math.round((b - a) / 86_400_000));
+}
+
+/** Capitalized localized weekday name ("Mardi", "Tuesday"). */
+export function formatWeekdayLabel(today: Date, locale: Locale): string {
+  const raw = today.toLocaleDateString(dateLocale(locale), { weekday: 'long' });
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
+
+/** Short session metadata ("45 min · 4 exercices"). */
+export function formatSessionShortMeta(
+  session: Session,
+  labels: { minUnit: string; exoSingular: string; exoPlural: string }
+): string {
+  const count = session.exercises.length;
+  const unit = count === 1 ? labels.exoSingular : labels.exoPlural;
+  return `${estimateSessionMinutes(session)} ${labels.minUnit} · ${count} ${unit}`;
+}
+
+/** Deterministic daily rotation across coach tips. */
+export function pickDailyCoachTip<T>(tips: readonly T[], today: Date): T {
+  const dayNum = Math.floor(
+    Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86_400_000
+  );
+  return tips[Math.abs(dayNum) % tips.length];
+}
+
+/** Label of the most recent completed session ("Jambes · il y a 2 jours"). */
+export function formatLastCompletedLabel(
+  sessions: Session[],
+  today: Date,
+  translateMuscle: (muscle: string) => string,
+  labels: {
+    noLastSession: string;
+    today: string;
+    yesterday: string;
+    daysAgo: string;
+    fallbackTitle: string;
+  }
+): string {
+  const last = sessions.find((s) => s.status === 'completed');
+  if (!last) return labels.noLastSession;
+  const subject =
+    last.name.trim() || translateMuscle(computeSessionPrimaryMuscle(last)) || labels.fallbackTitle;
+  const diff = daysBetweenCalendarDates(parseLocalDate(last.date), today);
+  const rel =
+    diff === 0
+      ? labels.today
+      : diff === 1
+        ? labels.yesterday
+        : labels.daysAgo.replace('{count}', String(diff));
+  return `${subject} · ${rel}`;
+}
+
+export interface TodayExerciseItem {
+  key: string;
+  name: string;
+  summary: string;
+}
+
+export interface TodayAlternative {
+  id: string;
+  title: string;
+  meta: string;
+  isFree: boolean;
+}
+
+/** Builds exercise preview rows for the selected session. */
+export function buildTodayExercises(
+  selected: Session | null,
+  allSessions: Session[],
+  unit: WeightUnit,
+  translateExercise: (name: string) => string,
+  formatWeightFn: (kg: number, u: WeightUnit) => string
+): TodayExerciseItem[] {
+  if (!selected) return [];
+  return selected.exercises.map((ex, i) => ({
+    key: `${ex.exerciseId}-${i}`,
+    name: translateExercise(ex.name),
+    summary: summarizeExerciseSets(
+      ex,
+      findLastExerciseWeight(allSessions, ex.exerciseId, ex.name),
+      unit,
+      formatWeightFn
+    ),
+  }));
+}
+
+/** Builds the session switcher list (unique models + free session option). */
+export function buildTodayAlternatives(
+  models: Session[],
+  labels: {
+    minUnit: string;
+    exoSingular: string;
+    exoPlural: string;
+    freeSessionTitle: string;
+    freeSessionMeta: string;
+  }
+): TodayAlternative[] {
+  const list: TodayAlternative[] = models.map((s) => ({
+    id: s.id,
+    title: s.name,
+    meta: formatSessionShortMeta(s, labels),
+    isFree: false,
+  }));
+  list.push({
+    id: 'free',
+    title: labels.freeSessionTitle,
+    meta: labels.freeSessionMeta,
+    isFree: true,
+  });
+  return list;
+}
+
+/** Formats "2 / 3 séances" and builds the boolean dot array for the weekly goal. */
+export function buildWeekProgress(
+  weeklyDone: number,
+  weeklyGoal: number,
+  labels: { sessionSingular: string; sessionsUnit: string }
+): { text: string; dots: boolean[] } {
+  const goal = Math.max(1, Math.min(7, weeklyGoal || 3));
+  const unit = goal === 1 ? labels.sessionSingular : labels.sessionsUnit;
+  return {
+    text: `${weeklyDone} / ${goal} ${unit}`,
+    dots: Array.from({ length: goal }, (_, i) => i < weeklyDone),
+  };
 }

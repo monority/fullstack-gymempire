@@ -5,57 +5,63 @@
 
   @media (min-width: 1024px) {
     .create__library {
+      order: 2;
+      display: block;
+      min-width: 0;
+      padding: 0;
+      background-color: transparent;
+      border: 0;
+      border-top: 1px solid var(--color-border);
+      border-radius: 0;
+    }
+
+    .create__library-body {
       display: flex;
       flex-direction: column;
       gap: 1.2rem;
-      min-width: 0;
-      max-height: calc(100vh - var(--topbar-height) - 4rem);
-      position: sticky;
-      top: calc(var(--topbar-height) + 1.6rem);
-      padding: 1.6rem;
-      background-color: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-lg);
-    }
-
-    .create__library-head,
-    .create__library .create__picker-search,
-    .create__library .create__picker-filters {
-      flex-shrink: 0;
+      max-height: 32rem;
+      padding-bottom: 1.6rem;
     }
 
     .create__library-head {
       display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 1rem;
+      align-items: center;
+      gap: 1.2rem;
+      flex-shrink: 0;
     }
 
-    .create__library-title {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: 1.4rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--color-text);
+    .create__library-search {
+      flex: 1 1 auto;
+      min-width: 0;
     }
 
     .create__library-templates {
-      padding: 0;
-      background: none;
-      border: 0;
-      color: var(--color-accent-text);
-      font-size: 1.2rem;
+      flex-shrink: 0;
+      padding: 0.6rem 1.2rem;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-pill);
+      color: var(--color-text);
+      font-size: 1.25rem;
+      font-weight: 500;
       cursor: pointer;
+      transition:
+        border-color var(--transition-fast),
+        background-color var(--transition-fast);
+    }
+
+    .create__library-templates:hover {
+      border-color: var(--color-border-strong);
+      background-color: var(--color-surface-2);
     }
 
     .create__library-list {
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
+      gap: 0;
       min-height: 0;
       overflow-y: auto;
-      padding-right: 0.4rem;
+      border-top: 1px solid var(--color-border);
     }
 
     .create__library-item {
@@ -65,21 +71,19 @@
       gap: 0.8rem;
       width: 100%;
       min-height: 4.4rem;
-      padding: 0.6rem 1rem;
-      background-color: var(--color-surface-2);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm);
+      padding: 0.9rem 0.2rem;
+      background-color: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--color-border);
+      border-radius: 0;
       color: var(--color-text);
       text-align: left;
       cursor: pointer;
-      transition:
-        border-color var(--transition-fast),
-        background-color var(--transition-fast);
+      transition: background-color var(--transition-fast);
     }
 
     .create__library-item:hover {
-      border-color: var(--color-accent);
-      background-color: var(--alpha-bg-soft);
+      background-color: var(--alpha-bg-subtle);
     }
 
     .create__library-name {
@@ -87,11 +91,12 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-size: 1.3rem;
-      font-weight: 600;
+      font-size: 1.35rem;
+      font-weight: 500;
     }
 
     .create__library-empty {
+      padding: 1.2rem 0;
       color: var(--color-muted);
       font-size: 1.3rem;
     }

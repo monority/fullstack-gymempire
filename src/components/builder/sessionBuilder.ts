@@ -27,7 +27,6 @@ import {
   nextSupersetId as getNextSupersetIdFn,
   normalizeSupersetId,
   buildSupersetChain,
-  trName,
 } from './superset';
 import { saveSessionBuilder, shouldConfirmDiscard } from './sessionSave';
 import { toggleId, addId, removeId, isIdIn, allExpanded as checkAllExpanded } from './builderState';
@@ -40,6 +39,8 @@ export interface SessionBuilderDeps {
   search: string;
   today(): string;
   locale: string;
+  translateExercise?(name: string): string;
+  translateMuscle?(muscle: string): string;
   host: {
     /** Expose les données au picker via window.__builderSessions / __builderLabels. */
     expose(sessions: Session[], labels: BuilderLabels): void;
@@ -110,6 +111,9 @@ export interface SessionBuilderApp {
 
 export function createSessionBuilderApp(deps: SessionBuilderDeps): SessionBuilderApp {
   const { labels, rpeLabels, search, locale, host, localizedPath: path } = deps;
+  const trExo = deps.translateExercise ?? ((name: string) => name);
+  const trMus = deps.translateMuscle ?? ((muscle: string) => muscle);
+  const tipLocale = locale.startsWith('en') ? 'en' : 'fr';
 
   return {
     sessionName: '',
@@ -187,13 +191,14 @@ export function createSessionBuilderApp(deps: SessionBuilderDeps): SessionBuilde
         this.availableExercises,
         addedIds,
         this.exerciseSearch,
-        this.exerciseMuscleFilter
+        this.exerciseMuscleFilter,
+        { locale, translateName: trExo }
       );
     },
     get muscleFilters() {
       return [...new Set(this.availableExercises.map((exercise) => exercise.muscle))]
         .filter(Boolean)
-        .sort((a, b) => a.localeCompare(b, locale));
+        .sort((a, b) => trMus(a).localeCompare(trMus(b), locale));
     },
     get canSave() {
       return (
@@ -268,7 +273,7 @@ export function createSessionBuilderApp(deps: SessionBuilderDeps): SessionBuilde
       return hasExerciseTip(name);
     },
     getTip(name) {
-      return getExerciseTipText(name);
+      return getExerciseTipText(name, tipLocale);
     },
     getVideoUrl(name) {
       return getExerciseTipVideoUrl(name);
@@ -314,7 +319,7 @@ export function createSessionBuilderApp(deps: SessionBuilderDeps): SessionBuilde
       ex.supersetId = null;
     },
     supersetChainFor(gid) {
-      return buildSupersetChain(this.exercises, gid, (name) => trName({ name } as BuilderExercise));
+      return buildSupersetChain(this.exercises, gid, (name) => trExo(name));
     },
     removeExercise(exerciseIndex) {
       const ex = this.exercises[exerciseIndex];

@@ -7,9 +7,10 @@
     position: fixed;
     inset: 0;
     margin: auto;
-    border: none;
+    border: 1px solid var(--color-border);
     background-color: var(--color-surface);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-surface);
+    box-shadow: var(--shadow-float);
     padding: 2.4rem;
     width: 100%;
     max-width: 60rem;
@@ -19,7 +20,8 @@
   }
 
   .dialog::backdrop {
-    background-color: color-mix(in srgb, var(--color-scrim) 60%, transparent);
+    background-color: color-mix(in srgb, var(--color-scrim) 45%, transparent);
+    backdrop-filter: blur(4px);
   }
 
   .dialog__header {
@@ -43,8 +45,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 4.4rem;
-    height: 4.4rem;
+    width: var(--control-height-md);
+    height: var(--control-height-md);
     border-radius: var(--radius-pill);
     background: var(--alpha-bg-subtle);
     color: var(--color-muted);
@@ -99,11 +101,11 @@
   }
 
   .dialog[open] {
-    animation: dialog-in 180ms ease-out;
+    animation: dialog-in 180ms var(--ease);
   }
 
   .dialog[open]::backdrop {
-    animation: backdrop-in 180ms ease-out;
+    animation: backdrop-in 180ms var(--ease);
   }
 
   .dialog-footer {

@@ -13,13 +13,15 @@ const L = t(locale);
     <div class="poids__stat poids__stat--hero">
       <span class="poids__stat-label">{L.poids.latest}</span>
       <div class="poids__stat-row">
-        <span class="poids__stat-value" x-text="formatNumber(latest?.weight)"></span>
-        <span class="poids__stat-unit">{L.common.kg}</span>
+        <span class="poids__stat-value" x-text="displayWeight(latest?.weight ?? 0)"></span>
+        <span class="poids__stat-unit" x-text="unit">
+          {L.common.kg}
+        </span>
       </div>
       <span
         class="poids__stat-delta"
         :class="weightDelta < 0 ? 'is-down' : weightDelta > 0 ? 'is-up' : ''"
-        x-text="formatDelta(weightDelta, 'kg')"
+        x-text="formatDelta(weightDelta, unit)"
       ></span>
       <span
         class="poids__stat-info"

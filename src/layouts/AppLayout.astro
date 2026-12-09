@@ -14,6 +14,7 @@ interface Props {
   title: string;
   description?: string;
   groups?: NavTree;
+  focusMode?: boolean;
 }
 
 // Astro ajoute un slash final aux routes : on normalise pour que les
@@ -22,6 +23,7 @@ const rawPath = Astro.url.pathname;
 const currentPath = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath;
 const locale = resolveLocale(Astro.url.pathname);
 const L = t(locale);
+const loginPath = localizedPath('/login', locale);
 
 const defaultGroups: NavTree = [
   {
@@ -78,7 +80,7 @@ const defaultGroups: NavTree = [
   },
 ];
 
-const { title, description, groups = defaultGroups } = Astro.props;
+const { title, description, groups = defaultGroups, focusMode = false } = Astro.props;
 
 // Mark active state on each item (and its children when present)
 // so the Sidebar and the mobile drawer can highlight the right
@@ -125,6 +127,26 @@ const groupsWithActive = groups.map((g) => ({
       content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: http://localhost:* http://127.0.0.1:* ws: wss:; object-src 'none'; base-uri 'none'; form-action 'self'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {groupsWithActive.length > 0 && <script is:inline define:vars={{ loginPath }}>
+      // Auth gate synchrone : redirige vers la connexion avant le premier rendu (zéro flash).
+      try {
+        const raw = localStorage.getItem('muscu-auth');
+        const auth = raw ? JSON.parse(raw) : null;
+        if (
+          !auth ||
+          typeof auth.email !== 'string' ||
+          !auth.email.trim() ||
+          typeof auth.name !== 'string' ||
+          !auth.name.trim()
+        ) {
+          document.documentElement.hidden = true;
+          window.location.replace(loginPath);
+        }
+      } catch {
+        document.documentElement.hidden = true;
+        window.location.replace(loginPath);
+      }
+    </script>}
     <script is:inline>
       // Applique le mode avancé avant le premier rendu pour éviter un flash.
       try {
@@ -137,22 +159,104 @@ const groupsWithActive = groups.map((g) => ({
     <title>{title} — Gym Empire</title>
     <meta name="description" content={description || L.layout.appTagline} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={`${title} — Gym Empire`} />
+    <meta property="og:description" content={description || L.layout.appTagline} />
+    <meta property="og:image" content="/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/og-image.png" />
     <link rel="manifest" href="/manifest.json" />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/archivo-latin.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin.woff2" crossorigin />
     {/* theme-color cannot read CSS vars at rest — the attribute below is a
         static fallback; the theme bootstrap script overwrites it with the
-        real --color-accent value (pop.astro precedent). */}
-    <meta name="theme-color" content="#EA580C" />
+        real --color-bg value. */}
+    <meta name="theme-color" content="#fafaf8" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Gym Empire" />
 
-    {/* ── i18n store (injecté, plus de globals window) ── */}
+    {/* ── Stores Alpine & lifecycle ClientRouter (module typé, ADR-001 / ADR-010) ── */}
     <script>
       import { registerI18nStore } from '../lib/i18n-store';
+      import { installAlpineLifecycle, registerStore } from '../lib/alpine';
+      import { singleton as uiStore } from '../lib/ui-store';
+      import { t, getLocale } from '../i18n/client';
+
       registerI18nStore();
+      installAlpineLifecycle();
+      registerStore('ui', uiStore);
+
+      const L = t(getLocale());
+      const CHEVRON_UP = '<polyline points="6 14 12 8 18 14"/>';
+      const CHEVRON_DOWN = '<polyline points="6 10 12 16 18 10"/>';
+      const svg = (body: string): string =>
+        `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+
+      function enhance(input: HTMLInputElement): void {
+        if (input.dataset.stepper === 'true') return;
+        input.dataset.stepper = 'true';
+        const wrap = document.createElement('div');
+        wrap.className = 'input-stepper';
+        input.parentNode?.insertBefore(wrap, input);
+        wrap.appendChild(input);
+        const makeBtn = (cls: string, label: string, icon: string, fn: () => void) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = cls;
+          btn.setAttribute('aria-label', label);
+          btn.innerHTML = svg(icon);
+          btn.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            fn();
+          });
+          wrap.appendChild(btn);
+        };
+        makeBtn('input-stepper__btn input-stepper__btn--up', L.common.increase, CHEVRON_UP, () =>
+          input.stepUp()
+        );
+        makeBtn(
+          'input-stepper__btn input-stepper__btn--down',
+          L.common.decrease,
+          CHEVRON_DOWN,
+          () => input.stepDown()
+        );
+      }
+
+      const isTarget = (el: Element | null): boolean =>
+        !!el &&
+        el instanceof HTMLInputElement &&
+        el.type === 'number' &&
+        !el.classList.contains('no-spinner');
+
+      const initSteppers = (): void => {
+        document
+          .querySelectorAll<HTMLInputElement>('input[type="number"]:not(.no-spinner)')
+          .forEach(enhance);
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initSteppers);
+      } else {
+        initSteppers();
+      }
+
+      new MutationObserver((records) => {
+        for (const record of records) {
+          for (const node of record.addedNodes) {
+            if (node.nodeType !== Node.ELEMENT_NODE) continue;
+            const el = node as HTMLElement;
+            if (isTarget(el)) enhance(el as HTMLInputElement);
+            el.querySelectorAll<HTMLInputElement>('input[type="number"]:not(.no-spinner)').forEach(
+              enhance
+            );
+          }
+        }
+      }).observe(document.body, { childList: true, subtree: true });
     </script>
 
     {/* ── Theme bootstrap ──
@@ -161,7 +265,7 @@ const groupsWithActive = groups.map((g) => ({
         chosen the light theme. The Alpine-side toggle lives in
         AppShell.astro; this block is the only thing that needs to
         be inline to avoid a flash. */}
-    <script is:inline src="/theme-bootstrap.js" data-meta-var="--color-accent"></script>
+    <script is:inline src="/theme-bootstrap.js" data-meta-var="--color-bg"></script>
     <style is:inline>
       html {
         background-color: var(--color-bg);
@@ -170,7 +274,7 @@ const groupsWithActive = groups.map((g) => ({
   </head>
   <body>
     {groupsWithActive.length > 0 ? (
-      <AppShell groups={groupsWithActive} title={title}>
+      <AppShell groups={groupsWithActive} title={title} focusMode={focusMode}>
         <slot />
       </AppShell>
     ) : (
@@ -199,91 +303,6 @@ const groupsWithActive = groups.map((g) => ({
           });
         });
       }
-    </script>
-
-    <script>
-      import { t, getLocale } from '../i18n/client';
-
-      // Native number spinners are hidden in src/styles/components/stepper.css (they
-      // can't be themed reliably cross-browser). Here we inject designed
-      // chevron buttons inside the right edge of every standalone
-      // number input. Inputs that already ship their own +/- steppers
-      // opt out via the `.no-spinner` class.
-      const L = t(getLocale());
-
-      const CHEVRON_UP = '<polyline points="6 14 12 8 18 14"/>';
-      const CHEVRON_DOWN = '<polyline points="6 10 12 16 18 10"/>';
-
-      const svg = (body: string): string =>
-        `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
-
-      function enhance(input: HTMLInputElement): void {
-        if (input.dataset.stepper === 'true') return;
-        input.dataset.stepper = 'true';
-
-        const wrap = document.createElement('div');
-        wrap.className = 'input-stepper';
-        input.parentNode?.insertBefore(wrap, input);
-        wrap.appendChild(input);
-
-        const makeBtn = (cls: string, label: string, icon: string, fn: () => void) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = cls;
-          btn.setAttribute('aria-label', label);
-          btn.innerHTML = svg(icon);
-          // preventDefault keeps focus on the input (no blur, no submit).
-          btn.addEventListener('mousedown', (e) => {
-            e.preventDefault();
-            fn();
-          });
-          wrap.appendChild(btn);
-        };
-
-        makeBtn('input-stepper__btn input-stepper__btn--up', L.common.increase, CHEVRON_UP, () =>
-          input.stepUp()
-        );
-        makeBtn(
-          'input-stepper__btn input-stepper__btn--down',
-          L.common.decrease,
-          CHEVRON_DOWN,
-          () => input.stepDown()
-        );
-      }
-
-      const isTarget = (el: Element | null): boolean =>
-        !!el &&
-        el instanceof HTMLInputElement &&
-        el.type === 'number' &&
-        !el.classList.contains('no-spinner');
-
-      const init = (): void => {
-        document
-          .querySelectorAll<HTMLInputElement>('input[type="number"]:not(.no-spinner)')
-          .forEach(enhance);
-      };
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-      } else {
-        init();
-      }
-
-      // Also enhance inputs added later by Alpine (e.g. session set
-      // rows). enhance() is idempotent via the data-stepper marker.
-      const observer = new MutationObserver((records) => {
-        for (const record of records) {
-          for (const node of record.addedNodes) {
-            if (node.nodeType !== Node.ELEMENT_NODE) continue;
-            const el = node as HTMLElement;
-            if (isTarget(el)) enhance(el as HTMLInputElement);
-            el.querySelectorAll<HTMLInputElement>('input[type="number"]:not(.no-spinner)').forEach(
-              enhance
-            );
-          }
-        }
-      });
-      observer.observe(document.body, { childList: true, subtree: true });
     </script>
 
     {/* Alpine — imported from a self-hosted ESM build via an inline
@@ -330,14 +349,6 @@ const groupsWithActive = groups.map((g) => ({
         },
         { once: true }
       );
-    </script>
-
-    {/* Lifecycle ClientRouter (theme, x-ignore, re-registration) — module typé, ADR-001. */}
-    <script>
-      import { installAlpineLifecycle, registerStore } from '../lib/alpine';
-      import { singleton as uiStore } from '../lib/ui-store';
-      installAlpineLifecycle();
-      registerStore('ui', uiStore);
     </script>
   </body>
 </html>

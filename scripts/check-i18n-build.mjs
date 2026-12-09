@@ -34,10 +34,6 @@ const FR_MARKERS = [
   'Suivez',
   'Retour aux exercices',
   'Séances récentes',
-  'Browse and manage',
-  'Enter a total',
-  'Track your performance',
-  'Welcome back',
 ];
 const EN_MARKERS = [
   'Welcome back',
@@ -53,33 +49,61 @@ const EN_MARKERS = [
   'Recent sessions',
   'Add exercise',
   'Browse and manage',
-  'Calculator de disques',
 ];
+
+const RAW_TEMPLATE_ID_RE = /\b(ppl-push|ppl-pull|ppl-legs|bro-split-[a-z-]+|upper-lower-[a-z-]+)\b/;
 
 function strip(html) {
   return html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<[^>]*>/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function extractSections(html, tag) {
+  const re = new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'gi');
+  return [...html.matchAll(re)].map((m) => m[1]).join('\n');
+}
+
+function extractStaticAttrs(html, attr) {
+  const re = new RegExp(`(?<=[\\s])${attr}="([^"]*)"`, 'g');
+  return [...html.matchAll(re)].map((m) => m[1]).join('\n');
 }
 
 const failures = [];
 for (const file of walk('dist')) {
   const html = readFileSync(file, 'utf8');
   const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] ?? '';
-  const main = (html.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] ?? '';
+  const header = extractSections(html, 'header');
+  const nav = extractSections(html, 'nav');
+  const main = extractSections(html, 'main');
   const h1 = (main.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] ?? '';
   const firstP = (main.match(/<p[^>]*>([\s\S]*?)<\/p>/) || [])[1] ?? '';
-  // Analyse de TOUT le texte visible (et pas seulement title/h1/p) pour
-  // détecter les libellés de composants restés en FR sur une route EN.
-  const visible = strip(main);
-  const content = [title, strip(h1), strip(firstP), visible].join('\n');
+  const visible = [strip(header), strip(nav), strip(main)].filter(Boolean).join('\n');
+  const attrs = [extractStaticAttrs(html, 'placeholder'), extractStaticAttrs(html, 'aria-label')]
+    .filter(Boolean)
+    .join('\n');
+  const content = [title, strip(h1), strip(firstP), visible, attrs].filter(Boolean).join('\n');
 
   const isEnRoute = relative('dist', file).replace(/\\/g, '/').startsWith('en/');
   const frCount = FR_MARKERS.filter((m) => content.includes(m)).length;
   const enCount = EN_MARKERS.filter((m) => content.includes(m)).length;
+
+  const rawIdMatch = content.match(RAW_TEMPLATE_ID_RE);
+  if (rawIdMatch) {
+    failures.push({
+      file: relative('dist', file),
+      expected: `aucun ID de template brut (${rawIdMatch[0]})`,
+      title,
+      frCount,
+      enCount,
+    });
+  }
 
   // Sur une route EN, tous les liens internes doivent être préfixés /en/.
   if (isEnRoute) {
@@ -93,6 +117,10 @@ for (const file of walk('dist')) {
           !href.startsWith('/fonts/') &&
           !href.startsWith('/vendor/') &&
           href !== '/favicon.svg' &&
+          href !== '/favicon.ico' &&
+          href !== '/favicon-32x32.png' &&
+          href !== '/favicon-16x16.png' &&
+          href !== '/apple-touch-icon.png' &&
           href !== '/manifest.json' &&
           !href.startsWith('/api/')
       );

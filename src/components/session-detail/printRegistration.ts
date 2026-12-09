@@ -1,14 +1,13 @@
 /** Enregistrement Alpine extrait d'une page (ratchet script). */
 import { registerAlpine } from '../../lib/alpine';
+import { registerI18nStore } from '../../lib/i18n-store';
 import { createPrintSheetApp } from './printSheetApp';
 import { getAuth } from '../../lib/auth';
-import { t, getLocale, localizedPath, trExercise } from '../../i18n/client';
+import { t, getLocale, localizedPath } from '../../i18n/client';
 
 export function registerPrintSheet(): void {
+  registerI18nStore();
   const LABELS = t(getLocale());
-
-  // Helper de traduction identique aux autres pages (celle-ci est autonome).
-  (window as Window & { trExercise?: typeof trExercise }).trExercise = trExercise;
 
   if (!getAuth()) {
     window.location.replace(localizedPath('/login'));

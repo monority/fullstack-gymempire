@@ -1,0 +1,138 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { Dictionary } from '../../i18n/types';
+import Disclosure from '../ui/Disclosure.astro';
+import Icon from '../ui/Icon.astro';
+import VideoCard from '../workout/VideoCard.astro';
+
+/**
+ * QuickExerciseSlide — Slide d'exercice actif en mode Focus :
+ * en-tête, tiroir démo + YouTube, liste de séries avec steppers et check rond.
+ */
+interface Props extends HTMLAttributes<'article'> {
+  labels: Dictionary['rapide'];
+  class?: string;
+}
+
+const { labels, class: className = '', ...rest } = Astro.props;
+---
+
+<article class:list={['ex-slide', className]} x-show="!!currentExercise" x-cloak {...rest}>
+  <header class="ex-head">
+    <h1
+      class="ex-head__title"
+      x-text="currentExercise ? $store.i18n.trExercise(currentExercise.name) : ''"
+    ></h1>
+    <p class="ex-head__sub u-tabular" x-text="slideView.subtitle"></p>
+
+    <Disclosure
+      variant="pill"
+      class="demo-drawer"
+      icon="play"
+      chevronSize={14}
+      label={labels.demoSummary}
+    >
+      <div class="demo-drawer__body">
+        <ol class="demo-drawer__cues" x-show="slideView.cues.length > 0">
+          <template x-for="(cue, cIdx) in slideView.cues" :key="cIdx">
+            <li x-text="cue"></li>
+          </template>
+        </ol>
+        <p class="demo-drawer__empty" x-show="slideView.cues.length === 0">
+          {labels.noTipAvailable}
+        </p>
+
+        <VideoCard
+          titleExpr="currentExercise ? $store.i18n.trExercise(currentExercise.name) : ''"
+          subtitle={labels.youtubeMeta}
+          x-show="Boolean(slideView.videoUrl)"
+          :href="slideView.videoUrl || undefined"
+          rel="noreferrer"
+        />
+      </div>
+    </Disclosure>
+  </header>
+
+  <div class="sets-list" role="list">
+    <template
+      x-for="(s, sIdx) in (currentExercise?.sets || [])"
+      :key="`${currentExerciseIndex}-${sIdx}`"
+    >
+      <div class="set-item" :class="{ 'is-done': s.completed }" role="listitem">
+        <span class="set-item__num u-tabular" x-text="`S${s.setNumber}`"></span>
+
+        <div class="metric-step">
+          <button
+            type="button"
+            class="metric-step__btn"
+            @click="adjustSet(sIdx, 'weight', -1)"
+            aria-label={labels.decreaseWeightAria}
+          >
+            −
+          </button>
+          <span class="metric-step__val u-tabular">
+            <b x-text="formatWeightValue(s.weight)"></b>
+            <span x-text="weightUnit()"></span>
+          </span>
+          <button
+            type="button"
+            class="metric-step__btn"
+            @click="adjustSet(sIdx, 'weight', 1)"
+            aria-label={labels.increaseWeightAria}
+          >
+            +
+          </button>
+        </div>
+
+        <div class="metric-step">
+          <button
+            type="button"
+            class="metric-step__btn"
+            @click="adjustSet(sIdx, 'reps', -1)"
+            aria-label={labels.decreaseRepsAria}
+          >
+            −
+          </button>
+          <span class="metric-step__val u-tabular">
+            <b x-text="s.reps"></b>
+            {labels.repsUnit}
+          </span>
+          <button
+            type="button"
+            class="metric-step__btn"
+            @click="adjustSet(sIdx, 'reps', 1)"
+            aria-label={labels.increaseRepsAria}
+          >
+            +
+          </button>
+        </div>
+
+        <div class="set-item__actions">
+          <button
+            type="button"
+            class="set-remove-btn"
+            x-show="(currentExercise?.sets.length ?? 0) > 1"
+            :aria-label="labels.removeSetAria.replace('{n}', String(s.setNumber))"
+            @click="removeSet(sIdx)"
+          >
+            ×
+          </button>
+          <button
+            type="button"
+            class="check-btn"
+            :class="{ 'is-checked': s.completed }"
+            :aria-pressed="s.completed ? 'true' : 'false'"
+            :aria-label="labels.validateSetAria.replace('{n}', String(s.setNumber))"
+            @click="toggleSet(sIdx)"
+          >
+            <Icon name="check" size={16} />
+          </button>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <button type="button" class="add-set-btn" @click="addSet()">
+    {labels.addSetBtn}
+  </button>
+</article>

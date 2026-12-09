@@ -196,7 +196,7 @@ export function createCommandMenu() {
             kind: 'exercise' as const,
             label: tr,
             sub: trMuscle(e.muscle),
-            href: base('/exercises'),
+            href: base(`/exercises/history?id=${encodeURIComponent(e.id)}`),
           }));
         if (exo.length) {
           result.push({
@@ -269,7 +269,7 @@ export function createCommandMenu() {
 export function registerQuickSearch(): void {
   registerAlpine('commandMenu', () => createCommandMenu());
 
-  let qsBound = false;
+  let qsGlobalBound = false;
 
   function resetCmdState(dlg: HTMLDialogElement): void {
     const a = getAlpine();
@@ -300,16 +300,10 @@ export function registerQuickSearch(): void {
     });
   }
 
-  function bindQuickSearch(): void {
-    // Les triggers sont recréés à chaque navigation : on les relie à chaque
-    // passage, en gardant le garde global uniquement pour les listeners du
-    // document et du dialogue.
-    bindTriggers();
-    if (qsBound) return;
+  function bindBackdrop(): void {
     const dlg = document.getElementById('quick-search-dialog') as HTMLDialogElement | null;
-    if (!dlg) return;
-    qsBound = true;
-
+    if (!dlg || dlg.dataset.qsBackdropBound === 'true') return;
+    dlg.dataset.qsBackdropBound = 'true';
     // when it hits the backdrop, same technique as Dialog.astro).
     dlg.addEventListener('click', (e) => {
       if (e.target !== dlg) return;
@@ -321,6 +315,13 @@ export function registerQuickSearch(): void {
         e.clientY <= rect.bottom;
       if (!inside) dlg.close();
     });
+  }
+
+  function bindGlobalShortcuts(): void {
+    if (qsGlobalBound) return;
+    qsGlobalBound = true;
+
+    document.addEventListener('gym:open-search', openCmd);
 
     // "/" opens (unless typing), Ctrl/Cmd+K always opens.
     document.addEventListener('keydown', (e) => {
@@ -339,6 +340,14 @@ export function registerQuickSearch(): void {
         openCmd();
       }
     });
+  }
+
+  function bindQuickSearch(): void {
+    // Les triggers et le <dialog> sont recréés à chaque navigation ClientRouter :
+    // on les relie à chaque passage, tout en gardant les listeners document uniques.
+    bindTriggers();
+    bindBackdrop();
+    bindGlobalShortcuts();
   }
 
   window.quickSearch = {

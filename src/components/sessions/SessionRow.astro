@@ -1,0 +1,182 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import StatusBadge from '../ui/StatusBadge.astro';
+import Button from '../ui/Button.astro';
+import IconButton from '../ui/IconButton.astro';
+import { icons } from '../../lib/icons';
+
+interface Props extends HTMLAttributes<'div'> {
+  seenAriaPrefix: string;
+  moreActionsLabel: string;
+  deleteLabel: string;
+  class?: string;
+}
+
+const {
+  seenAriaPrefix,
+  moreActionsLabel,
+  deleteLabel,
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+const menuActions = [
+  {
+    label: 'labels.resume',
+    show: "session.status !== 'in-progress'",
+    click: "menuId = ''; setStatus(session.id, 'in-progress')",
+  },
+  {
+    label: 'labels.markComplete',
+    show: "session.status !== 'completed'",
+    click: "menuId = ''; setStatus(session.id, 'completed')",
+  },
+  { label: 'labels.duplicate', click: "menuId = ''; duplicateSession(session.id)" },
+  { label: 'labels.moveDate', click: "menuId = ''; openMove(session.id)" },
+];
+---
+
+<div
+  class:list={['session-row', className]}
+  :class="{ 'is-menu-open': menuId === session.id }"
+  {...rest}
+>
+  <a class="session-row__main" :href="detailHref(session.id)">
+    <div class="session-row__head">
+      <span class="sr-only">{seenAriaPrefix}</span>
+      <span class="session-row__title" x-text="session.name"></span>
+      <StatusBadge statusExpr="session.status" />
+      <span
+        class="session-row__mood"
+        x-show="session.mood"
+        :title="labels.moodLabel + ' : ' + moodLabel(session.mood)"
+        :aria-label="labels.moodLabel + ' : ' + moodLabel(session.mood)"
+        x-html="moodIcon(session.mood)"
+      ></span>
+    </div>
+    <div class="session-row__meta u-tabular">
+      <span x-text="formatDate(session.date)"></span>
+      <span aria-hidden="true">·</span>
+      <span x-text="session.exercises.length + ' ' + (session.exercises.length > 1 ? labels.exoPlural : labels.exoSingular)"></span>
+      <span aria-hidden="true">·</span>
+      <span x-text="formatVolume(totalVolume(session))"></span>
+      <template x-if="primaryMuscle(session)">
+        <span class="session-row__muscle">
+          <span aria-hidden="true">·</span>
+          <span x-text="muscleLabel(primaryMuscle(session))"></span>
+        </span>
+      </template>
+    </div>
+  </a>
+
+  <div class="session-row__actions">
+    <IconButton
+      variant="ghost"
+      size="sm"
+      icon={icons.dots()}
+      label={moreActionsLabel}
+      @click.stop="menuId = menuId === session.id ? '' : session.id"
+      :aria-expanded="(menuId === session.id).toString()"
+      title={moreActionsLabel}
+    />
+    <IconButton
+      variant="danger"
+      size="sm"
+      icon={icons.trash()}
+      label={deleteLabel}
+      title={deleteLabel}
+      @click.stop="deleteSession(session.id)"
+    />
+
+    <template x-if="menuId === session.id">
+      <div class="sess__menu" @click.stop>
+        {menuActions.map((act) => (
+          <Button
+            variant="ghost"
+            size="sm"
+            fullWidth
+            class="sess__menu-item"
+            x-show={act.show}
+            @click.stop={act.click}
+          >
+            <span x-text={act.label} />
+          </Button>
+        ))}
+      </div>
+    </template>
+  </div>
+</div>
+
+<style>
+  .session-row,
+  .session-row__head,
+  .session-row__meta,
+  .session-row__muscle {
+    display: flex;
+    align-items: center;
+  }
+
+  .session-row__head,
+  .session-row__meta,
+  .session-row__muscle {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .session-row {
+    position: relative;
+    justify-content: space-between;
+    gap: 1.2rem;
+    padding: 1.6rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .session-row.is-menu-open {
+    z-index: 5;
+  }
+
+  .session-row__main {
+    display: grid;
+    gap: 0.35rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    text-decoration: none;
+    color: inherit;
+    border-radius: var(--radius-xs);
+    transition: opacity var(--transition-fast);
+  }
+
+  .session-row__main:hover {
+    opacity: 0.78;
+  }
+
+  .session-row__main:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .session-row__head {
+    gap: 0.8rem;
+  }
+
+  .session-row__title {
+    font-size: 1.55rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--color-text);
+    word-break: break-word;
+  }
+
+  .session-row__meta {
+    font-size: 1.3rem;
+    color: var(--color-muted);
+  }
+
+  .session-row__actions {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    flex-shrink: 0;
+  }
+</style>

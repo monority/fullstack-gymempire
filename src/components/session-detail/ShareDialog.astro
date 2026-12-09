@@ -1,0 +1,73 @@
+---
+/** Composant sans props — contrat explicite (ratchet CSS). */
+interface Props {}
+import { resolveLocale, t } from '../../i18n';
+import Dialog from '../ui/Dialog.astro';
+import DialogFooter from '../ui/DialogFooter.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+
+const locale = resolveLocale(Astro.url.pathname);
+const L = t(locale);
+---
+
+<Dialog id="share-session-dialog" title={L.detail.shareTitle}>
+  <div class="share-dialog__preview">
+    <div class="share-dialog__loading" x-show="shareLoading">
+      <Icon name="spinner" size={20} class="share-dialog__spinner" />
+      <span>{L.detail.shareGenerating}</span>
+    </div>
+    <img
+      class="share-dialog__img"
+      x-show="!shareLoading && sharePreviewUrl"
+      :src="sharePreviewUrl"
+      :alt="session ? session.name : labels.shareTitle"
+      x-cloak
+    />
+  </div>
+
+  <div slot="footer">
+    <DialogFooter class="share-dialog__footer">
+      <Button
+        variant="primary"
+        size="md"
+        pill
+        type="button"
+        :disabled="shareLoading || !sharePreviewUrl"
+        @click="downloadShareCard()"
+      >
+        <Icon name="download" size={18} />
+        <span>{L.detail.shareDownload}</span>
+      </Button>
+
+      <Button
+        variant="secondary"
+        size="md"
+        pill
+        type="button"
+        :disabled="!session"
+        @click="copyShareSummary()"
+      >
+        <Icon name="clipboard" size={18} />
+        <span>{L.detail.shareCopyText}</span>
+      </Button>
+
+      <Button
+        variant="secondary"
+        size="md"
+        pill
+        type="button"
+        x-show="canNativeShare"
+        :disabled="shareLoading"
+        @click="nativeShare()"
+      >
+        <Icon name="share" size={18} />
+        <span>{L.detail.shareNative}</span>
+      </Button>
+
+      <Button variant="ghost" size="md" pill type="button" data-dialog-close>
+        {L.common.close}
+      </Button>
+    </DialogFooter>
+  </div>
+</Dialog>

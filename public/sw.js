@@ -15,7 +15,7 @@
  * and navigate between cached pages without a connection.
  * ───────────────────────────────────────────────────────────── */
 
-const VERSION = 'muscu-app-v9';
+const VERSION = 'muscu-app-v10';
 const STATIC_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 
@@ -23,29 +23,44 @@ const RUNTIME_CACHE = `${VERSION}-runtime`;
 // paint after going offline still has something to show. Dynamic
 // /sessions/<id> URLs are NOT precached; they're cached on first
 // visit and served from RUNTIME_CACHE.
-const APP_SHELL = [
-  '/fonts/archivo-latin.woff2',
-  '/fonts/inter-latin.woff2',
-  '/',
-  '/manifest.json',
-  '/favicon.svg',
-];
+const APP_SHELL = ['/fonts/inter-latin.woff2', '/', '/en/', '/manifest.json', '/favicon.svg'];
+
+const OFFLINE_COPY = {
+  fr: {
+    lang: 'fr',
+    title: 'Hors ligne — Gym Empire',
+    heading: 'Hors ligne',
+    body: 'Pas de connexion. Réessaie dès que le réseau revient, ou reviens au tableau de bord — tes données locales restent accessibles.',
+    cta: 'Retour au dashboard',
+    href: '/',
+  },
+  en: {
+    lang: 'en',
+    title: 'Offline — Gym Empire',
+    heading: 'Offline',
+    body: 'No connection. Try again when the network comes back, or return to the dashboard — your local data remains accessible.',
+    cta: 'Back to dashboard',
+    href: '/en/',
+  },
+};
 
 // Inline offline fallback. Kept tiny and dependency-free so it
 // works even before any CSS is loaded.
-const OFFLINE_HTML = `<!doctype html>
-<html lang="fr">
+function renderOfflineHtml(isEn) {
+  const c = isEn ? OFFLINE_COPY.en : OFFLINE_COPY.fr;
+  return `<!doctype html>
+<html lang="${c.lang}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Hors ligne — Gym Empire</title>
+    <title>${c.title}</title>
     <style>
       :root { color-scheme: dark; }
       html, body { height: 100%; margin: 0; }
       body {
         background: #0f172a;
         color: #F6F6F6;
-        font-family: 'Barlow', system-ui, sans-serif;
+        font-family: 'Inter', system-ui, sans-serif;
         display: grid;
         place-items: center;
         padding: 2.4rem;
@@ -59,7 +74,7 @@ const OFFLINE_HTML = `<!doctype html>
         padding: 3.2rem 2.4rem;
       }
       h1 {
-        font-family: 'Barlow Condensed', sans-serif;
+        font-family: 'Inter', sans-serif;
         font-size: 2.4rem;
         margin: 0 0 1.2rem;
         color: hsl(32 55% 45%);
@@ -82,12 +97,13 @@ const OFFLINE_HTML = `<!doctype html>
   </head>
   <body>
     <main class="card">
-      <h1>Hors ligne</h1>
-      <p>Pas de connexion. Réessaie dès que le réseau revient, ou reviens au tableau de bord — tes données locales restent accessibles.</p>
-      <a href="/">Retour au dashboard</a>
+      <h1>${c.heading}</h1>
+      <p>${c.body}</p>
+      <a href="${c.href}">${c.cta}</a>
     </main>
   </body>
 </html>`;
+}
 
 /* ── Install: precache the app shell ─────────────────────── */
 self.addEventListener('install', (event) => {
@@ -197,6 +213,15 @@ async function networkFirst(request) {
   }
 }
 
+function isEnglishRequest(request) {
+  try {
+    const { pathname } = new URL(request.url);
+    return pathname === '/en' || pathname.startsWith('/en/');
+  } catch {
+    return false;
+  }
+}
+
 async function navigationHandler(request) {
   try {
     const res = await fetch(request);
@@ -209,11 +234,14 @@ async function navigationHandler(request) {
     // Cached version of the exact page?
     const cached = (await caches.match(request)) ?? (await caches.match(request.url));
     if (cached) return cached;
-    // Otherwise fall back to the dashboard (always in APP_SHELL).
-    const fallback = await caches.match('/');
+    const isEn = isEnglishRequest(request);
+    // Otherwise fall back to the localized dashboard shell.
+    const fallback = isEn
+      ? ((await caches.match('/en/')) ?? (await caches.match('/en')) ?? (await caches.match('/')))
+      : await caches.match('/');
     if (fallback) return fallback;
     // No shell cached yet — render the inline offline page.
-    return new Response(OFFLINE_HTML, {
+    return new Response(renderOfflineHtml(isEn), {
       status: 200,
       headers: { 'Content-Type': 'text/html; charset=utf-8' },
     });

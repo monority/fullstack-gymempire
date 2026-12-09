@@ -17,30 +17,36 @@ const L = t(locale);
       <span>{L.builder.exercisesWord}</span>
     </span>
     <span class="create__summary-separator" aria-hidden="true">
-      /
+      ·
     </span>
     <span class="create__summary-item">
       <strong x-text="exercises.reduce((total, exercise) => total + exercise.sets.length, 0)"></strong>
       <span>{L.builder.setsPlural}</span>
     </span>
   </div>
-  <Button variant="secondary" @click="discard()">
-    {L.common.cancel}
-  </Button>
-  <Button
-    variant="ghost"
-    x-show="exercises.length > 1"
-    @click="allExpanded ? collapseAll() : expandAll()"
-    :aria-label="allExpanded ? labels.collapseAll : labels.expandAll"
-  >
-    <span x-text="allExpanded ? labels.collapseAll : labels.expandAll">{L.builder.expandAll}</span>
-  </Button>
-  <Button variant="primary" :disabled="!canSave" @click="save()">
-    <Icon name="save" size={18} />
-    <span x-text="editSessionId ? labels.editSaveSession : labels.saveSession">
-      {L.builder.saveSession}
-    </span>
-  </Button>
+  <div class="create__action-buttons">
+    <Button variant="ghost" size="sm" pill @click="discard()">
+      {L.common.cancel}
+    </Button>
+    <Button
+      variant="ghost"
+      size="sm"
+      pill
+      x-show="exercises.length > 1"
+      @click="allExpanded ? collapseAll() : expandAll()"
+      :aria-label="allExpanded ? labels.collapseAll : labels.expandAll"
+    >
+      <span x-text="allExpanded ? labels.collapseAll : labels.expandAll">
+        {L.builder.expandAll}
+      </span>
+    </Button>
+    <Button variant="primary" size="sm" pill :disabled="!canSave" @click="save()">
+      <Icon name="save" size={16} />
+      <span x-text="editSessionId ? labels.editSaveSession : labels.saveSession">
+        {L.builder.saveSession}
+      </span>
+    </Button>
+  </div>
 </div>
 
 <style>
@@ -48,30 +54,38 @@ const L = t(locale);
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 0.4rem 0 0.8rem;
+  }
+
+  .create__action-buttons {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-left: auto;
   }
 
   .create__summary {
     display: inline-flex;
     align-items: baseline;
-    gap: 0.8rem;
-    margin-right: auto;
+    gap: 0.7rem;
     color: var(--color-muted);
-    font-size: 1.2rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 1.3rem;
   }
 
   .create__summary-item {
     display: inline-flex;
     align-items: baseline;
-    gap: 0.5rem;
+    gap: 0.45rem;
   }
 
   .create__summary-item strong {
     color: var(--color-text);
     font-family: var(--font-display);
-    font-size: 1.8rem;
+    font-size: 1.55rem;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
 

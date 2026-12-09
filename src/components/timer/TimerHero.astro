@@ -1,21 +1,30 @@
 ---
-import { resolveLocale } from '../../i18n';
+import { resolveLocale, t } from '../../i18n';
 
 /** Composant sans props — contrat explicite (ratchet CSS). */
 interface Props {}
-import { t } from '../../i18n';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
-import { icons } from '../../lib/icons';
+import Segmented from '../ui/Segmented.astro';
+
 const locale = resolveLocale(Astro.url.pathname);
 const L = t(locale);
 ---
 
-{/* ── Top bar: pop-out (right) ── */}
+{/* ── Single top bar: mode Segmented (left) + pop-out pill (right) ── */}
 <div class="timer__topbar">
+  <Segmented
+    model="mode"
+    ariaLabel={L.timer.modeAria}
+    items={[
+      { value: 'countdown', label: L.timer.countdown },
+      { value: 'stopwatch', label: L.timer.stopwatch },
+    ]}
+  />
   <Button
     variant="secondary"
     size="sm"
+    pill
     class="timer__popout"
     :class="{ 'timer__popout--open': popupOpen }"
     @click="openPopup()"
@@ -26,24 +35,8 @@ const L = t(locale);
     <span x-text="popupOpen ? labels.popoutOpen : labels.popout">{L.timer.popout}</span>
   </Button>
 </div>
-<section class="timer__hero">
-  <div class="timer__hero-mode">
-    <span class="timer__hero-icon" aria-hidden="true">
-      <Fragment set:html={icons.countdown(18, 18)} x-show="mode === 'countdown'" />
-      <Fragment set:html={icons.stopwatch(18, 18)} x-show="mode === 'stopwatch'" />
-    </span>
-    <span
-      class="timer__hero-mode-label"
-      x-text="mode === 'countdown' ? labels.countdown : labels.stopwatch"
-    >
-      {L.timer.countdown}
-    </span>
-    <span class="timer__hero-sep" aria-hidden="true">
-      ·
-    </span>
-    <span class="timer__hero-mode-status" x-text="modeStatusLabel"></span>
-  </div>
 
+<section class="timer__hero">
   <div class="timer__hero-ring-wrap">
     <svg class="timer__hero-ring-svg" viewBox="0 0 240 240" aria-hidden="true">
       <circle class="timer__hero-ring-track" cx="120" cy="120" r="108" />
@@ -68,27 +61,33 @@ const L = t(locale);
     </div>
   </div>
 
-  <div class="timer__hero-info">
-    <span x-show="mode === 'countdown'">
-      <span x-text="formatShort(totalTime)"></span>
-      <span class="timer__hero-sep" aria-hidden="true">
-        ·
+  <div class="timer__hero-info u-tabular">
+    <span class="timer__hero-status" x-text="modeStatusLabel"></span>
+    <template x-if="mode === 'countdown'">
+      <span class="timer__hero-meta">
+        <span class="timer__hero-sep" aria-hidden="true">
+          ·
+        </span>
+        <span x-text="formatShort(totalTime)"></span>
+        <span class="timer__hero-sep" aria-hidden="true">
+          ·
+        </span>
+        <span x-text="labels.custom + ' ' + formatShort(customTime)"></span>
       </span>
-      <span x-text="labels.custom + ' ' + (customTime === totalTime ? formatShort(customTime) : formatShort(customTime))"></span>
-    </span>
-    <span x-show="mode === 'stopwatch'" x-text="labels.stopwatch + ' · ' + labels.running"></span>
+    </template>
   </div>
 
   <div class="timer__hero-actions">
-    <Button variant="primary" size="lg" fullWidth @click="toggle()">
+    <Button variant="primary" size="lg" pill fullWidth @click="toggle()">
       <span x-text="toggleLabel">{L.timer.start}</span>
     </Button>
-    <Button variant="secondary" size="lg" @click="resetCurrent()">
+    <Button variant="secondary" size="lg" pill @click="resetCurrent()">
       <span x-text="labels.reset">{L.timer.reset}</span>
     </Button>
     <Button
       variant="ghost"
       size="lg"
+      pill
       x-show="mode === 'stopwatch'"
       @click="swRecordLap()"
       :disabled="!sw.running"

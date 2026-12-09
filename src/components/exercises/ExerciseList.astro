@@ -1,0 +1,80 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { resolveLocale, t } from '../../i18n';
+import Disclosure from '../ui/Disclosure.astro';
+import Icon from '../ui/Icon.astro';
+import EmptyState from '../ui/EmptyState.astro';
+import EmptyFilterState from '../ui/EmptyFilterState.astro';
+import VideoCard from '../workout/VideoCard.astro';
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string;
+}
+
+const { class: className = '', ...rest } = Astro.props;
+const locale = resolveLocale(Astro.url.pathname);
+const L = t(locale);
+---
+
+<div class:list={['ex-list-wrap', className]} {...rest}>
+  <template x-if="filtered.length > 0">
+    <div class="ex-list" id="ex-list">
+      <template x-for="ex in filtered" :key="ex.id">
+        <Disclosure variant="row" class="ex-row" chevronSize={16}>
+          <div slot="summary">
+            <strong class="ex-row__title" x-text="$store.i18n.trExercise(ex.name)"></strong>
+            <span class="ex-row__sub u-tabular" x-text="summaryLine(ex)"></span>
+          </div>
+          <div class="ex-detail">
+            <p class="ex-detail__cue" x-show="getTip(ex.name)" x-text="getTip(ex.name)"></p>
+            <VideoCard
+              titleExpr="$store.i18n.trExercise(ex.name)"
+              subtitle={`${L.exercices.youtubeDemo} · ${L.exercices.watchOnYoutube}`}
+              x-show="getVideoUrl(ex.name)"
+              :href="getVideoUrl(ex.name)"
+            />
+            <div class="ex-actions">
+              <a class="ex-action" :href="historyUrl(ex)">
+                <Icon name="clock" size={14} />
+                <span>{L.exercices.viewHistory}</span>
+              </a>
+              <a class="ex-action" :href="trendsUrl(ex)">
+                <Icon name="trendingUp" size={14} />
+                <span>{L.exercices.viewTrends}</span>
+              </a>
+              <span class="ex-actions__custom" x-show="isCustom(ex)" x-cloak>
+                <button type="button" class="ex-action" @click="edit(ex)">
+                  <Icon name="edit" size={14} />
+                  <span>{L.exercices.edit}</span>
+                </button>
+                <button type="button" class="ex-action ex-action--danger" @click="askDelete(ex)">
+                  <Icon name="trash" size={14} />
+                  <span>{L.exercices.delete}</span>
+                </button>
+              </span>
+            </div>
+          </div>
+        </Disclosure>
+      </template>
+    </div>
+  </template>
+
+  <template x-if="exercises.length === 0">
+    <div class="ex-empty">
+      <EmptyState iconName="dumbbell" title={L.exercices.emptyLibrary} />
+      <button type="button" class="lib-add-btn" @click="openAdd()">
+        <Icon name="plus" size={15} />
+        <span>{L.exercices.newExercise}</span>
+      </button>
+    </div>
+  </template>
+
+  <template x-if="exercises.length > 0 && filtered.length === 0">
+    <EmptyFilterState
+      title={L.common.noResult}
+      text={L.exercices.noResults}
+      resetLabel={L.common.reset}
+      resetClick="search = ''; muscleFilter = ''"
+    />
+  </template>
+</div>

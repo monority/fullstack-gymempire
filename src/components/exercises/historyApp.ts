@@ -232,9 +232,9 @@ export function createHistoryApp(deps: HistoryAppDeps): HistoryApp {
         ' - ' +
         labels.best1RM +
         ' : ' +
-        formatNumber(this.best1RM) +
+        this.formatWeight(this.best1RM) +
         ' ' +
-        labels.kg
+        this.unit
       );
     },
     get tableMeta() {
@@ -290,7 +290,7 @@ export function createHistoryApp(deps: HistoryAppDeps): HistoryApp {
       for (let i = 1; i <= 5; i++) {
         const y = (i - 1) * 75;
         s += `<line x1="0" y1="${y}" x2="${CHART_W}" y2="${y}" stroke="var(--color-border)" stroke-width="1" stroke-dasharray="2 4"></line>`;
-        s += `<text x="6" y="${y - 4}" fill="var(--color-muted)" font-size="11" font-family="var(--font-body)">${formatNumber(this.chartMax * (1 - (i - 1) / 5))} kg</text>`;
+        s += `<text x="6" y="${y - 4}" fill="var(--color-muted)" font-size="11" font-family="var(--font-body)">${this.formatWeight(this.chartMax * (1 - (i - 1) / 5))} ${this.unit}</text>`;
       }
       return s;
     },
@@ -298,7 +298,7 @@ export function createHistoryApp(deps: HistoryAppDeps): HistoryApp {
       return this.chartData
         .map(
           (d, i) =>
-            `<g><circle cx="${this.chartX(i)}" cy="${this.chartY(d.rm)}" r="6" fill="var(--color-bg)" stroke="var(--color-accent)" stroke-width="2.5"></circle><title>${formatDateMedium(d.date)} - ${formatNumber(d.rm)} kg</title></g>`
+            `<g><circle cx="${this.chartX(i)}" cy="${this.chartY(d.rm)}" r="6" fill="var(--color-bg)" stroke="var(--color-accent)" stroke-width="2.5"></circle><title>${formatDateMedium(d.date)} - ${this.formatWeight(d.rm)} ${this.unit}</title></g>`
         )
         .join('');
     },

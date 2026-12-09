@@ -10,7 +10,7 @@ export interface ThemeAppDeps {
 
 export function createThemeApp(deps: ThemeAppDeps) {
   return {
-    theme: 'dark' as 'dark' | 'light',
+    theme: 'light' as 'dark' | 'light',
     collapsed: [] as string[],
     navReady: false,
 

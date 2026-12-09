@@ -40,13 +40,13 @@ const { labels: L } = Astro.props;
               <td
                 class="hist__col-num"
                 data-label={L.colWeight}
-                x-text="formatNumber(row.weight) + ' kg'"
+                x-text="formatWeight(row.weight) + ' ' + unit"
               ></td>
               <td class="hist__col-num" data-label={L.colReps} x-text="row.reps"></td>
               <td
                 class="hist__col-num hist__col-1rm"
                 data-label={L.col1RM}
-                x-text="formatNumber(row.estimated1RM) + ' kg'"
+                x-text="formatWeight(row.estimated1RM) + ' ' + unit"
               ></td>
               <td class="hist__col-num" data-label={L.colRpe} x-text="formatRpe(row)"></td>
               <td data-label={L.colType}>

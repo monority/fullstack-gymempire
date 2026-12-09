@@ -29,4 +29,99 @@
     width: 1.6rem;
     height: 1.6rem;
   }
+
+  /* ── MetricStrip (bande KPI hairline V2) ── */
+  .metric-strip {
+    display: grid;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .metric-strip--compact {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.6rem;
+    padding: 2rem 0;
+  }
+
+  .metric-strip--compact .metric-strip__val {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(2.3rem, 3.2vw, 3.2rem);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 0.4rem;
+    color: var(--color-text);
+  }
+
+  .metric-strip__lbl {
+    display: block;
+    font-size: 1.3rem;
+    color: var(--color-muted);
+  }
+
+  .metric-strip--divided {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .metric-strip--divided .metric-strip__col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1.6rem 1.8rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .metric-strip--divided .metric-strip__col:last-child {
+    border-bottom: 0;
+  }
+
+  .metric-strip__lbl-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.2rem;
+    color: var(--color-muted);
+    letter-spacing: 0.01em;
+    font-weight: 500;
+  }
+
+  .metric-strip__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-muted);
+    flex-shrink: 0;
+  }
+
+  .metric-strip--divided .metric-strip__val {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 500;
+    color: var(--color-text);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  @media (min-width: 640px) {
+    .metric-strip--divided {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .metric-strip--divided .metric-strip__col {
+      border-bottom: 0;
+    }
+
+    .metric-strip--divided .metric-strip__col + .metric-strip__col {
+      border-left: 1px solid var(--color-border);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .metric-strip--compact {
+      gap: 1.2rem;
+      padding: 1.6rem 0;
+    }
+  }
 }

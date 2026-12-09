@@ -1,28 +1,31 @@
 ---
 import '../../styles/components/sessions-page.css';
 
-import { resolveLocale } from '../../i18n';
+import { resolveLocale, t, localizedPath } from '../../i18n';
 
 import AppLayout from '../../layouts/AppLayout.astro';
 import PageHeader from '../../components/layout/PageHeader.astro';
+import BackLink from '../../components/ui/BackLink.astro';
 import EmptyState from '../../components/ui/EmptyState.astro';
-import Card from '../../components/ui/Card.astro';
 import Dialog from '../../components/ui/Dialog.astro';
-import Badge from '../../components/ui/Badge.astro';
-import StatusBadge from '../../components/ui/StatusBadge.astro';
-import Button from '../../components/ui/Button.astro';
 import SearchInput from '../../components/ui/SearchInput.astro';
-import IconButton from '../../components/ui/IconButton.astro';
 import DialogFooter from '../../components/ui/DialogFooter.astro';
 import EmptyFilterState from '../../components/ui/EmptyFilterState.astro';
-import { icons } from '../../lib/icons';
-import { t, localizedPath } from '../../i18n';
+import SessionRow from '../../components/sessions/SessionRow.astro';
 
 const locale = resolveLocale(Astro.url.pathname);
 const L = t(locale);
+
+const statusFilters = [
+  { value: 'all', label: L.sessions.filterAll },
+  { value: 'completed', label: L.sessions.filterCompleted },
+  { value: 'in-progress', label: L.sessions.filterInProgress },
+  { value: 'planned', label: L.sessions.filterPlanned },
+] as const;
 ---
 
 <AppLayout title={L.sessions.title}>
+  <BackLink href={localizedPath('/', locale)} label={L.layout.backToHome} />
   <PageHeader
     title={L.sessions.title}
     description={L.sessions.description}
@@ -31,169 +34,50 @@ const L = t(locale);
   />
 
   <div class="sess-list" x-data="sessionsApp()" x-init="init()" x-cloak>
-    {/* ── Toolbar: search ── */}
-    <div class="sess-list__search">
+    {/* ── Toolbar: search & status pills ── */}
+    <div class="sess-list__toolbar">
       <SearchInput
-        class="relative w-full max-w-44rem"
+        class="sess-list__search"
         placeholder={L.sessions.search}
         x-model="search"
         label={L.sessions.search}
       />
+      <div class="sess-list__filters" role="group" aria-label={L.sessions.filterAria}>
+        {statusFilters.map((item) => (
+          <button
+            type="button"
+            class="sess-list__pill"
+            :class={`{ 'is-active': statusFilter === '${item.value}' }`}
+            :aria-pressed={`(statusFilter === '${item.value}').toString()`}
+            @click={`statusFilter = '${item.value}'`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
     </div>
 
     {/* ── Meta row: count ── */}
     <div class="sess-list__meta">
-      <span class="sess-list__count" x-text="countLabel"></span>
+      <span class="sess-list__count u-tabular" x-text="countLabel"></span>
     </div>
 
-    {/* ── Grid (when there are sessions) ── */}
+    {/* ── Editorial hairline list ── */}
     <template x-if="filtered.length > 0">
-      <div class="sess__grid">
-        <p id="sess-card-hint" class="sr-only">
-          {L.sessions.seenAriaPrefix}
-        </p>
+      <div class="sess-list__rows">
         <template x-for="session in filtered" :key="session.id">
-          <article
-            class="sess__card"
-            :class="'sess__card--' + session.status"
-            @click="navigateTo(session.id)"
-            @keydown.enter="navigateTo(session.id)"
-            @keydown.space.prevent="navigateTo(session.id)"
-            tabindex="0"
-            role="link"
-            aria-describedby="sess-card-hint"
-          >
-            <header class="sess__card-header">
-              <div class="sess__card-title-row">
-                <span class="sess__card-icon" aria-hidden="true">
-                  <Fragment set:html={icons.dumbbellBox()} />
-                </span>
-                <div class="sess__card-title-wrap">
-                  <span
-                    class="sess__card-dot"
-                    aria-hidden="true"
-                    :class="session.status === 'completed' ? 'sess__dot--completed' : session.status === 'in-progress' ? 'sess__dot--in-progress' : 'sess__dot--planned'"
-                  ></span>
-                  <h3 class="sess__card-name" x-text="session.name"></h3>
-                  <span
-                    class="sess__card-mood"
-                    x-show="session.mood"
-                    :title="labels.moodLabel + ' : ' + moodLabel(session.mood)"
-                    :aria-label="labels.moodLabel + ' : ' + moodLabel(session.mood)"
-                  >
-                    <span
-                      class="sess__card-mood-icon"
-                      x-html="moodIcon(session.mood)"
-                      aria-hidden="true"
-                    ></span>
-                  </span>
-                </div>
-              </div>
-              <div class="sess__card-badges">
-                <StatusBadge statusExpr="session.status" />
-              </div>
-            </header>
-
-            <div class="sess__card-date" x-text="formatDate(session.date)"></div>
-
-            <div class="sess__card-stats">
-              <div class="sess__card-stat">
-                <span class="sess__card-stat-icon" set:html={icons.dumbbell()} />
-                <span class="sess__card-stat-value" x-text="session.exercises.length"></span>
-                <span
-                  class="sess__card-stat-label"
-                  x-text="session.exercises.length > 1 ? labels.exoPlural : labels.exoSingular"
-                ></span>
-              </div>
-              <div class="sess__volume-badge">
-                <span class="sess__volume-icon" set:html={icons.volumeBox()} />
-                <span x-text="formatVolume(totalVolume(session))"></span>
-              </div>
-              <div class="sess__card-muscle" x-show="primaryMuscle(session)">
-                <Badge
-                  variant="category"
-                  size="sm"
-                  :class="'badge--cat-' + $store.i18n.muscleHue(primaryMuscle(session))"
-                >
-                  <span x-text="muscleLabel(primaryMuscle(session))"></span>
-                </Badge>
-              </div>
-            </div>
-
-            <footer class="sess__card-footer">
-              <IconButton
-                variant="ghost"
-                icon={icons.dots()}
-                label={L.sessions.moreActions}
-                @click.stop="menuId = menuId === session.id ? '' : session.id"
-                @keydown.enter.stop
-                @keydown.space.stop
-                :aria-expanded="(menuId === session.id).toString()"
-                title={L.sessions.moreActions}
-              />
-              <IconButton
-                variant="danger"
-                icon={icons.trash()}
-                label={L.sessions.delete}
-                title={L.sessions.delete}
-                @click.stop="deleteSession(session.id)"
-                @keydown.enter.stop
-                @keydown.space.stop
-              />
-
-              <template x-if="menuId === session.id">
-                {/* Enter/Space inside the popover must NOT bubble to the
-                    card article's navigate() keydown handlers. */}
-                <div class="sess__menu" @click.stop @keydown.enter.stop @keydown.space.stop>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    fullWidth
-                    class="sess__menu-item"
-                    x-show="session.status !== 'in-progress'"
-                    @click.stop="menuId = ''; setStatus(session.id, 'in-progress')"
-                  >
-                    <span x-text="labels.resume"></span>
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    fullWidth
-                    class="sess__menu-item"
-                    x-show="session.status !== 'completed'"
-                    @click.stop="menuId = ''; setStatus(session.id, 'completed')"
-                  >
-                    <span x-text="labels.markComplete"></span>
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    fullWidth
-                    class="sess__menu-item"
-                    @click.stop="menuId = ''; duplicateSession(session.id)"
-                  >
-                    <span x-text="labels.duplicate"></span>
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    fullWidth
-                    class="sess__menu-item"
-                    @click.stop="menuId = ''; openMove(session.id)"
-                  >
-                    <span x-text="labels.moveDate"></span>
-                  </Button>
-                </div>
-              </template>
-            </footer>
-          </article>
+          <SessionRow
+            seenAriaPrefix={L.sessions.seenAriaPrefix}
+            moreActionsLabel={L.sessions.moreActions}
+            deleteLabel={L.sessions.delete}
+          />
         </template>
       </div>
     </template>
 
     {/* ── Empty state: no sessions at all ── */}
     <template x-if="!hasSessions">
-      <Card>
+      <div class="sess-list__empty">
         <EmptyState
           iconName="dumbbell"
           title={L.sessions.emptyTitle}
@@ -201,15 +85,16 @@ const L = t(locale);
           actionLabel={L.sessions.createAction}
           actionHref={localizedPath('/sessions/create', locale)}
         />
-      </Card>
+      </div>
     </template>
 
-    {/* ── Empty state: no results matching search ── */}
+    {/* ── Empty state: no results matching search/filter ── */}
     <template x-if="hasSessions && filtered.length === 0">
       <EmptyFilterState
         titleExpr="labels.noResult"
-        textExpr="labels.noMatchPrefix + ' « ' + search + ' ».'"
+        textExpr="emptyFilterText"
         resetLabel={L.sessions.resetSearch}
+        resetClick="resetFilters()"
       />
     </template>
 

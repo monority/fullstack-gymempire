@@ -41,7 +41,7 @@ function create(locale: 'fr' | 'en' = 'fr') {
     locale: () => locale,
     localizedPath: (p) => p,
     host: {
-      theme: () => 'dark',
+      theme: () => 'light',
       setTheme: vi.fn(),
       storeTheme: (theme) => stored.push(theme),
       navigate: (href) => navigated.push(href),
@@ -105,10 +105,10 @@ describe('createLoginApp', () => {
   it('toggles theme and persists it through the host', () => {
     const { app, stored } = create();
     app.init();
-    expect(app.isDark()).toBe(true);
-    app.toggleTheme();
     expect(app.isDark()).toBe(false);
-    expect(stored).toEqual(['light']);
+    app.toggleTheme();
+    expect(app.isDark()).toBe(true);
+    expect(stored).toEqual(['dark']);
   });
 
   it('toggles locale while preserving query and hash', () => {
@@ -135,5 +135,27 @@ describe('createLoginApp', () => {
     expect(mocks.loginWithDemoAccount).toHaveBeenCalledOnce();
     expect(app.loading).toBe(true);
     expect(navigated).toEqual(['/']);
+  });
+
+  it('keeps working when storeTheme throws in private mode', () => {
+    const app = createLoginApp({
+      labels,
+      locale: () => 'fr',
+      localizedPath: (p) => p,
+      host: {
+        theme: () => 'light',
+        setTheme: vi.fn(),
+        storeTheme: () => {
+          throw new Error('QuotaExceededError');
+        },
+        navigate: vi.fn(),
+        schedule: vi.fn(),
+        search: () => '',
+        hash: () => '',
+      },
+    });
+    app.init();
+    expect(() => app.toggleTheme()).not.toThrow();
+    expect(app.isDark()).toBe(true);
   });
 });

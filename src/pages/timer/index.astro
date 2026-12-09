@@ -1,50 +1,51 @@
 ---
 import '../../styles/components/timer-page.css';
 
-import { resolveLocale } from '../../i18n';
+import { resolveLocale, t, localizedPath } from '../../i18n';
 
 import AppLayout from '../../layouts/AppLayout.astro';
 import PageHeader from '../../components/layout/PageHeader.astro';
-import { t } from '../../i18n';
+import BackLink from '../../components/ui/BackLink.astro';
+import Toggle from '../../components/ui/Toggle.astro';
 import TimerHero from '../../components/timer/TimerHero.astro';
 import TimerPresets from '../../components/timer/TimerPresets.astro';
 import TimerPanels from '../../components/timer/TimerPanels.astro';
+
 const locale = resolveLocale(Astro.url.pathname);
 const L = t(locale);
 ---
 
 <AppLayout title={L.timer.title}>
+  <BackLink href={localizedPath('/', locale)} label={L.layout.backToHome} />
   <PageHeader title={L.timer.title} description={L.timer.description} />
 
   <div class="timer" x-data="timerApp()" x-init="init()" x-cloak>
     <TimerHero />
     <TimerPresets />
     <TimerPanels />
-    <div class="timer__shortcuts" aria-hidden="true">
-      <span class="timer__shortcut">
-        <kbd class="timer__kbd" x-text="labels.spaceKey">
-          {L.timer.spaceKey}
-        </kbd>
-        <span x-text="labels.shortcutsToggle">{L.timer.shortcutsToggle}</span>
-      </span>
-      <span class="timer__shortcut">
-        <kbd class="timer__kbd">R</kbd>
-        <span x-text="labels.shortcutsReset">{L.timer.shortcutsReset}</span>
-      </span>
-    </div>
-    <div class="timer__sound">
-      <label class="timer__sound-label">
-        <input
-          type="checkbox"
-          class="timer__sound-checkbox"
-          x-model="soundEnabled"
-          aria-label={L.timer.soundAlert}
+    <footer class="timer__footer">
+      <div class="timer__sound">
+        <Toggle
+          id="timer-sound"
+          label={L.timer.soundAlert}
+          :checked="soundEnabled"
+          :aria-checked="soundEnabled ? 'true' : 'false'"
+          @change="soundEnabled = $event.target.checked"
         />
-        <span class="timer__sound-text" x-text="labels.soundAlert">
-          {L.timer.soundAlert}
+      </div>
+      <div class="timer__shortcuts" aria-hidden="true">
+        <span class="timer__shortcut">
+          <kbd class="timer__kbd" x-text="labels.spaceKey">
+            {L.timer.spaceKey}
+          </kbd>
+          <span x-text="labels.shortcutsToggle">{L.timer.shortcutsToggle}</span>
         </span>
-      </label>
-    </div>
+        <span class="timer__shortcut">
+          <kbd class="timer__kbd">R</kbd>
+          <span x-text="labels.shortcutsReset">{L.timer.shortcutsReset}</span>
+        </span>
+      </div>
+    </footer>
   </div>
 </AppLayout>
 

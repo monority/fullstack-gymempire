@@ -20,6 +20,7 @@ import { registerDashboard } from '../dashboard/registration';
 import { registerExercises } from '../exercises/registration';
 import { registerTrends } from '../exercises/trendsRegistration';
 import { registerLogin } from '../layout/loginRegistration';
+import { registerQuickRest } from '../layout/quickRestRegistration';
 import { registerRecords } from '../progression/recordsRegistration';
 import { registerPrintSheet } from '../session-detail/printRegistration';
 import { registerSessionDetail } from '../session-detail/registration';
@@ -35,6 +36,7 @@ const registrations = [
   ['exercises', registerExercises],
   ['trends', registerTrends],
   ['login', registerLogin],
+  ['quickRest', registerQuickRest],
   ['records', registerRecords],
   ['print', registerPrintSheet],
   ['detail', registerSessionDetail],

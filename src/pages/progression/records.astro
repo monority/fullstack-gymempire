@@ -6,9 +6,12 @@ import { resolveLocale } from '../../i18n';
 import { t, localizedPath } from '../../i18n';
 import AppLayout from '../../layouts/AppLayout.astro';
 import PageHeader from '../../components/layout/PageHeader.astro';
+import BackLink from '../../components/ui/BackLink.astro';
 import Badge from '../../components/ui/Badge.astro';
 import EmptyState from '../../components/ui/EmptyState.astro';
 import MetricGrid from '../../components/ui/MetricGrid.astro';
+import SearchInput from '../../components/ui/SearchInput.astro';
+import Segmented from '../../components/ui/Segmented.astro';
 import { buildRecordsMetrics } from '../../components/progression/metric-definitions';
 const locale = resolveLocale(Astro.url.pathname);
 const L = t(locale);
@@ -16,6 +19,7 @@ import Icon from '../../components/ui/Icon.astro';
 ---
 
 <AppLayout title={L.records.title}>
+  <BackLink href={localizedPath('/progression', locale)} label={L.layout.dockProgress} />
   <PageHeader title={L.records.titlePage} description={L.records.description} />
 
   <div class="rec" x-data="recordsApp()" x-init="init()" x-cloak>
@@ -28,51 +32,24 @@ import Icon from '../../components/ui/Icon.astro';
 
     <template x-if="allRecords.length > 0">
       <div class="rec__toolbar">
-        <label class="rec__search">
-          <Icon name="searchLine" size={20} />
-          <input
-            type="search"
-            class="rec__search-input"
-            placeholder={L.records.searchPlaceholder}
-            x-model="search"
-            aria-label={L.records.searchAria}
-          />
-        </label>
+        <SearchInput
+          class="rec__search-wrap"
+          placeholder={L.records.searchPlaceholder}
+          label={L.records.searchAria}
+          x-model="search"
+        />
 
         <div class="rec__sort">
           <span class="rec__sort-label">{L.records.sortLabel}</span>
-          <div class="rec__sort-group" role="radiogroup" aria-label={L.records.sortAria}>
-            <button
-              type="button"
-              class="rec__sort-btn"
-              :class="{ 'rec__sort-btn--active': sortBy === 'rm' }"
-              @click="sortBy = 'rm'"
-              role="radio"
-              :aria-checked="sortBy === 'rm'"
-            >
-              {L.records.sortRM}
-            </button>
-            <button
-              type="button"
-              class="rec__sort-btn"
-              :class="{ 'rec__sort-btn--active': sortBy === 'name' }"
-              @click="sortBy = 'name'"
-              role="radio"
-              :aria-checked="sortBy === 'name'"
-            >
-              {L.records.sortName}
-            </button>
-            <button
-              type="button"
-              class="rec__sort-btn"
-              :class="{ 'rec__sort-btn--active': sortBy === 'recent' }"
-              @click="sortBy = 'recent'"
-              role="radio"
-              :aria-checked="sortBy === 'recent'"
-            >
-              {L.records.sortRecent}
-            </button>
-          </div>
+          <Segmented
+            items={[
+              { value: 'rm', label: L.records.sortRM },
+              { value: 'name', label: L.records.sortName },
+              { value: 'recent', label: L.records.sortRecent },
+            ]}
+            model="sortBy"
+            ariaLabel={L.records.sortAria}
+          />
         </div>
       </div>
     </template>
@@ -83,7 +60,7 @@ import Icon from '../../components/ui/Icon.astro';
           <a
             class="rec__card"
             :href="historyHref(rec.exerciseId)"
-            :aria-label="labels.viewHistoryAriaPrefix + rec.name"
+            :aria-label="labels.viewHistoryAriaPrefix + $store.i18n.trExercise(rec.name)"
           >
             <div class="rec__card-icon" aria-hidden="true">
               <Icon name="dumbbellBox" size={24} />
@@ -108,14 +85,14 @@ import Icon from '../../components/ui/Icon.astro';
                   <span class="rec__card-stat-label">{L.records.sortRM}</span>
                   <span
                     class="rec__card-stat-value text-display"
-                    x-text="formatNumber(rec.estimated1RM) + ' ' + labels.kg"
+                    x-text="formatWeight(rec.estimated1RM) + ' ' + unit"
                   ></span>
                 </div>
                 <div class="rec__card-stat">
                   <span class="rec__card-stat-label">{L.records.bestWeight}</span>
                   <span
                     class="rec__card-stat-value text-display"
-                    x-text="formatNumber(rec.bestWeight) + ' ' + labels.kg"
+                    x-text="formatWeight(rec.bestWeight) + ' ' + unit"
                   ></span>
                 </div>
                 <div class="rec__card-stat">

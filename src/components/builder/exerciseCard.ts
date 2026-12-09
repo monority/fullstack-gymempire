@@ -16,7 +16,7 @@ function builderLabels(): I18nStore['builderLabels'] {
  */
 
 import { suggestLoadSuggestion } from '../../lib/mrv';
-import { currentUnit, formatWeightValue, weightFromInput } from '../../lib/format';
+import { currentUnit, formatWeight, formatWeightValue, weightFromInput } from '../../lib/format';
 import { getLocale, t } from '../../i18n/client';
 import {
   formatExerciseSummary,
@@ -64,7 +64,8 @@ export function exerciseCard(exercise: BuilderExercise, exerciseIndex: number) {
     get summary(): string {
       return formatExerciseSummary(
         this.exercise,
-        (builderLabels() ?? {}) as Parameters<typeof formatExerciseSummary>[1]
+        (builderLabels() ?? {}) as Parameters<typeof formatExerciseSummary>[1],
+        currentUnit()
       );
     },
 
@@ -146,7 +147,7 @@ export function exerciseCard(exercise: BuilderExercise, exerciseIndex: number) {
         return;
       }
       set.weight = s.weight;
-      const weightLabel = formatWeightValue(s.weight, currentUnit());
+      const weightLabel = formatWeight(s.weight, currentUnit());
       this.showToast((labels.mrvToast ?? '').replace('{weight}', weightLabel), 'success');
     },
 

@@ -368,6 +368,14 @@ describe('exportSessionsAsCSV', () => {
     );
   });
 
+  it('returns localized English CSV headers when locale is en', () => {
+    const csv = exportSessionsAsCSV('en');
+    const lines = csv.split('\n');
+    expect(lines[0]).toBe(
+      'Date,Session,Exercise,Set,Type,Weight (kg),Reps,Estimated 1RM,RPE,Superset'
+    );
+  });
+
   it('includes a row per set with the expected columns', () => {
     const set: SessionSet = {
       exerciseId: 'ex-1',

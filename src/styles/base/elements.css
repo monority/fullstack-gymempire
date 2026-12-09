@@ -4,14 +4,17 @@
  */
 @layer base {
   body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
     font-family: var(--font-body);
-    caret-color: var(--color-accent);
+    line-height: var(--leading-body);
+    caret-color: var(--color-text);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   a {
-    text-underline-offset: 0.25em;
+    text-underline-offset: 0.22em;
   }
 
   button {
@@ -19,7 +22,7 @@
   }
 
   ::selection {
-    background: hsl(32 95% 50% / 0.3);
+    background: color-mix(in srgb, var(--color-text) 14%, transparent);
     color: var(--color-text);
   }
 

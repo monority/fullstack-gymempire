@@ -7,7 +7,8 @@ import { warmupValues, isWorkingSet } from './warmup';
  * No DOM, no localStorage, no Alpine dependency.
  */
 
-import type { Session, SessionExercise, SessionSet, SetType } from './storage/types';
+import type { Session, SessionExercise, SessionSet, SetType, WeightUnit } from './storage/types';
+import { roundForUnit, toDisplayWeight, unitLabel } from './units';
 
 /** Dernière série de travail terminée d'un exercice, pour pré-remplir une saisie. */
 export function lastWorkSetFor(
@@ -74,14 +75,16 @@ export function computeExerciseSummary(exercise: SessionExercise): ExerciseSumma
 /** Format exercise summary string. */
 export function formatExerciseSummary(
   exercise: SessionExercise,
-  labels: { noSets: string; setsSingular: string; setsPlural: string; top: string }
+  labels: { noSets: string; setsSingular: string; setsPlural: string; top: string },
+  unit: WeightUnit = 'kg'
 ): string {
   if (exercise.sets.length === 0) return labels.noSets;
   const { setCount, totalReps, totalVolume, topWeight, topReps } = computeExerciseSummary(exercise);
   const setLabel = setCount > 1 ? labels.setsPlural : labels.setsSingular;
-  const volume = Math.round(totalVolume);
-  const topLine = topWeight > 0 ? ` \u2014 ${labels.top} ${topWeight} kg \u2014 ${topReps}` : '';
-  return `${setCount} ${setLabel} \u2014 ${totalReps} reps \u2014 ${volume} kg${topLine}`;
+  const fmt = (kg: number) => `${roundForUnit(toDisplayWeight(kg, unit), unit)} ${unitLabel(unit)}`;
+  const volume = fmt(totalVolume);
+  const topLine = topWeight > 0 ? ` \u2014 ${labels.top} ${fmt(topWeight)} \u2014 ${topReps}` : '';
+  return `${setCount} ${setLabel} \u2014 ${totalReps} reps \u2014 ${volume}${topLine}`;
 }
 
 /** Generate warmup sets from working sets. Returns empty array if no working weight. */

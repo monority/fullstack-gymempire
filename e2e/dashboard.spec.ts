@@ -1,86 +1,33 @@
 import { expect, test } from '@playwright/test';
 
-function seed() {
-  localStorage.clear();
-  localStorage.setItem('muscu-auth', JSON.stringify({ email: 'e2e@test.fr', name: 'E2E' }));
-  localStorage.setItem(
-    'muscu:exercises',
-    JSON.stringify([
-      {
-        id: 'e1',
-        name: 'Développé couché barre',
-        muscle: 'Pectoraux',
-        category: 'Barre',
-        createdAt: '2026-01-01T00:00:00.000Z',
-      },
-    ])
-  );
-  localStorage.setItem(
-    'muscu:sessions',
-    JSON.stringify([
-      {
-        id: 's1',
-        name: 'Séance Push',
-        date: '2026-11-17T10:00:00.000Z',
-        status: 'completed',
-        duration: 3600,
-        exercises: [
-          {
-            exerciseId: 'e1',
-            name: 'Développé couché barre',
-            muscle: 'Pectoraux',
-            sets: [
-              {
-                exerciseId: 'e1',
-                setNumber: 1,
-                type: 'work',
-                weight: 80,
-                reps: 8,
-                completed: true,
-              },
-            ],
-          },
-        ],
-      },
-    ])
-  );
-}
-
-for (const [locale, base, expected] of [
-  ['fr', '/', '/sessions/detail?id=s1'],
-  ['en', '/en/', '/en/sessions/detail?id=s1'],
-] as const) {
-  test(`dashboard ${locale}: a recent session opens its detail page`, async ({ page }) => {
-    await page.addInitScript(seed);
-    await page.goto(base);
-
-    const link = page.locator('.dash__session').first();
-    await expect(link).toHaveAttribute('href', expected);
-    await link.click();
-    await expect(page).toHaveURL(expected);
-  });
-}
-
-test('dashboard: today session shows counters and a start action', async ({ page }) => {
-  const today = new Date();
-  const p = (n: number) => String(n).padStart(2, '0');
-  const key = `${today.getFullYear()}-${p(today.getMonth() + 1)}-${p(today.getDate())}`;
-
-  await page.addInitScript((date) => {
+function seedTodayAndHistory() {
+  return (dateKey: string) => {
     localStorage.clear();
     localStorage.setItem('muscu-auth', JSON.stringify({ email: 'e2e@test.fr', name: 'E2E' }));
+    localStorage.setItem(
+      'muscu:exercises',
+      JSON.stringify([
+        {
+          id: 'e1',
+          name: 'Développé couché barre',
+          muscle: 'Pectoraux',
+          category: 'Barre',
+          createdAt: '2026-01-01T00:00:00.000Z',
+        },
+      ])
+    );
     localStorage.setItem(
       'muscu:sessions',
       JSON.stringify([
         {
-          id: 'today-1',
-          name: 'Séance du jour',
-          date,
+          id: 's-planned',
+          name: 'Séance Push',
+          date: dateKey,
           status: 'planned',
           exercises: [
             {
               exerciseId: 'e1',
-              name: 'Développé couché',
+              name: 'Développé couché barre',
               muscle: 'Pectoraux',
               sets: [
                 {
@@ -95,24 +42,90 @@ test('dashboard: today session shows counters and a start action', async ({ page
             },
           ],
         },
+        {
+          id: 's-done',
+          name: 'Séance Pull',
+          date: dateKey,
+          status: 'completed',
+          duration: 2700,
+          exercises: [
+            {
+              exerciseId: 'e1',
+              name: 'Développé couché barre',
+              muscle: 'Pectoraux',
+              sets: [
+                {
+                  exerciseId: 'e1',
+                  setNumber: 1,
+                  type: 'work',
+                  weight: 70,
+                  reps: 10,
+                  completed: true,
+                },
+              ],
+            },
+          ],
+        },
       ])
     );
-  }, key);
+  };
+}
 
+for (const [locale, base, expectedCta, expectedExName] of [
+  ['fr', '/', '/sessions/quick?source=s-planned', 'Développé couché barre'],
+  ['en', '/en/', '/en/sessions/quick?source=s-planned', 'Barbell Bench Press'],
+] as const) {
+  test(`today view ${locale}: renders selected session hero, exercise preview and CTA`, async ({
+    page,
+  }) => {
+    const today = new Date();
+    const p = (n: number) => String(n).padStart(2, '0');
+    const key = `${today.getFullYear()}-${p(today.getMonth() + 1)}-${p(today.getDate())}`;
+
+    await page.addInitScript(seedTodayAndHistory(), key);
+    await page.goto(base);
+
+    await expect(page.locator('.today-hero__title')).toHaveText('Séance Push');
+    await expect(page.locator('.today-hero__meta')).toContainText('min');
+    await expect(page.locator('.today-hero__cta')).toHaveAttribute('href', expectedCta);
+
+    // Ouvrir l'accordéon des exercices.
+    const exerciseDisclosure = page.locator('.today-disclosure').first();
+    await exerciseDisclosure.locator('summary').click();
+    await expect(exerciseDisclosure.locator('.today-ex-list__name').first()).toHaveText(
+      expectedExName
+    );
+    await expect(exerciseDisclosure.locator('.today-ex-list__meta').first()).toContainText('80 kg');
+  });
+}
+
+test('today view: switching session updates hero, CTA and free mode', async ({ page }) => {
+  const today = new Date();
+  const p = (n: number) => String(n).padStart(2, '0');
+  const key = `${today.getFullYear()}-${p(today.getMonth() + 1)}-${p(today.getDate())}`;
+
+  await page.addInitScript(seedTodayAndHistory(), key);
   await page.goto('/');
-  await expect(page.locator('.dash__next-eyebrow')).toHaveText('Séance du jour');
-  await expect(page.locator('.dash__next-name')).toHaveText('Séance du jour');
-  await expect(page.locator('.dash__today-stat').nth(0)).toContainText('1');
-  await expect(page.locator('.dash__today-stat').nth(1)).toContainText('1');
-  await expect(page.locator('.dash__next-action')).toContainText('Démarrer maintenant');
-  await expect(page.locator('.dash__next-action')).toHaveAttribute(
+
+  const switcher = page.locator('.today-disclosure').nth(1);
+  await switcher.locator('summary').click();
+  await switcher.locator('.today-alt-list__row', { hasText: 'Séance Pull' }).click();
+
+  await expect(page.locator('.today-hero__title')).toHaveText('Séance Pull');
+  await expect(page.locator('.today-hero__cta')).toHaveAttribute(
     'href',
-    /\/sessions\/quick\?session=today-1/
+    '/sessions/quick?source=s-done'
   );
+
+  await switcher.locator('summary').click();
+  await switcher.locator('.today-alt-list__row', { hasText: 'Séance libre' }).click();
+  await expect(page.locator('.today-hero__title')).toHaveText('Séance libre');
+  await expect(page.locator('.today-hero__cta')).toHaveAttribute('href', '/sessions/quick');
 });
 
-test('dashboard: volumes follow the lbs setting', async ({ page }) => {
+test('today view: exercise weights follow the lbs setting', async ({ page }) => {
   await page.addInitScript(() => {
+    localStorage.clear();
     localStorage.setItem('muscu-auth', JSON.stringify({ email: 'e2e@test.fr', name: 'E2E' }));
     localStorage.setItem('muscu-settings', JSON.stringify({ unit: 'lbs' }));
     localStorage.setItem(
@@ -120,7 +133,7 @@ test('dashboard: volumes follow the lbs setting', async ({ page }) => {
       JSON.stringify([
         {
           id: 'lbs-1',
-          name: 'Historique',
+          name: 'Séance lbs',
           date: '2026-11-26',
           status: 'completed',
           exercises: [
@@ -146,83 +159,52 @@ test('dashboard: volumes follow the lbs setting', async ({ page }) => {
   });
 
   await page.goto('/');
-  await expect(page.locator('.dash__today-stat').nth(2)).toContainText('lbs');
-  await expect(page.locator('.week-metric__value').first()).toContainText('lbs');
+  await page.locator('.today-disclosure').first().locator('summary').click();
+  await expect(page.locator('.today-ex-list__meta').first()).toContainText('lbs');
 });
 
-test('dashboard hero surfaces the current streak and a dominant title', async ({ page }) => {
-  const dates = [0, 1, 2].map((offset) => {
-    const d = new Date();
-    d.setDate(d.getDate() - offset);
-    const p = (n: number) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-  });
+test('today view: quiet rows show weekly dots, daily coach tip and last session', async ({
+  page,
+}) => {
+  const today = new Date();
+  const p = (n: number) => String(n).padStart(2, '0');
+  const key = `${today.getFullYear()}-${p(today.getMonth() + 1)}-${p(today.getDate())}`;
 
-  await page.addInitScript((keys: string[]) => {
-    localStorage.setItem('muscu-auth', JSON.stringify({ email: 'e2e@test.fr', name: 'E2E' }));
-    const ex = [
-      {
-        exerciseId: 'e1',
-        name: 'Développé couché',
-        muscle: 'Pectoraux',
-        sets: [
-          {
-            exerciseId: 'e1',
-            setNumber: 1,
-            type: 'work',
-            weight: 80,
-            reps: 8,
-            completed: true,
-          },
-        ],
-      },
-    ];
-    localStorage.setItem(
-      'muscu:sessions',
-      JSON.stringify(
-        keys.map((date, i) => ({
-          id: `s${i}`,
-          name: 'Séance',
-          date,
-          status: 'completed',
-          exercises: ex,
-        }))
-      )
-    );
-  }, dates);
-
+  await page.addInitScript(seedTodayAndHistory(), key);
   await page.goto('/');
-  await expect(page.locator('.dash__streak')).toBeVisible();
-  await expect(page.locator('.dash__streak')).toContainText('3 ');
+
+  await expect(page.locator('.today-quiet__dot')).toHaveCount(3);
+  await expect(page.locator('.today-quiet__dot.is-done')).toHaveCount(1);
+  await expect(page.locator('.today-quiet__value')).toContainText('1 / 3');
+  await expect(page.locator('.today-quiet__tip strong')).not.toBeEmpty();
+  await expect(page.locator('.today-quiet__muted')).toContainText('Séance Pull');
+  await expect(page.locator('.today-quiet__muted')).toContainText('aujourd’hui');
+
   const size = await page
-    .locator('.dash__next-name')
+    .locator('.today-hero__title')
     .evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
-  expect(size).toBeGreaterThan(40);
+  expect(size).toBeGreaterThan(30);
 });
 
-test('progression: an exercise card opens its history', async ({ page }) => {
-  await page.addInitScript(() => {
+test('progression: ProgressView displays metrics, 7-day strip, and opens session detail', async ({
+  page,
+}) => {
+  const today = new Date();
+  const p = (n: number) => String(n).padStart(2, '0');
+  const key = `${today.getFullYear()}-${p(today.getMonth() + 1)}-${p(today.getDate())}`;
+
+  await page.addInitScript((date) => {
+    localStorage.clear();
     localStorage.setItem('muscu-auth', JSON.stringify({ email: 'e2e@test.fr', name: 'E2E' }));
-    localStorage.setItem(
-      'muscu:exercises',
-      JSON.stringify([
-        {
-          id: 'e1',
-          name: 'Développé couché',
-          muscle: 'Pectoraux',
-          category: 'Barre',
-          createdAt: '2026-01-01T00:00:00.000Z',
-        },
-      ])
-    );
     localStorage.setItem(
       'muscu:sessions',
       JSON.stringify([
         {
           id: 's1',
           name: 'Push',
-          date: '2026-11-27',
+          date,
           status: 'completed',
+          duration: 3000,
           exercises: [
             {
               exerciseId: 'e1',
@@ -243,46 +225,17 @@ test('progression: an exercise card opens its history', async ({ page }) => {
         },
       ])
     );
-  });
+  }, key);
 
   await page.goto('/progression');
-  const card = page.locator('.prog__item').first();
-  await expect(card).toHaveAttribute('href', '/exercises/history?id=e1');
-  await card.click();
-  await expect(page).toHaveURL(/\/exercises\/history\?id=e1$/);
-});
+  await expect(page.locator('.prog-metrics__val').nth(0)).toHaveText('1 / 3');
+  await expect(page.locator('.prog-metrics__val').nth(1)).toContainText('1');
+  await expect(page.locator('.prog-metrics__val').nth(2)).toHaveText('1');
+  await expect(page.locator('.prog-day')).toHaveCount(7);
+  await expect(page.locator('.prog-day.is-done')).toHaveCount(1);
 
-test('dashboard milestones show top 1RM and trained exercises', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('muscu-auth', JSON.stringify({ email: 'e2e@test.fr', name: 'E2E' }));
-    const ex = [
-      {
-        exerciseId: 'e1',
-        name: 'Développé couché',
-        muscle: 'Pectoraux',
-        sets: [
-          {
-            exerciseId: 'e1',
-            setNumber: 1,
-            type: 'work',
-            weight: 100,
-            reps: 5,
-            completed: true,
-          },
-        ],
-      },
-    ];
-    localStorage.setItem(
-      'muscu:sessions',
-      JSON.stringify([
-        { id: 's1', name: 'Push', date: '2026-11-27', status: 'completed', exercises: ex },
-      ])
-    );
-  });
-
-  await page.goto('/');
-  const values = page.locator('.dash__milestone-value');
-  await expect(values).toHaveCount(2);
-  await expect(values.first()).toContainText('kg');
-  await expect(values.nth(1)).toHaveText('1');
+  const row = page.locator('.prog-hist-row').first();
+  await expect(row).toHaveAttribute('href', '/sessions/detail?id=s1');
+  await row.click();
+  await expect(page).toHaveURL(/\/sessions\/detail\?id=s1$/);
 });

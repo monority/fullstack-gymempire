@@ -49,6 +49,40 @@ describe('filterExercises', () => {
 
     expect(result.map((item) => item.id)).toEqual(['a', 'z']);
   });
+
+  it('filters and sorts by translated English name when locale is en', () => {
+    const catalog = [
+      exercise({ id: 'deadlift', name: 'Soulevé de terre barre', muscle: 'Dos' }),
+      exercise({ id: 'bench-db', name: 'Développé couché haltères', muscle: 'Pectoraux' }),
+      exercise({ id: 'bench-bb', name: 'Développé couché barre', muscle: 'Pectoraux' }),
+      exercise({ id: 'row', name: 'Rowing barre', muscle: 'Dos' }),
+    ];
+    const enMap: Record<string, string> = {
+      'Soulevé de terre barre': 'Barbell Deadlift',
+      'Développé couché haltères': 'Dumbbell Bench Press',
+      'Développé couché barre': 'Barbell Bench Press',
+      'Rowing barre': 'Barbell Row',
+    };
+    const translateName = (n: string) => enMap[n] ?? n;
+
+    const benchResults = filterExercises(catalog, new Set(), 'bench', '', {
+      locale: 'en',
+      translateName,
+    });
+    expect(benchResults.map((item) => item.id)).toEqual(['bench-bb', 'bench-db']);
+
+    const deadliftResults = filterExercises(catalog, new Set(), 'deadlift', '', {
+      locale: 'en',
+      translateName,
+    });
+    expect(deadliftResults.map((item) => item.id)).toEqual(['deadlift']);
+
+    const rowResults = filterExercises(catalog, new Set(), 'row', '', {
+      locale: 'en',
+      translateName,
+    });
+    expect(rowResults.map((item) => item.id)).toEqual(['row']);
+  });
 });
 
 describe('buildNewExercise', () => {

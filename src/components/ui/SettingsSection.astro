@@ -1,12 +1,9 @@
 ---
+import type { HTMLAttributes } from 'astro/types';
 import Icon from './Icon.astro';
-import Card from './Card.astro';
-import CardHeader from './CardHeader.astro';
-import CardTitle from './CardTitle.astro';
-import CardContent from './CardContent.astro';
 import type { IconName } from '../../lib/icons';
 
-interface Props {
+interface Props extends HTMLAttributes<'section'> {
   icon: IconName;
   title: string;
   description?: string;
@@ -14,22 +11,22 @@ interface Props {
   class?: string;
 }
 
-const { icon, title, description, id, class: className = '' } = Astro.props;
+const { icon, title, description, id, class: className = '', ...rest } = Astro.props;
+const hasHeadExtra = Astro.slots.has('head-extra');
 ---
 
-<section class:list={['settings-section', className]} id={id}>
-  <Card>
-    <CardHeader>
-      <div class="settings-section__heading">
-        <span class="settings-section__icon" aria-hidden="true">
-          <Icon name={icon} size={24} />
-        </span>
-        <CardTitle>{title}</CardTitle>
-      </div>
-      {description && <p class="settings-section__desc">{description}</p>}
-    </CardHeader>
-    <CardContent>
-      <slot />
-    </CardContent>
-  </Card>
+<section class:list={['settings-section', className]} id={id} {...rest}>
+  <header class="settings-section__head">
+    <div class="settings-section__heading">
+      <span class="settings-section__icon" aria-hidden="true">
+        <Icon name={icon} size={18} />
+      </span>
+      <h2 class="settings-section__title">{title}</h2>
+    </div>
+    {description && <p class="settings-section__desc">{description}</p>}
+    {hasHeadExtra && <slot name="head-extra" />}
+  </header>
+  <div class="settings-section__body">
+    <slot />
+  </div>
 </section>

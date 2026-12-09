@@ -5,7 +5,9 @@
  * No DOM, no localStorage, no Alpine dependency.
  */
 
-import type { Session } from './storage/types';
+import type { Session, SessionStatus } from './storage/types';
+
+export type SessionStatusFilter = 'all' | SessionStatus;
 
 // Re-export computeSessionStats from quick-session-stats for convenience
 export { computeSessionStats } from './quick-session-stats';
@@ -32,12 +34,20 @@ export function primaryMuscle(session: Session): string {
 }
 
 /**
- * Filter sessions by search query (matches session name, case-insensitive).
+ * Filter sessions by search query (matches session name, case-insensitive)
+ * and optional status filter.
  */
-export function filterSessions(sessions: Session[], query: string): Session[] {
+export function filterSessions(
+  sessions: Session[],
+  query: string,
+  status: SessionStatusFilter = 'all'
+): Session[] {
   const q = query.trim().toLowerCase();
-  if (!q) return sessions;
-  return sessions.filter((s) => s.name.toLowerCase().includes(q));
+  return sessions.filter((s) => {
+    if (status !== 'all' && s.status !== status) return false;
+    if (q && !s.name.toLowerCase().includes(q)) return false;
+    return true;
+  });
 }
 
 /**

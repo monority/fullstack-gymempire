@@ -52,14 +52,20 @@ describe('createTrendsApp', () => {
     expect(app.exercise?.name).toBe('Squat');
   });
 
-  it('accepts an exercise id or name from the URL', () => {
-    const byId = create('?ex=e1');
+  it('accepts an exercise id or name from ?ex= or ?id=', () => {
+    const byEx = create('?ex=e1');
+    byEx.init();
+    expect(byEx.selectedId).toBe('e1');
+    const byId = create('?id=e1');
     byId.init();
     expect(byId.selectedId).toBe('e1');
     const byName = create('?ex=Bench');
     byName.init();
     expect(byName.selectedId).toBe('e2');
-    const missing = create('?ex=inconnu');
+    const byIdName = create('?id=Bench');
+    byIdName.init();
+    expect(byIdName.selectedId).toBe('e2');
+    const missing = create('?id=inconnu');
     missing.init();
     expect(missing.notFound).toBe(true);
   });

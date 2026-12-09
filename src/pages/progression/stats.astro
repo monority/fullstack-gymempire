@@ -8,9 +8,8 @@ import MetricGrid from '../../components/ui/MetricGrid.astro';
 import { buildStatsMetrics } from '../../components/progression/metric-definitions';
 import AppLayout from '../../layouts/AppLayout.astro';
 import PageHeader from '../../components/layout/PageHeader.astro';
-import Card from '../../components/ui/Card.astro';
+import BackLink from '../../components/ui/BackLink.astro';
 import PanelHeader from '../../components/ui/PanelHeader.astro';
-import CardContent from '../../components/ui/CardContent.astro';
 import Segmented from '../../components/ui/Segmented.astro';
 import Toggle from '../../components/ui/Toggle.astro';
 const locale = resolveLocale(Astro.url.pathname);
@@ -18,6 +17,7 @@ const L = t(locale);
 ---
 
 <AppLayout title={L.stats.title}>
+  <BackLink href={localizedPath('/progression', locale)} label={L.layout.dockProgress} />
   <PageHeader title={L.stats.title} description={L.stats.description} />
 
   <div class="stats__page" x-data="statsApp()" x-cloak>
@@ -32,15 +32,13 @@ const L = t(locale);
     <div class="stats__content" x-show="hasCompletedSessions" x-cloak>
       <MetricGrid prefix="stats-summary" metrics={buildStatsMetrics(L)} />
 
-      <Card>
+      <section class="stats__section">
         <PanelHeader title={L.stats.volumeChart} meta={L.stats.last12wKg} />
-        <CardContent>
-          <div class="stats__chart-wrap" x-html="renderVolumeChart()"></div>
-        </CardContent>
-      </Card>
+        <div class="stats__chart-wrap" x-html="renderVolumeChart()"></div>
+      </section>
 
       <div class="stats__grid">
-        <Card>
+        <section class="stats__section">
           <div class="stats__card-header">
             <PanelHeader title={L.stats.volumeByMuscle} />
             <div class="stats__card-controls">
@@ -55,59 +53,51 @@ const L = t(locale);
               />
             </div>
           </div>
-          <CardContent>
-            <div class="stats__chart-wrap" x-html="renderMuscleChart()"></div>
-          </CardContent>
-        </Card>
+          <div class="stats__chart-wrap" x-html="renderMuscleChart()"></div>
+        </section>
 
-        <Card>
+        <section class="stats__section">
           <PanelHeader title={L.stats.freqChart} meta={L.stats.last8w} />
-          <CardContent>
-            <div
-              class="stats__chart-wrap stats__chart-wrap--freq"
-              x-html="renderFrequencyChart()"
-            ></div>
-            <p class="stats__freq-summary" x-show="frequencySummary" x-text="frequencySummary"></p>
-          </CardContent>
-        </Card>
+          <div
+            class="stats__chart-wrap stats__chart-wrap--freq"
+            x-html="renderFrequencyChart()"
+          ></div>
+          <p class="stats__freq-summary" x-show="frequencySummary" x-text="frequencySummary"></p>
+        </section>
       </div>
 
-      <Card>
+      <section class="stats__section">
         <PanelHeader title={L.stats.topExercises} meta={L.stats.volumeTotalMeta} />
-        <CardContent>
-          <div class="stats__top-wrap" x-html="renderTopExercises()"></div>
-        </CardContent>
-      </Card>
+        <div class="stats__top-wrap" x-html="renderTopExercises()"></div>
+      </section>
 
-      <Card data-advanced-only>
+      <section class="stats__section" data-advanced-only>
         <PanelHeader
           title={L.stats.benchmarksTitle}
           meta={`${L.stats.benchmarksThresholdHeader} · ${L.common.kg}`}
         />
-        <CardContent>
-          <p class="stats__bench-desc">{L.stats.benchmarksDesc}</p>
+        <p class="stats__bench-desc">{L.stats.benchmarksDesc}</p>
 
-          {/* ── Opt-in : enregistre l'INTENTION, ne déclenche AUCUN appel réseau ── */}
-          <div class="stats__bench-optin">
-            <div class="stats__bench-optin-label">
-              <span class="stats__bench-optin-title">{L.stats.benchmarksOptInLabel}</span>
-              <span class="stats__bench-optin-hint">{L.stats.benchmarksOptInDesc}</span>
-            </div>
-            <Toggle
-              aria-label={L.stats.benchmarksOptInLabel}
-              :checked="settings.benchmarksOptIn"
-              :aria-checked="settings.benchmarksOptIn ? 'true' : 'false'"
-              @change="setBenchmarksOptIn($event.target.checked)"
-            />
+        {/* ── Opt-in : enregistre l'INTENTION, ne déclenche AUCUN appel réseau ── */}
+        <div class="stats__bench-optin">
+          <div class="stats__bench-optin-label">
+            <span class="stats__bench-optin-title">{L.stats.benchmarksOptInLabel}</span>
+            <span class="stats__bench-optin-hint">{L.stats.benchmarksOptInDesc}</span>
           </div>
+          <Toggle
+            aria-label={L.stats.benchmarksOptInLabel}
+            :checked="settings.benchmarksOptIn"
+            :aria-checked="settings.benchmarksOptIn ? 'true' : 'false'"
+            @change="setBenchmarksOptIn($event.target.checked)"
+          />
+        </div>
 
-          {/* ── Table des benchmarks (1RM Epley vs références) ── */}
-          <div class="stats__chart-wrap" x-html="renderBenchmarksTable()"></div>
+        {/* ── Table des benchmarks (1RM Epley vs références) ── */}
+        <div class="stats__chart-wrap" x-html="renderBenchmarksTable()"></div>
 
-          {/* ── Honnêteté des données : source étiquetée, non-communautaire ── */}
-          <p class="stats__bench-note">{L.stats.benchmarksSourceNote}</p>
-        </CardContent>
-      </Card>
+        {/* ── Honnêteté des données : source étiquetée, non-communautaire ── */}
+        <p class="stats__bench-note">{L.stats.benchmarksSourceNote}</p>
+      </section>
     </div>
   </div>
 </AppLayout>

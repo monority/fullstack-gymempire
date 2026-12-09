@@ -12,36 +12,36 @@
  * the helper returns the input unchanged.
  */
 
-import { getLocale, defaultLocale } from './locale';
+import { getLocale, defaultLocale, type Locale } from './locale';
 
 /** Translate a stored exercise name for display. */
-export function trExercise(name: string): string {
-  if (getLocale() === defaultLocale) return name;
+export function trExercise(name: string, locale: Locale = getLocale()): string {
+  if (locale === defaultLocale) return name;
   return EXERCISE_NAMES_EN[name] ?? name;
 }
 
 /** Translate a stored muscle group for display. */
-export function trMuscle(muscle: string): string {
-  if (getLocale() === defaultLocale) return muscle;
+export function trMuscle(muscle: string, locale: Locale = getLocale()): string {
+  if (locale === defaultLocale) return muscle;
   return MUSCLES_EN[muscle] ?? muscle;
 }
 
 /** Translate a stored equipment category for display. */
-export function trCategory(category: string): string {
-  if (getLocale() === defaultLocale) return category;
+export function trCategory(category: string, locale: Locale = getLocale()): string {
+  if (locale === defaultLocale) return category;
   return CATEGORIES_EN[category] ?? category;
 }
 
 /** Translate a training template's display name (server-rendered). */
-export function trTemplateName(name: string): string {
-  if (getLocale() === defaultLocale) return name;
+export function trTemplateName(name: string, locale: Locale = getLocale()): string {
+  if (locale === defaultLocale) return name;
   return TEMPLATE_NAMES_EN[name] ?? name;
 }
 
-/** Translate a training template's description (server-rendered). */
-export function trTemplateDesc(id: string): string {
-  if (getLocale() === defaultLocale) return id;
-  return TEMPLATE_DESCS_EN[id] ?? id;
+/** Translate a training template's description (server-rendered). Never returns a raw template ID. */
+export function trTemplateDesc(id: string, locale: Locale = getLocale(), fallback = ''): string {
+  if (locale === defaultLocale) return fallback;
+  return TEMPLATE_DESCS_EN[id] ?? fallback;
 }
 
 const EXERCISE_NAMES_EN: Record<string, string> = {

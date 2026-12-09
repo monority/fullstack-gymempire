@@ -53,7 +53,7 @@ const LABELS = {
     mrvNoHistory: 'Aucun historique',
     mrvFromHistory: 'Basé sur historique',
     mrvCapped: 'Plafonné à 95%',
-    mrvToast: 'Charge suggérée : {weight} kg',
+    mrvToast: 'Charge suggérée : {weight}',
     removeExerciseTitle: "Retirer l'exercice",
     setTypeHeader: 'Type',
     weightHeader: 'Charge',

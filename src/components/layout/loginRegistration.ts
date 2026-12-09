@@ -24,7 +24,7 @@ export function registerLogin(): void {
       localizedPath,
       host: {
         theme: () =>
-          document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark',
+          document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
         setTheme: (theme) => document.documentElement.setAttribute('data-theme', theme),
         storeTheme: (theme) => window.localStorage.setItem('muscu-theme', theme),
         navigate: (href) => {

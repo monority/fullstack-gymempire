@@ -9,16 +9,17 @@ test('theme survives ClientRouter navigation in both locales', async ({ page }) 
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
-  // Navigation côté client (clic sur la sidebar), pas un rechargement complet.
-  await page.locator('a[href="/sessions"]').first().click();
-  await expect(page).toHaveURL(/\/sessions$/);
+  // Navigation côté client (FloatingDock puis menu TopChrome), pas un rechargement complet.
+  await page.locator('.floating-dock a[href="/exercises"]').click();
+  await expect(page).toHaveURL(/\/exercises$/);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(
     'light'
   );
 
-  await page.locator('a[href="/progression/stats"]').first().click();
-  await expect(page).toHaveURL(/\/progression\/stats$/);
+  await page.locator('[data-tools-toggle]').click();
+  await page.locator('[data-tools-menu] a[href="/settings"]').click();
+  await expect(page).toHaveURL(/\/settings$/);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
   // La locale EN utilise les mêmes composants de layout.

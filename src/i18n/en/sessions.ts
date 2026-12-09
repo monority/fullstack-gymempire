@@ -1,7 +1,12 @@
 export default {
   title: 'Sessions',
   description: 'History of your workout sessions.',
-  search: 'Search sessions...',
+  search: 'Search sessions…',
+  filterAria: 'Filter by status',
+  filterAll: 'All',
+  filterCompleted: 'Completed',
+  filterInProgress: 'In progress',
+  filterPlanned: 'Planned',
   empty: 'No sessions found',
   emptyTitle: 'No sessions yet',
   emptyDesc: 'Start by creating your first session to track your performance.',

@@ -1,0 +1,54 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { Dictionary } from '../../i18n/types';
+import Icon from '../ui/Icon.astro';
+
+/**
+ * QuickFocusBar — Barre supérieure du mode Focus : retour accueil, points cliquables,
+ * compteur N / M et bouton d'ajout d'exercice à la volée.
+ */
+interface Props extends HTMLAttributes<'div'> {
+  labels: Dictionary['rapide'];
+  homeHref: string;
+  class?: string;
+}
+
+const { labels, homeHref, class: className = '', ...rest } = Astro.props;
+---
+
+<div class:list={['focus-bar', className]} {...rest}>
+  <a class="focus-bar__quit" href={homeHref} aria-label={labels.quitAria}>
+    <Icon name="arrowLeft" size={16} />
+    <span>{labels.quitLink}</span>
+  </a>
+
+  <div class="focus-bar__dots" aria-label={labels.progressAria} x-show="totalExercises > 0">
+    <template x-for="(ex, idx) in (session?.exercises || [])" :key="`${ex.exerciseId}-${idx}`">
+      <button
+        type="button"
+        class="focus-bar__dot"
+        :class="{ 'is-active': idx === currentExerciseIndex, 'is-done': isExerciseDone(ex) }"
+        :aria-current="idx === currentExerciseIndex ? 'step' : undefined"
+        :aria-label="labels.exerciseCounterAria.replace('{index}', String(idx + 1)).replace('{name}', $store.i18n.trExercise(ex.name))"
+        @click="goToExercise(idx)"
+      ></button>
+    </template>
+  </div>
+
+  <div class="focus-bar__right">
+    <span
+      class="focus-bar__counter u-tabular"
+      x-show="totalExercises > 0"
+      x-text="`${currentExerciseIndex + 1} / ${totalExercises}`"
+    ></span>
+    <button
+      type="button"
+      class="focus-bar__add-btn"
+      :aria-expanded="pickerOpen ? 'true' : 'false'"
+      @click="togglePicker()"
+    >
+      <Icon name="plus" size={14} />
+      <span>{labels.addExerciseBtn}</span>
+    </button>
+  </div>
+</div>

@@ -1,0 +1,43 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { t, type Locale } from '../../i18n';
+import Icon from './Icon.astro';
+
+interface Props extends HTMLAttributes<'button'> {
+  locale: Locale;
+  variant?: 'pill' | 'menu-item';
+  optClass?: string;
+  class?: string;
+}
+
+const { locale, variant = 'pill', optClass = '', class: className = '', ...rest } = Astro.props;
+const L = t(locale);
+---
+
+<button
+  type="button"
+  class:list={[
+    'locale-switch',
+    variant === 'menu-item' ? 'top-chrome__item' : 'locale-switch--pill',
+    className,
+  ]}
+  data-locale-switch
+  {...rest}
+>
+  {variant === 'menu-item' && (
+    <>
+      <Icon name="globe" size={16} />
+      <span class="top-chrome__item-label" x-text="targetLabel">
+        {locale === 'en' ? L.layout.langFr : L.layout.langEn}
+      </span>
+    </>
+  )}
+  <span
+    class:list={[variant === 'menu-item' ? 'locale-switch__pill' : 'locale-switch__inline']}
+    aria-hidden="true"
+  >
+    <span class:list={['locale-switch__opt', optClass, { 'is-active': locale === 'fr' }]}>FR</span>
+    <span class="locale-switch__sep">/</span>
+    <span class:list={['locale-switch__opt', optClass, { 'is-active': locale === 'en' }]}>EN</span>
+  </span>
+</button>

@@ -8,8 +8,7 @@ import { icons } from '../../lib/icons';
 
 <div class="detail__actions">
   <Button
-    variant="ghost"
-    active
+    variant="primary"
     href="#"
     :href="quickSessionHref()"
     :aria-label="labels.startSession"
@@ -19,7 +18,7 @@ import { icons } from '../../lib/icons';
     <span x-text="labels.startSession"></span>
   </Button>
 
-  <Button variant="secondary" @click="generateShareCard()">
+  <Button variant="secondary" @click="openShareDialog()">
     <Icon name="share" size={20} />
     <span x-text="labels.share"></span>
   </Button>

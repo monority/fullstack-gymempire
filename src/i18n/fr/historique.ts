@@ -1,7 +1,7 @@
 export default {
   title: 'Historique exercice',
   titleShort: 'Historique',
-  description: "Suivez l'évolution de vos performances au fil du temps.",
+  description: "Suis l'évolution de tes performances au fil du temps.",
   back: 'Retour aux exercices',
   notFound: 'Exercice introuvable',
   notFoundDesc: "Cet exercice n'existe pas ou a été supprimé.",

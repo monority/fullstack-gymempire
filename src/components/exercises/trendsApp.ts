@@ -5,8 +5,14 @@
 
 import { getExercises, getExerciseById } from '../../lib/storage/exercises';
 import { getSessions } from '../../lib/storage/sessions';
-import type { Exercise } from '../../lib/storage/types';
-import { formatDateMedium, formatDateDayMonth, formatNumber } from '../../lib/format';
+import { getSettings } from '../../lib/storage/settings';
+import type { Exercise, WeightUnit } from '../../lib/storage/types';
+import {
+  formatDateMedium,
+  formatDateDayMonth,
+  formatNumber,
+  formatWeightValue,
+} from '../../lib/format';
 import {
   computeTrendPoints,
   chartMax as calcChartMax,
@@ -39,6 +45,7 @@ export interface TrendsApp {
   notFound: boolean;
   metric: Metric;
   period: Period;
+  unit: WeightUnit;
   _pointsCache: { key: string; value: TrendPoint[] } | null;
   init(): void;
   onExerciseChange(value: string): void;
@@ -68,12 +75,14 @@ export function createTrendsApp(deps: TrendsAppDeps): TrendsApp {
     notFound: false,
     metric: 'volume',
     period: 'all',
+    unit: 'kg',
     _pointsCache: null,
 
     init() {
+      this.unit = getSettings().unit === 'lbs' ? 'lbs' : 'kg';
       this.exercises = getExercises();
       const params = new URLSearchParams(deps.search);
-      const exParam = params.get('ex');
+      const exParam = params.get('ex') || params.get('id');
       let found: Exercise | undefined;
       if (exParam) {
         found = getExerciseById(exParam);
@@ -147,7 +156,7 @@ export function createTrendsApp(deps: TrendsAppDeps): TrendsApp {
       for (let i = 1; i <= 5; i++) {
         const y = (i - 1) * 75;
         s += `<line x1="0" y1="${y}" x2="800" y2="${y}" stroke="var(--color-border)" stroke-width="1" stroke-dasharray="2 4"></line>`;
-        s += `<text x="6" y="${y - 4}" fill="var(--color-muted)" font-size="11" font-family="var(--font-body)">${formatNumber(this.chartMax * (1 - (i - 1) / 5))} ${labels.kg}</text>`;
+        s += `<text x="6" y="${y - 4}" fill="var(--color-muted)" font-size="11" font-family="var(--font-body)">${formatWeightValue(this.chartMax * (1 - (i - 1) / 5), this.unit)} ${this.unit}</text>`;
       }
       return s;
     },
@@ -155,7 +164,7 @@ export function createTrendsApp(deps: TrendsAppDeps): TrendsApp {
       return this.points
         .map(
           (d, i) =>
-            `<g><circle cx="${this.chartX(i)}" cy="${this.chartY(d.value)}" r="6" fill="var(--color-bg)" stroke="var(--color-accent)" stroke-width="2.5"></circle><title>${formatDateMedium(d.date)} - ${formatNumber(d.value)} ${labels.kg}</title></g>`
+            `<g><circle cx="${this.chartX(i)}" cy="${this.chartY(d.value)}" r="6" fill="var(--color-bg)" stroke="var(--color-accent)" stroke-width="2.5"></circle><title>${formatDateMedium(d.date)} - ${formatWeightValue(d.value, this.unit)} ${this.unit}</title></g>`
         )
         .join('');
     },

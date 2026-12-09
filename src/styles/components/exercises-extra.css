@@ -1,357 +1,87 @@
 /**
- * Objet composant — exercises-extra.
- * Couche : `components`. Styles déplacés depuis les composants de domaine.
+ * Objet composant — exercises-extra V2.
+ * Couche : `components`. Tokens uniquement, style éditorial léger.
  */
 @layer components {
-  .exo__add-icon {
-    display: inline-flex;
-    width: 1.6rem;
-    height: 1.6rem;
+  .lib-shell {
+    display: grid;
+    gap: 2.8rem;
   }
 
-  .exo__add-dialog {
-    display: flex;
-    flex-direction: column;
-    gap: 1.4rem;
-  }
-
-  .exo__add-header {
+  .lib-head__top {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 0.2rem;
+    gap: 1.6rem;
+    flex-wrap: wrap;
+    margin-bottom: 2.2rem;
   }
 
-  .exo__add-header-text {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    min-width: 0;
-    flex: 1 1 auto;
-  }
-
-  .exo__add-title {
-    font-family: var(--font-display);
-    font-size: 1.7rem;
-    font-weight: 700;
-    line-height: 1.2;
+  .lib-head h1 {
+    margin: 0 0 0.6rem;
+    font-size: clamp(3rem, 4.5vw, 4rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
     color: var(--color-text);
-    word-break: break-word;
   }
 
-  .exo__add-close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 3.2rem;
-    height: 3.2rem;
-    flex-shrink: 0;
-    background-color: var(--alpha-bg-soft);
-    border: 1px solid transparent;
-    border-radius: var(--radius-pill);
+  .lib-sub {
+    margin: 0;
     color: var(--color-muted);
-    cursor: pointer;
-    transition:
-      background-color var(--transition-fast),
-      color var(--transition-fast);
+    font-size: 1.5rem;
+    line-height: 1.45;
   }
 
-  .exo__add-close:hover {
-    background-color: var(--alpha-border-faint);
-    color: var(--color-text);
-  }
-
-  .exo__add-close svg {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
-
-  .exo__add-sets {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    margin-top: 0.4rem;
-  }
-
-  .exo__add-sets-add {
+  .lib-add-btn {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
     gap: 0.6rem;
-    width: 100%;
-    height: 4rem;
-    margin-top: 0.4rem;
-    background-color: transparent;
-    border: 1px dashed var(--color-border);
-    border-radius: var(--radius-sm);
-    color: var(--color-muted);
-    font-family: var(--font-body);
-    font-size: 1.2rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    cursor: pointer;
-    transition:
-      background-color var(--transition-fast),
-      border-color var(--transition-fast),
-      color var(--transition-fast);
-  }
-
-  .exo__add-sets-add:hover {
-    background-color: var(--alpha-bg-subtle);
-    border-color: var(--alpha-border);
-    border-style: solid;
-    color: var(--color-text);
-  }
-
-  .exo__add-sets-add svg {
-    width: 1.4rem;
-    height: 1.4rem;
-  }
-
-  /* ── Sets table action row (warmup + add) ── */
-  .exo__add-sets-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    margin-top: 0.4rem;
-  }
-
-  @media (min-width: 640px) {
-    .exo__add-sets-actions {
-      flex-direction: row;
-      align-items: stretch;
-    }
-    .exo__add-sets-actions .exo__add-sets-warmup {
-      flex: 0 0 auto;
-    }
-    .exo__add-sets-actions .exo__add-sets-add {
-      flex: 1 1 auto;
-      margin-top: 0;
-    }
-  }
-
-  /* ── Warmup auto-generation button (dashed accent) ── */
-  .exo__add-sets-warmup {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-    width: 100%;
-    height: 4rem;
+    min-height: 3.8rem;
     padding: 0 1.4rem;
-    background-color: transparent;
-    border: 1px dashed var(--color-accent);
-    border-radius: var(--radius-sm);
-    color: var(--color-accent-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    color: var(--color-text);
     font-family: var(--font-body);
-    font-size: 1.2rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
+    font-size: 1.35rem;
+    font-weight: 500;
+    white-space: nowrap;
     cursor: pointer;
     transition:
       background-color var(--transition-fast),
-      border-color var(--transition-fast),
-      border-style var(--transition-fast),
-      color var(--transition-fast);
+      border-color var(--transition-fast);
   }
 
-  .exo__add-sets-warmup:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--color-accent) 10%, transparent);
-    border-style: solid;
-  }
-
-  .exo__add-sets-warmup:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-    background-color: transparent;
-    color: var(--color-muted);
-    border-color: var(--color-border);
-  }
-
-  .exo__add-sets-warmup svg {
-    width: 1.5rem;
-    height: 1.5rem;
-    flex-shrink: 0;
-  }
-
-  .exo__add-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.8rem;
-    margin-top: 0.6rem;
-    padding-top: 1.2rem;
-    border-top: 1px solid var(--color-border);
-  }
-
-  #exo-add-to-session-dialog {
-    max-width: 56rem;
-    width: auto;
-  }
-
-  .exo__count {
-    font-size: 1.1rem;
-    color: var(--color-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    font-weight: 600;
-  }
-
-  .exo__grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.2rem;
-  }
-
-  .exo__grid > .card {
-    padding: 1.6rem;
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-  }
-
-  .exo__grid > .card:hover {
+  .lib-add-btn:hover {
     background-color: var(--color-surface-2);
     border-color: var(--color-border-strong);
   }
 
-  @media (min-width: 640px) {
-    .exo__grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
+  .lib-add-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
   }
 
-  .exo__card-head {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
+  .lib-head__search {
+    margin-bottom: 1.4rem;
   }
 
-  .exo__card-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin-left: auto;
-    flex-shrink: 0;
-  }
-
-  .exo__card-icon {
-    color: var(--color-accent-text);
-    flex-shrink: 0;
-  }
-
-  .exo__card-icon svg {
-    width: 1.8rem;
-    height: 1.8rem;
-  }
-
-  .exo__set-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    height: 2.4rem;
-    padding: 0 0.9rem;
-    background-color: color-mix(in srgb, var(--color-success) 10%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-success) 30%, transparent);
-    border-radius: var(--radius-pill);
-    color: var(--color-success);
-    font-family: var(--font-display);
-    font-size: 1.1rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    line-height: 1;
-
-    flex-shrink: 0;
-  }
-
-  .exo__card-name {
-    font-family: var(--font-display);
-    font-size: 1.7rem;
-    font-weight: 700;
-    line-height: 1.2;
-    color: var(--color-text);
-    min-width: 0;
-  }
-
-  .exo__tip {
-    margin: 0;
-    padding: 1rem 1.2rem;
-    background-color: var(--color-surface-2);
-    border-left: 1px solid var(--color-accent);
-    border-radius: var(--radius-sm);
-    color: var(--color-muted);
-    font-size: 1.2rem;
-    line-height: 1.5;
-  }
-
-  /* ── YouTube technique link ── */
-  .exo__tip-video {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 0.8rem;
-    padding: 0.5rem 0.9rem;
-    background-color: color-mix(in srgb, var(--color-destructive) 10%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-destructive) 32%, transparent);
-    border-radius: var(--radius-pill);
-    color: var(--color-destructive);
-    font-family: var(--font-body);
-    font-size: 1.15rem;
-    font-weight: 700;
-    text-decoration: none;
-    letter-spacing: 0.02em;
-    transition:
-      background-color var(--transition-fast),
-      border-color var(--transition-fast),
-      color var(--transition-fast),
-      transform var(--transition-fast);
-  }
-
-  .exo__tip-video:hover {
-    background-color: color-mix(in srgb, var(--color-destructive) 18%, transparent);
-    border-color: color-mix(in srgb, var(--color-destructive) 50%, transparent);
-    color: var(--color-destructive);
-  }
-
-  .exo__tip-video:active {
-    transform: scale(0.97);
-  }
-
-  .exo__tip-video svg {
-    width: 1.3rem;
-    height: 1.3rem;
-    fill: currentColor;
-    stroke: currentColor;
-    flex-shrink: 0;
-  }
-
-  .exo__tip-video svg polygon {
-    fill: currentColor;
-    stroke: none;
-  }
-
-  .exo__card-badges {
+  .filter-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.8rem;
-  }
-
-  .exo__card-foot {
     gap: 0.6rem;
   }
 
-  .exo__icon-btn {
-    display: inline-flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    white-space: nowrap;
-    width: 4.4rem;
-    height: 4.4rem;
-    background-color: transparent;
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
+  .f-pill {
+    min-height: 3.4rem;
+    padding: 0 1.3rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    font-family: var(--font-body);
+    font-size: 1.3rem;
+    font-weight: 500;
     color: var(--color-muted);
     cursor: pointer;
     transition:
@@ -360,169 +90,101 @@
       color var(--transition-fast);
   }
 
-  .exo__icon-btn:hover {
-    background-color: var(--alpha-bg-soft);
-    border-color: var(--alpha-border-faint);
+  .f-pill:hover {
+    color: var(--color-text);
+    border-color: var(--color-border-strong);
+  }
+
+  .f-pill:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .f-pill.active {
+    background-color: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .ex-list {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .ex-row__title {
+    display: block;
+    font-size: 1.55rem;
+    font-weight: 500;
     color: var(--color-text);
   }
 
-  .exo__icon-btn:active {
-    transform: scale(0.94);
-  }
-
-  .exo__icon-btn--trend:hover {
-    background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
-    border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
-    color: var(--color-accent-text);
-  }
-
-  .exo__fav-btn {
+  .ex-row__sub {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 1.35rem;
     color: var(--color-muted);
   }
 
-  .exo__fav-btn.is-fav {
-    color: var(--color-warning);
+  .ex-detail {
+    padding: 0 0.2rem 1.8rem;
+    display: grid;
+    gap: 1.4rem;
   }
 
-  .exo__fav-btn.is-fav:hover {
-    color: var(--color-warning);
-    background: color-mix(in srgb, var(--color-warning) 10%, transparent);
+  .ex-detail__cue {
+    margin: 0;
+    font-size: 1.4rem;
+    line-height: 1.55;
+    color: var(--color-muted);
   }
 
-  .exo__icon {
-    flex-shrink: 0;
-  }
-
-  .exo__icon svg {
-    width: 1.6rem;
-    height: 1.6rem;
-  }
-
-  .exo__empty-cta {
+  .ex-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    gap: 0.8rem;
-    padding: 0.4rem 0 0.8rem;
+    gap: 0.8rem 1.6rem;
   }
 
-  .exo__card-body {
-    display: flex;
-    flex-direction: column;
-    gap: 1.6rem;
-  }
-
-  .exo__toolbar {
-    display: flex;
-    flex-direction: column;
-    gap: 1.6rem;
-    margin-bottom: 2rem;
-  }
-
-  /* ── Search input ── */
-  .exo__search {
-    position: relative;
-    width: 100%;
-  }
-
-  /* ── Filter pills ── */
-  .exo__filters {
-    display: flex;
+  .ex-actions__custom {
+    display: inline-flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
+    align-items: center;
+    gap: 0.8rem 1.6rem;
   }
 
-  .exo__filter {
+  .ex-action {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 0.55rem;
-    white-space: nowrap;
-    height: 4rem;
-    padding: 0 1.4rem;
-    min-width: 6rem;
-    background-color: var(--color-surface-2);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-pill);
-    color: var(--color-muted);
+    gap: 0.5rem;
+    padding: 0.4rem 0;
+    border: 0;
+    background: transparent;
     font-family: var(--font-body);
-    font-size: 1.2rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: var(--color-muted);
+    text-decoration: none;
     cursor: pointer;
-    transition:
-      background-color var(--transition-fast),
-      border-color var(--transition-fast),
-      color var(--transition-fast),
-      transform var(--transition-fast);
+    transition: color var(--transition-fast);
   }
 
-  .exo__filter svg {
-    flex-shrink: 0;
-  }
-
-  .exo__filter:hover {
-    background-color: var(--color-surface-3);
-    border-color: var(--alpha-border);
+  .ex-action:hover {
     color: var(--color-text);
   }
 
-  .exo__filter:active {
-    transform: scale(0.97);
+  .ex-action:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+    border-radius: var(--radius-xs);
   }
 
-  .exo__filter.is-active {
-    background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
-    border-color: var(--color-accent);
-    color: var(--color-accent-text);
+  .ex-action--danger:hover {
+    color: var(--color-destructive);
   }
 
-  @media (max-width: 480px) {
-    .exo__toolbar {
-      gap: 1.2rem;
-    }
-    .exo__card-name {
-      font-size: 1.5rem;
-    }
-  }
-
-  .exo__add-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    height: 4.4rem;
-    padding: 0 1.6rem;
-    background-color: var(--color-accent);
-    color: var(--color-accent-foreground);
-    border: 1px solid var(--color-accent);
-    border-radius: var(--radius-md);
-    font-family: var(--font-body);
-    font-size: 1.2rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    cursor: pointer;
-    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-accent) 25%, transparent);
-    transition:
-      background-color var(--transition-fast),
-      box-shadow var(--transition-fast),
-      transform var(--transition-fast);
-  }
-
-  .exo__add-btn:hover {
-    background-color: var(--color-accent-hover);
-    box-shadow: 0 4px 14px color-mix(in srgb, var(--color-accent) 40%, transparent);
-  }
-
-  .exo__add-btn:active {
-    transform: scale(0.97);
-  }
-
-  .exo__meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+  .ex-empty {
+    display: grid;
+    justify-items: center;
     gap: 1.2rem;
-    margin-bottom: 1.6rem;
+    padding: 2.4rem 0;
   }
 }

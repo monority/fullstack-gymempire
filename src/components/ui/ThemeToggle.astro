@@ -1,0 +1,49 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+
+interface Props extends HTMLAttributes<'button'> {
+  variant?: 'icon' | 'menu-item';
+  lightLabelExpr?: string;
+  darkLabelExpr?: string;
+  initialLabel?: string;
+  class?: string;
+}
+
+const {
+  variant = 'icon',
+  lightLabelExpr = 'switchToLight',
+  darkLabelExpr = 'switchToDark',
+  initialLabel,
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+const ariaExpr = `isDark() ? ${lightLabelExpr} : ${darkLabelExpr}`;
+---
+
+<button
+  type="button"
+  class:list={[
+    'theme-toggle',
+    variant === 'menu-item' ? 'top-chrome__item' : 'theme-toggle--icon',
+    className,
+  ]}
+  @click="toggleTheme()"
+  aria-label={initialLabel}
+  :aria-label={ariaExpr}
+  :title={variant === 'icon' ? ariaExpr : undefined}
+  {...rest}
+>
+  <span class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">
+    <Icon name="sun" size={16} />
+  </span>
+  <span class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">
+    <Icon name="moon" size={16} />
+  </span>
+  {variant === 'menu-item' && (
+    <span class="top-chrome__item-label" x-text={ariaExpr}>
+      {initialLabel}
+    </span>
+  )}
+</button>

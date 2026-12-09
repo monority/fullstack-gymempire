@@ -1,0 +1,28 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { Dictionary } from '../../i18n/types';
+
+interface Props extends HTMLAttributes<'section'> {
+  labels: Dictionary['progression'];
+  class?: string;
+}
+
+const { labels, class: className = '', ...rest } = Astro.props;
+---
+
+<section class:list={['prog-week', className]} {...rest}>
+  <h2 class="prog-section-title">{labels.last7Days}</h2>
+  <div class="prog-days">
+    <template x-for="d in last7Days" :key="d.key">
+      <div
+        class="prog-day"
+        :class="{ 'is-done': d.done, 'is-today': d.isToday }"
+        :title="d.fullLabel"
+        :aria-label="d.ariaLabel"
+      >
+        <span class="prog-day__dot" aria-hidden="true"></span>
+        <span class="prog-day__label" x-text="d.initial"></span>
+      </div>
+    </template>
+  </div>
+</section>

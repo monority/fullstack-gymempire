@@ -2,18 +2,13 @@
 import '../../../styles/components/builder-page.css';
 import '../../../styles/components/builder-library.css';
 
-import { resolveLocale } from '../../../i18n';
+import { resolveLocale, t, localizedPath } from '../../../i18n';
 
 import AppLayout from '../../../layouts/AppLayout.astro';
 import PageHeader from '../../../components/layout/PageHeader.astro';
-import Card from '../../../components/ui/Card.astro';
-import CardHeader from '../../../components/ui/CardHeader.astro';
-import CardTitle from '../../../components/ui/CardTitle.astro';
-import CardContent from '../../../components/ui/CardContent.astro';
+import BackLink from '../../../components/ui/BackLink.astro';
 
 import Input from '../../../components/ui/Input.astro';
-
-import { t } from '../../../i18n';
 
 import CreateActionBar from '../../../components/builder/CreateActionBar.astro';
 import CreateLibraryPanel from '../../../components/builder/CreateLibraryPanel.astro';
@@ -28,6 +23,7 @@ const isEditMode = Boolean(editId);
 ---
 
 <AppLayout title={isEditMode ? L.builder.editTitle : L.builder.title}>
+  <BackLink href={localizedPath('/', locale)} label={L.layout.backToHome} />
   <PageHeader
     title={isEditMode ? L.builder.editTitle : L.builder.title}
     description={L.builder.description}
@@ -50,32 +46,28 @@ const isEditMode = Boolean(editId);
       <CreateLibraryPanel />
 
       <div class="create__draft">
-        <Card>
-          <CardHeader>
-            <CardTitle>{L.builder.infoTitle}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div class="create__info-grid">
-              <Input
-                label={L.builder.name}
-                id="ses-name"
-                type="text"
-                required
-                placeholder={L.builder.namePlaceholder}
-                x-model="sessionName"
-                autocomplete="off"
-                maxlength={80}
-              />
-              <Input
-                label={L.builder.date}
-                id="ses-date"
-                type="date"
-                required
-                x-model="sessionDate"
-              />
-            </div>
-          </CardContent>
-        </Card>
+        <section class="create__section">
+          <h2 class="create__section-title">{L.builder.infoTitle}</h2>
+          <div class="create__info-grid">
+            <Input
+              label={L.builder.name}
+              id="ses-name"
+              type="text"
+              required
+              placeholder={L.builder.namePlaceholder}
+              x-model="sessionName"
+              autocomplete="off"
+              maxlength={80}
+            />
+            <Input
+              label={L.builder.date}
+              id="ses-date"
+              type="date"
+              required
+              x-model="sessionDate"
+            />
+          </div>
+        </section>
 
         <CreateExerciseList />
         <CreateNotes />

@@ -1,62 +1,57 @@
 ---
-import { resolveLocale } from '../../i18n';
-
-/** Composant sans props — contrat explicite (ratchet CSS). */
-interface Props {}
-import { t } from '../../i18n';
-import SearchInput from '../ui/SearchInput.astro';
+import type { HTMLAttributes } from 'astro/types';
+import { resolveLocale, t } from '../../i18n';
 import Icon from '../ui/Icon.astro';
-import { icons } from '../../lib/icons';
+import SearchInput from '../ui/SearchInput.astro';
+
+interface Props extends HTMLAttributes<'header'> {
+  class?: string;
+}
+
+const { class: className = '', ...rest } = Astro.props;
 const locale = resolveLocale(Astro.url.pathname);
 const L = t(locale);
 ---
 
-{/* ── Toolbar: search + filter ── */}
-<div class="exo__toolbar">
+<header class:list={['lib-head', className]} {...rest}>
+  <div class="lib-head__top">
+    <div>
+      <h1>{L.exercices.title}</h1>
+      <p class="lib-sub">{L.exercices.description}</p>
+    </div>
+    <button type="button" class="lib-add-btn" @click="openAdd()">
+      <Icon name="plus" size={15} />
+      <span>{L.exercices.newExercise}</span>
+    </button>
+  </div>
+
   <SearchInput
-    class="exo__search"
+    id="ex-search"
+    class="lib-head__search"
     placeholder={L.exercices.searchPlaceholder}
-    x-model="search"
     label={L.exercices.search}
+    x-model="search"
   />
 
-  <div class="exo__filters" role="group" aria-label={L.exercices.filterAria}>
+  <div class="filter-row" role="group" aria-label={L.exercices.filterAria}>
     <button
       type="button"
-      class="exo__filter"
-      :class="{ 'is-active': muscleFilter === '' }"
+      class="f-pill"
+      :class="{ active: muscleFilter === '' }"
       :aria-pressed="muscleFilter === ''"
       @click="muscleFilter = ''"
     >
       {L.common.all}
     </button>
-    <button
-      type="button"
-      class="exo__filter"
-      :class="{ 'is-active': favFilter }"
-      :aria-pressed="favFilter"
-      @click="favFilter = !favFilter"
-    >
-      <Icon name="star" size={14} />
-      {L.exercices.favorites}
-    </button>
     <template x-for="m in muscleGroups" :key="m">
       <button
         type="button"
-        class="exo__filter"
-        :class="{ 'is-active': muscleFilter === m }"
+        class="f-pill"
+        :class="{ active: muscleFilter === m }"
         :aria-pressed="muscleFilter === m"
         @click="muscleFilter = m"
-        x-text="m"
+        x-text="$store.i18n.trMuscle(m)"
       ></button>
     </template>
   </div>
-</div>
-{/* ── Meta row: count + add button ── */}
-<div class="exo__meta">
-  <span class="exo__count" x-text="countLabel"></span>
-  <button type="button" class="exo__add-btn" @click="openAdd()" aria-label={L.exercices.add}>
-    <span class="exo__add-icon" set:html={icons.plus()} />
-    <span>{L.exercices.add}</span>
-  </button>
-</div>
+</header>

@@ -4,7 +4,7 @@ export default {
     secondary: 'Analysis',
     utility: 'Utility',
   },
-  dashboard: 'Dashboard',
+  dashboard: 'Today',
   seances: 'Sessions',
   creer: 'New session',
   actions: 'Actions',

@@ -1,31 +1,20 @@
 ---
-import { resolveLocale } from '../../i18n';
+import { resolveLocale, t } from '../../i18n';
 
 /** Composant sans props — contrat explicite (ratchet CSS). */
 interface Props {}
-import { t } from '../../i18n';
 import Button from '../ui/Button.astro';
-import Segmented from '../ui/Segmented.astro';
+
 const locale = resolveLocale(Astro.url.pathname);
 const L = t(locale);
 ---
 
-<section class="timer__presets-section" aria-label={L.timer.modeAria}>
-  <div class="timer__presets-segmented">
-    <Segmented
-      model="mode"
-      items={[
-        { value: 'countdown', label: L.timer.countdown },
-        { value: 'stopwatch', label: L.timer.stopwatch },
-      ]}
-    />
-  </div>
-  <div
-    class="timer__presets-list"
-    role="group"
-    aria-label={L.timer.presetsAria}
-    x-show="mode === 'countdown'"
-  >
+<section
+  class="timer__presets-section"
+  aria-label={L.timer.presetsAria}
+  x-show="mode === 'countdown'"
+>
+  <div class="timer__presets-list" role="group" aria-label={L.timer.presetsAria}>
     <template x-for="preset in presets" :key="preset">
       <Button
         variant="secondary"

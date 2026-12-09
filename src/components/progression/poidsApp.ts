@@ -10,6 +10,7 @@ import type { BodyRecord, Session } from '../../lib/storage/types';
 import { cssVar } from '../../lib/css-var';
 import { countCompletedSessionsBetween, completedVolumeBetween } from '../../lib/session-utils';
 import { currentUnit, formatDateShort, formatWeightValue, weightFromInput } from '../../lib/format';
+import { toDisplayWeight } from '../../lib/units';
 import { renderWeightChart } from '../../lib/body-chart';
 
 export interface BodyForm {
@@ -81,8 +82,9 @@ export function createPoidsApp(deps: PoidsAppDeps): PoidsApp {
   };
   const fmtDelta = (delta: number | null, unit: string): string => {
     if (delta == null || !Number.isFinite(delta) || delta === 0) return '-';
-    const sign = delta > 0 ? '+' : '';
-    return `${sign}${Math.round(delta * 10) / 10} ${unit} ${L.vsPrev}`;
+    const converted = unit === 'lbs' ? toDisplayWeight(delta, 'lbs') : delta;
+    const sign = converted > 0 ? '+' : '';
+    return `${sign}${Math.round(converted * 10) / 10} ${unit} ${L.vsPrev}`;
   };
 
   return {
@@ -94,6 +96,7 @@ export function createPoidsApp(deps: PoidsAppDeps): PoidsApp {
     success: '',
 
     init() {
+      this.unit = currentUnit();
       this.refresh();
     },
     refresh() {
@@ -218,6 +221,7 @@ export function createPoidsApp(deps: PoidsAppDeps): PoidsApp {
         cssVar,
         formatDate: formatDateShort,
         chartTitle: L.chartTitle,
+        unit: this.unit,
       });
     },
   };

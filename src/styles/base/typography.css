@@ -1,6 +1,6 @@
 /**
  * Typographie de base — titres.
- * Couche CSS : `base`. Deux voix : Archivo (display), Inter (UI).
+ * Couche CSS : `base`. Inter locale (UI + éditorial calme).
  */
 @layer base {
   h1,
@@ -12,5 +12,6 @@
     font-family: var(--font-display);
     line-height: var(--leading-heading);
     letter-spacing: var(--tracking-heading);
+    text-wrap: balance;
   }
 }

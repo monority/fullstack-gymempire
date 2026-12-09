@@ -4,7 +4,7 @@
  */
 @layer components {
   .trend {
-    padding-bottom: 9.6rem;
+    padding-bottom: 4rem;
     display: flex;
     flex-direction: column;
     gap: 2rem;
@@ -47,14 +47,25 @@
     width: 100%;
   }
 
+  .trend__select-wrap svg {
+    position: absolute;
+    right: 1.2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--color-muted);
+  }
+
   .trend__select {
     width: 100%;
-    truncate: ellipsis;
-    height: 4.4rem;
-    padding: 0 1.4rem 0 1.4rem;
-    background: var(--color-surface-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    height: var(--control-height-md);
+    padding: 0 3.6rem 0 var(--control-pad-x);
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-control);
     color: var(--color-text);
     font-family: var(--font-body);
     font-size: 1.4rem;
@@ -67,10 +78,21 @@
       box-shadow var(--transition-fast);
   }
 
+  .trend__select:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .trend__select:focus-visible {
+    border-color: var(--color-accent);
+    box-shadow: var(--focus-ring);
+  }
+
   /* ── Chart ── */
   .trend__chart-wrap {
     display: flex;
     flex-direction: column;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-border);
   }
 
   .trend__chart-header {
@@ -85,9 +107,7 @@
   .trend__chart-title {
     font-family: var(--font-display);
     font-size: 1.4rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
+    font-weight: 500;
     color: var(--color-text);
     margin: 0;
     word-break: break-word;
@@ -103,10 +123,10 @@
     width: 100%;
     height: auto;
     max-height: 32rem;
-    background-color: var(--color-surface-2);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 1.2rem;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0.4rem 0;
   }
 
   .trend__chart-x {
@@ -158,7 +178,7 @@
     color: var(--color-text);
     font-family: var(--font-display);
     font-size: 1.6rem;
-    font-weight: 700;
+    font-weight: 500;
   }
 
   .trend__empty-desc {
@@ -173,10 +193,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 4.2rem;
+    min-height: var(--control-height-md);
     margin-top: 0.6rem;
-    padding: 0 1.6rem;
-    border-radius: var(--radius-md);
+    padding: 0 2rem;
+    border-radius: var(--radius-pill);
     background: var(--color-accent);
     color: var(--color-accent-foreground);
     font-size: 1.3rem;

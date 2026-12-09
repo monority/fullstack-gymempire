@@ -20,3 +20,18 @@ export function renderIcon(name?: string): string {
 
 /** Small chevron used by collapsible nav toggles (12x12, stroke-width 2.5). */
 export const chevronDown = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+export type DockTab = 'workout' | 'exercises' | 'progress';
+
+/** Determines whether a FloatingDock tab matches the current URL pathname. */
+export function isDockTabActive(tab: DockTab, pathname: string): boolean {
+  const clean = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  const path = clean === '/en' ? '/' : clean.startsWith('/en/') ? clean.slice(3) : clean;
+  if (tab === 'workout') {
+    return path === '/' || path === '/sessions' || path.startsWith('/sessions/');
+  }
+  if (tab === 'exercises') {
+    return path === '/exercises' || path.startsWith('/exercises/');
+  }
+  return path === '/progression' || path.startsWith('/progression/') || path === '/calendar';
+}

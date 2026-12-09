@@ -1,0 +1,161 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { localizedPath, resolveLocale, t } from '../../i18n';
+import BrandMark from '../ui/BrandMark.astro';
+import Icon from '../ui/Icon.astro';
+import LocaleSwitch from '../ui/LocaleSwitch.astro';
+import ThemeToggle from '../ui/ThemeToggle.astro';
+
+interface Props extends HTMLAttributes<'header'> {
+  class?: string;
+}
+
+const { class: className = '', ...rest } = Astro.props;
+const locale = resolveLocale(Astro.url.pathname);
+const L = t(locale);
+
+const toolLinks = [
+  { href: localizedPath('/sessions/create', locale), icon: 'plus', label: L.nav.creer },
+  { href: localizedPath('/sessions', locale), icon: 'clipboard', label: L.layout.sessionsHistory },
+  { href: localizedPath('/timer', locale), icon: 'timer', label: L.layout.fullTimer },
+  { href: localizedPath('/calculator', locale), icon: 'calculator', label: L.nav.calculateur },
+] as const;
+---
+
+<header class:list={['top-chrome', className]} data-topbar {...rest}>
+  <div
+    class="top-chrome__inner"
+    x-data="{ toolsOpen: false, restOpen: false, restRunning: false, restText: '' }"
+    @keydown.escape.window="toolsOpen = false"
+    @gym:rest-state.window="restOpen = $event.detail.open; restRunning = $event.detail.running; restText = $event.detail.formatted; if (restOpen) toolsOpen = false"
+  >
+    <BrandMark href={localizedPath('/', locale)} class="top-chrome__wordmark" />
+
+    <div class="top-chrome__actions">
+      <button
+        type="button"
+        class="top-chrome__timer-pill"
+        :class="{ running: restRunning }"
+        id="global-timer-btn"
+        :aria-expanded="String(restOpen)"
+        aria-expanded="false"
+        aria-controls="timer-sheet"
+        data-timer-toggle
+        @click="toolsOpen = false; $dispatch('gym:toggle-rest-sheet')"
+      >
+        <Icon name="timer" size={15} />
+        <span
+          class="top-chrome__timer-clock u-tabular"
+          id="pill-clock"
+          x-text={`restRunning ? restText : '${L.nav.timer}'`}
+        >
+          {L.nav.timer}
+        </span>
+      </button>
+
+      <button
+        type="button"
+        class="top-chrome__menu-btn"
+        data-tools-toggle
+        :aria-expanded="String(toolsOpen)"
+        aria-expanded="false"
+        aria-controls="top-tools-menu"
+        aria-haspopup="true"
+        aria-label={L.layout.menuAria}
+        title={L.layout.menuAria}
+        @click="toolsOpen = !toolsOpen; if (toolsOpen) $dispatch('gym:close-rest-sheet')"
+      >
+        <Icon name="menu" size={18} />
+      </button>
+    </div>
+
+    <div
+      id="top-tools-menu"
+      class="top-chrome__popover"
+      data-tools-menu
+      :hidden="!toolsOpen"
+      hidden
+      x-cloak
+      role="region"
+      aria-label={L.layout.menuAria}
+      x-data="localeApp()"
+      @click.outside="if (!$event.target.closest('[data-tools-toggle]')) toolsOpen = false"
+      @click="if ($event.target.closest('a, [data-quick-search-trigger]')) toolsOpen = false"
+    >
+      <div class="top-chrome__group">
+        <div class="top-chrome__group-label">{L.layout.preferencesGroupLabel}</div>
+
+        <ThemeToggle variant="menu-item" initialLabel={L.layout.switchToDark} />
+
+        <LocaleSwitch
+          locale={locale}
+          variant="menu-item"
+          optClass="top-chrome__lang-opt"
+          @click="toolsOpen = false; switchLocale()"
+          aria-label={`${L.layout.switchLocale} : ${locale === 'en' ? L.layout.langFr : L.layout.langEn}`}
+          :aria-label="switchLocaleAria + ' : ' + targetLabel"
+        />
+
+        <a class="top-chrome__item" href={localizedPath('/settings', locale)}>
+          <Icon name="settings" size={16} />
+          <span class="top-chrome__item-label">{L.nav.settings}</span>
+        </a>
+
+        <button
+          type="button"
+          class="top-chrome__item"
+          data-quick-search-trigger
+          aria-label={L.layout.searchAria}
+          aria-haspopup="dialog"
+        >
+          <Icon name="search" size={16} />
+          <span class="top-chrome__item-label">{L.layout.searchPlaceholder}</span>
+          <kbd class="top-chrome__kbd" aria-hidden="true">
+            ⌘K
+          </kbd>
+        </button>
+      </div>
+
+      <div class="top-chrome__group">
+        <div class="top-chrome__group-label">{L.layout.toolsGroupLabel}</div>
+        {toolLinks.map((item) => (
+          <a class="top-chrome__item" href={item.href}>
+            <Icon name={item.icon} size={16} />
+            <span class="top-chrome__item-label">{item.label}</span>
+          </a>
+        ))}
+      </div>
+
+      <div class="top-chrome__user" data-user-zone hidden>
+        <div class="top-chrome__user-info">
+          <span class="top-chrome__user-label">{L.layout.signedInAs}</span>
+          <span class="top-chrome__user-name" data-user-name>
+            —
+          </span>
+          <span class="top-chrome__user-email" data-user-email>
+            —
+          </span>
+        </div>
+        <button
+          type="button"
+          class="top-chrome__logout"
+          data-logout
+          aria-label={L.layout.logoutAria}
+        >
+          <Icon name="logout" size={16} />
+          <span>{L.layout.logout}</span>
+        </button>
+      </div>
+
+      <a
+        class="top-chrome__item top-chrome__guest"
+        data-guest-zone
+        hidden
+        href={localizedPath('/login', locale)}
+      >
+        <Icon name="user" size={16} />
+        <span class="top-chrome__item-label">{L.layout.signIn}</span>
+      </a>
+    </div>
+  </div>
+</header>

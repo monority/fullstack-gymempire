@@ -1,0 +1,46 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { Dictionary } from '../../i18n/types';
+import EmptyState from '../ui/EmptyState.astro';
+
+interface Props extends HTMLAttributes<'section'> {
+  labels: Dictionary['progression'];
+  startLabel: string;
+  createHref: string;
+  class?: string;
+}
+
+const { labels, startLabel, createHref, class: className = '', ...rest } = Astro.props;
+---
+
+<section class:list={['prog-history', className]} {...rest}>
+  <h2 class="prog-section-title">{labels.recentSessions}</h2>
+
+  <template x-if="recentSessions.length > 0">
+    <ul class="prog-hist-list">
+      <template x-for="item in recentSessions" :key="item.id">
+        <li>
+          <a class="prog-hist-row" :href="sessionHref(item.id)">
+            <div class="prog-hist-row__main">
+              <strong class="prog-hist-row__title" x-text="item.title"></strong>
+              <span class="prog-hist-row__meta u-tabular" x-text="item.meta"></span>
+            </div>
+            <span class="prog-hist-row__tag" x-text="item.highlight"></span>
+          </a>
+        </li>
+      </template>
+    </ul>
+  </template>
+
+  <template x-if="recentSessions.length === 0">
+    <div class="prog-empty">
+      <EmptyState
+        iconName="chart"
+        title={labels.noRecentSessions}
+        description={labels.noRecentSessionsDesc}
+        actionLabel={startLabel}
+        actionHref={createHref}
+      />
+    </div>
+  </template>
+</section>

@@ -18,6 +18,7 @@ import {
   computeRpeSuggestion,
   computeSessionTotalVolume,
   computeTotalSets,
+  formatSessionShareText,
   hasNotes,
   rpeTone,
   rpeLabel,
@@ -74,6 +75,14 @@ export interface SessionDetailDeps {
     closeDialog(id: string): void;
     navigate(href: string): void;
     translateExercise(name: string): string;
+    copyText?(text: string): Promise<boolean>;
+    canNativeShare?: boolean;
+    nativeShare?(payload: {
+      title: string;
+      text: string;
+      dataUrl?: string;
+      filename?: string;
+    }): Promise<void>;
   };
 }
 
@@ -121,6 +130,13 @@ export interface SessionDetailApp {
   confirmDelete(): void;
   printHref(): string;
   downloadSessionCsv(): void;
+  sharePreviewUrl: string;
+  shareLoading: boolean;
+  canNativeShare: boolean;
+  openShareDialog(): Promise<void>;
+  downloadShareCard(): Promise<void>;
+  copyShareSummary(): Promise<void>;
+  nativeShare(): Promise<void>;
   generateShareCard(): Promise<void>;
 }
 
@@ -134,11 +150,51 @@ export function createSessionDetailApp(deps: SessionDetailDeps): SessionDetailAp
     planned: D.planned,
   };
 
+  function buildShareCardUrl(session: Session): Promise<string> {
+    return generateSessionShareCard(session, {
+      labels: {
+        exercises: D.exercises,
+        shareSetsLabel: D.shareSetsLabel,
+        volume: labels.volume,
+        setSingular: D.setSingular,
+        setPlural: D.setPlural,
+        moreSingular: D.moreSingular,
+        morePlural: D.morePlural,
+        shareFooter: D.shareFooter,
+        completed: D.completed,
+        inProgress: D.inProgress,
+        planned: D.planned,
+      },
+      trExercise: (name) => ui.translateExercise(name),
+    });
+  }
+
+  function buildShareSummary(session: Session): string {
+    return formatSessionShareText(session, {
+      labels: {
+        exercises: D.exercises,
+        sets: D.sets,
+        volume: labels.volume,
+        duration: D.duration,
+        setSingular: D.setSingular,
+        setPlural: D.setPlural,
+        shareFooter: D.shareFooter,
+      },
+      formatDate: (iso) => formatDateTime(iso),
+      formatVolume: (v) => formatVolume(v),
+      formatDuration: (s) => formatDuration(s),
+      trExercise: (name) => ui.translateExercise(name),
+    });
+  }
+
   return {
     labels: { ...D, printHref: labels.printHref },
     session: null,
     sessionId: '',
     notFound: false,
+    sharePreviewUrl: '',
+    shareLoading: false,
+    canNativeShare: Boolean(ui.canNativeShare),
 
     init() {
       const params = new URLSearchParams(deps.search);
@@ -326,25 +382,59 @@ export function createSessionDetailApp(deps: SessionDetailDeps): SessionDetailAp
         ui.notify(err instanceof Error ? err.message : D.csvDownloadFailed, 'error');
       }
     },
+    async openShareDialog() {
+      if (!this.session) return;
+      this.shareLoading = true;
+      this.sharePreviewUrl = '';
+      ui.openDialog('share-session-dialog');
+      try {
+        const dataUrl = await buildShareCardUrl(this.session);
+        this.sharePreviewUrl = dataUrl || '';
+      } catch {
+        this.sharePreviewUrl = '';
+      } finally {
+        this.shareLoading = false;
+      }
+    },
+    async downloadShareCard() {
+      if (!this.session) return;
+      const datePart = (this.session.date || '').split('T')[0] || 'seance';
+      try {
+        const dataUrl = this.sharePreviewUrl || (await buildShareCardUrl(this.session));
+        if (dataUrl) {
+          this.sharePreviewUrl = dataUrl;
+          downloadDataUrl(dataUrl, `muscu-${datePart}.png`);
+        }
+      } catch {
+        // Canvas indisponible ou toBlob en échec : on ignore silencieusement.
+      }
+    },
+    async copyShareSummary() {
+      if (!this.session) return;
+      const text = buildShareSummary(this.session);
+      const ok = ui.copyText ? await ui.copyText(text) : false;
+      ui.notify(ok ? D.shareCopied : D.shareCopyFailed, ok ? 'success' : 'error');
+    },
+    async nativeShare() {
+      if (!this.session || !ui.nativeShare) return;
+      const datePart = (this.session.date || '').split('T')[0] || 'seance';
+      const text = buildShareSummary(this.session);
+      try {
+        await ui.nativeShare({
+          title: this.session.name,
+          text,
+          dataUrl: this.sharePreviewUrl || undefined,
+          filename: `muscu-${datePart}.png`,
+        });
+      } catch {
+        ui.notify(D.shareCopyFailed, 'error');
+      }
+    },
     async generateShareCard() {
       if (!this.session) return;
       const datePart = (this.session.date || '').split('T')[0] || 'seance';
       try {
-        const dataUrl = await generateSessionShareCard(this.session, {
-          labels: {
-            exercises: D.exercises,
-            shareSetsLabel: D.shareSetsLabel,
-            volume: labels.volume,
-            setSingular: D.setSingular,
-            setPlural: D.setPlural,
-            moreSingular: D.moreSingular,
-            morePlural: D.morePlural,
-            shareFooter: D.shareFooter,
-            completed: D.completed,
-            inProgress: D.inProgress,
-            planned: D.planned,
-          },
-        });
+        const dataUrl = await buildShareCardUrl(this.session);
         if (dataUrl) downloadDataUrl(dataUrl, `muscu-${datePart}.png`);
       } catch {
         // Canvas indisponible ou toBlob en échec : on ignore silencieusement.

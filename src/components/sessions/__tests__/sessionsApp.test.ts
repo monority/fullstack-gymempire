@@ -101,6 +101,26 @@ describe('createSessionsApp', () => {
     app.search = 'Séance B';
     expect(app.filtered.map((s) => s.id)).toEqual(['s2']);
     expect(app.countLabel).toContain('1');
+    expect(app.emptyFilterText).toContain('Séance B');
+  });
+
+  it('filters by status and resets filters', () => {
+    mocks.getSessions.mockReturnValue([
+      session({ id: 's1', status: 'completed', date: '2026-11-16' }),
+      session({ id: 's2', status: 'in-progress', date: '2026-11-15' }),
+      session({ id: 's3', status: 'planned', date: '2026-11-14' }),
+    ]);
+    const { app } = create();
+    app.init();
+    app.statusFilter = 'completed';
+    expect(app.filtered.map((s) => s.id)).toEqual(['s1']);
+    app.statusFilter = 'in-progress';
+    expect(app.filtered.map((s) => s.id)).toEqual(['s2']);
+    app.search = 'absent';
+    app.resetFilters();
+    expect(app.search).toBe('');
+    expect(app.statusFilter).toBe('all');
+    expect(app.filtered).toHaveLength(3);
   });
 
   it('uses the injected labels for mood and status', () => {

@@ -1,0 +1,33 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { Dictionary } from '../../i18n/types';
+
+/**
+ * QuickFocusFooter — Pied de navigation entre exercices et clôture de séance.
+ */
+interface Props extends HTMLAttributes<'footer'> {
+  labels: Dictionary['rapide'];
+  class?: string;
+}
+
+const { labels, class: className = '', ...rest } = Astro.props;
+---
+
+<footer class:list={['focus-footer', className]} x-show="totalExercises > 0" x-cloak {...rest}>
+  <button
+    type="button"
+    class="focus-nav-quiet"
+    :disabled="currentExerciseIndex === 0"
+    @click="goToExercise(currentExerciseIndex - 1)"
+  >
+    {labels.prevExercise}
+  </button>
+  <button
+    type="button"
+    class="focus-nav-next"
+    @click="nextOrFinish()"
+    x-text="isLastExercise ? labels.finishSession : labels.nextExercise"
+  >
+    {labels.nextExercise}
+  </button>
+</footer>

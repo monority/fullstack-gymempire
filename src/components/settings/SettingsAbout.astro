@@ -1,0 +1,49 @@
+---
+import { resolveLocale, t } from '../../i18n';
+import SettingsSection from '../ui/SettingsSection.astro';
+
+/** Composant sans props — contrat explicite (ratchet CSS). */
+interface Props {}
+
+const APP_VERSION = '0.0.1';
+const locale = resolveLocale(Astro.url.pathname);
+const L = t(locale);
+---
+
+<SettingsSection
+  icon="infoCircle"
+  title={L.settings.about}
+  description={L.settings.aboutDesc}
+  id="set-about"
+>
+  <dl class="set__about-grid">
+    <div class="set__about-row">
+      <dt class="set__about-dt">{L.settings.version}</dt>
+      <dd class="set__about-dd">
+        <span class="set__about-pill u-tabular">v{APP_VERSION}</span>
+      </dd>
+    </div>
+    <div class="set__about-row">
+      <dt class="set__about-dt">{L.settings.storage}</dt>
+      <dd class="set__about-dd">{L.settings.storageValue}</dd>
+    </div>
+    <div class="set__about-row">
+      <dt class="set__about-dt">{L.settings.mode}</dt>
+      <dd class="set__about-dd">{L.settings.modeValue}</dd>
+    </div>
+    <div class="set__about-row">
+      <dt class="set__about-dt">{L.settings.fonts}</dt>
+      <dd class="set__about-dd">Inter</dd>
+    </div>
+    <div class="set__about-row">
+      <dt class="set__about-dt">{L.settings.icons}</dt>
+      <dd class="set__about-dd">Lucide</dd>
+    </div>
+    <div class="set__about-row">
+      <dt class="set__about-dt">{L.settings.framework}</dt>
+      <dd class="set__about-dd">Astro 7</dd>
+    </div>
+  </dl>
+
+  <p class="set__about-credits">{L.settings.credits}</p>
+</SettingsSection>

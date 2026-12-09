@@ -51,7 +51,7 @@ export default {
   goals: 'Goals',
   goalsDesc: 'Set your weekly training cadence.',
   weeklyGoalCount: 'Sessions per week',
-  weeklyGoalTrackedDesc: 'Goal tracked on the dashboard.',
+  weeklyGoalTrackedDesc: 'Goal tracked on Today.',
   weeklyGoalDecrease: 'Decrease the goal',
   weeklyGoalIncrease: 'Increase the goal',
   weeklyProgress: 'Weekly progress',
@@ -100,11 +100,11 @@ export default {
   reminderBody: 'Your session of the day awaits. Go for it!',
   sync: {
     title: 'WebDAV sync',
-    desc: 'Back up and restore your data on a WebDAV server (Nextcloud, ownCloud, …).',
+    desc: 'Back up and restore your data on a WebDAV server (Nextcloud, ownCloud, Syncthing…).',
     corsNote:
       'Your WebDAV server must allow CORS (Access-Control-Allow-Origin) for the browser to reach it.',
     url: 'Server URL',
-    urlPlaceholder: 'https://example.com/dav/muscu/',
+    urlPlaceholder: 'https://example.com/dav/gym/',
     username: 'Username',
     usernamePlaceholder: 'e.g. user',
     password: 'Password',

@@ -5,7 +5,7 @@ export default {
 
   typography: 'Typography',
   typographyDesc: 'Type scale with Inter for body text and headings.',
-  demoDashboard: 'Dashboard',
+  demoDashboard: 'Today',
   demoRecentSessions: 'Recent sessions',
   bodyText:
     'Main body text for paragraphs and descriptions. The Inter typeface ensures comfortable reading at all screen sizes.',
@@ -29,8 +29,9 @@ export default {
     'Three surface variants, two header composition patterns (title+description, title+badge), and a complete example with footer actions.',
   surfaceVariants: 'Surface variants',
   cardDefaultDesc: 'Standard surface with a subtle border. Used by default for most content.',
-  cardElevatedDesc: 'Elevated surface with a soft shadow. Ideal for highlighting content.',
-  cardInteractiveDesc: 'Clickable card with a cyan hover halo. Used for navigation elements.',
+  cardElevatedDesc: 'Highlighted surface to separate important content.',
+  cardInteractiveDesc:
+    'Clickable card with a stronger border on hover. Used for navigation elements.',
   headerComposition: 'Header composition',
   titlePlusDesc: 'Title + description',
   headerCompoBefore: 'Native vertical layout: the CardHeader in ',
@@ -145,10 +146,9 @@ export default {
   microPatternsDesc:
     'Small recurring patterns: status dots, set type pills and a segmented control.',
   dots: 'Status dots',
-  dotsDesc: 'Discrete status indicators (session state, metadata) — same language as /calendar.',
+  dotsDesc: 'Discrete status indicators (session state, metadata).',
   setTypePills: 'Set type pills',
-  setTypePillsDesc:
-    'Warm-up / work / top / drop / failure labels — copied from /sessions/compare, to be centralized.',
+  setTypePillsDesc: 'Warm-up / work / top / drop / failure labels.',
   segmented: 'Segmented control',
-  segmentedDesc: 'Week / month toggle — copied from /progression/stats, to be centralized.',
+  segmentedDesc: 'Week / month toggle.',
 };

@@ -43,7 +43,7 @@ const { modeBarre, perSide, totalPlates, remainder, breakdownPerSide, kg, noPlat
           class="calc__plate"
           :class="'calc__plate--' + plateClass(p)"
           :style="{ height: plateHeight(p) + 'px' }"
-          :title="formatKg(p) + ' kg'"
+          :title="formatKg(p)"
         >
           <span class="calc__plate-label" x-text="p"></span>
         </div>
@@ -62,7 +62,7 @@ const { modeBarre, perSide, totalPlates, remainder, breakdownPerSide, kg, noPlat
           class="calc__plate"
           :class="'calc__plate--' + plateClass(p)"
           :style="{ height: plateHeight(p) + 'px' }"
-          :title="formatKg(p) + ' kg'"
+          :title="formatKg(p)"
         >
           <span class="calc__plate-label" x-text="p"></span>
         </div>

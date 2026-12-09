@@ -47,8 +47,6 @@ test('key mechanics have visible short explanations', async ({ page }) => {
     );
   });
 
-  await page.goto('/progression');
-  await expect(page.locator('.prog__hint')).toContainText('Epley');
   await page.goto('/progression/records');
   await expect(page.locator('.rec__hint')).toContainText('Epley');
 

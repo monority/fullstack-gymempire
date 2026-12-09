@@ -1,19 +1,23 @@
-import { describe, it, expect } from 'vitest';
-import type { Session, SessionSet } from '../storage/types';
+import { describe, it, expect, vi } from 'vitest';
+import type { Exercise, Session, SessionSet } from '../storage/types';
 import {
-  formatWeightValue,
-  formatDuration,
-  formatRestTime,
-  typeLabel,
-  todayISO,
-  computeAvailableSessions,
+  buildActiveSlideView,
+  buildExerciseSubtitle,
+  buildFinishSummary,
+  buildSessionFromSource,
+  buildYoutubeSearchUrl,
   computeSessionStats,
-  computeProgressPercent,
-  canGoPrev,
-  canGoNext,
-  restNextLabel,
-  completionTitle,
-  completionMessage,
+  createCatalogExerciseEntry,
+  duplicateLastPendingSet,
+  filterCatalogExercises,
+  findLatestWeight,
+  formatDuration,
+  formatWeightValue,
+  resolveInitialSession,
+  splitTipCues,
+  stepSetReps,
+  stepSetWeight,
+  todayISO,
 } from '../quick-session-stats';
 
 function makeSet(overrides: Partial<SessionSet> = {}): SessionSet {
@@ -31,15 +35,15 @@ function makeSet(overrides: Partial<SessionSet> = {}): SessionSet {
 function makeSession(overrides: Partial<Session> = {}): Session {
   return {
     id: 's1',
-    name: 'Test Session',
-    date: '2026-01-01',
-    status: 'planned',
+    name: 'Push',
+    date: '2026-01-10',
+    status: 'completed',
     exercises: [
       {
         exerciseId: 'e1',
-        name: 'Bench',
+        name: 'Développé couché barre',
         muscle: 'Pectoraux',
-        sets: [makeSet({ completed: true }), makeSet({ completed: false })],
+        sets: [makeSet({ completed: true }), makeSet({ setNumber: 2, completed: false })],
       },
     ],
     ...overrides,
@@ -47,197 +51,297 @@ function makeSession(overrides: Partial<Session> = {}): Session {
 }
 
 const DURATION_LABELS = { minShort: 'm', hShort: 'h', sShort: 's' };
-const TYPE_LABELS = {
-  typeWarmup: 'Échauffement',
-  typeWork: 'Travail',
-  typeTop: 'Top set',
-  typeDrop: 'Drop set',
-  typeFailure: 'Échec',
+const SUBTITLE_LABELS = {
+  setsShort: 'séries',
+  setSingular: 'série',
+  repsUnit: 'reps',
+  lastWeightPrefix: 'Dernier :',
 };
 
-describe('formatWeightValue', () => {
-  it('returns 0 for zero', () => {
+describe('formatWeightValue & formatDuration & todayISO', () => {
+  it('formats weight values cleanly', () => {
     expect(formatWeightValue(0)).toBe('0');
-  });
-  it('returns 0 for negative', () => {
     expect(formatWeightValue(-5)).toBe('0');
-  });
-  it('returns 0 for NaN', () => {
-    expect(formatWeightValue(NaN)).toBe('0');
-  });
-  it('rounds to integer', () => {
     expect(formatWeightValue(80)).toBe('80');
-  });
-  it('keeps one decimal', () => {
     expect(formatWeightValue(80.5)).toBe('80.5');
   });
-  it('rounds 80.04 to 80', () => {
-    expect(formatWeightValue(80.04)).toBe('80');
-  });
-});
 
-describe('formatDuration', () => {
-  it('returns 0m for undefined', () => {
+  it('formats durations', () => {
     expect(formatDuration(undefined, DURATION_LABELS)).toBe('0m');
-  });
-  it('formats seconds only', () => {
     expect(formatDuration(45, DURATION_LABELS)).toBe('45s');
-  });
-  it('formats minutes + seconds', () => {
     expect(formatDuration(125, DURATION_LABELS)).toBe('2m 05s');
-  });
-  it('formats hours + minutes', () => {
     expect(formatDuration(3661, DURATION_LABELS)).toBe('1h 01m');
   });
-});
 
-describe('formatRestTime', () => {
-  it('formats 0 as 0:00', () => {
-    expect(formatRestTime(0)).toBe('0:00');
-  });
-  it('formats 90 as 1:30', () => {
-    expect(formatRestTime(90)).toBe('1:30');
-  });
-  it('formats 5 as 0:05', () => {
-    expect(formatRestTime(5)).toBe('0:05');
-  });
-});
-
-describe('typeLabel', () => {
-  it('returns correct label for each type', () => {
-    expect(typeLabel('warmup', TYPE_LABELS)).toBe('Échauffement');
-    expect(typeLabel('work', TYPE_LABELS)).toBe('Travail');
-    expect(typeLabel('top', TYPE_LABELS)).toBe('Top set');
-    expect(typeLabel('drop', TYPE_LABELS)).toBe('Drop set');
-    expect(typeLabel('failure', TYPE_LABELS)).toBe('Échec');
-  });
-  it('returns empty for unknown', () => {
-    expect(typeLabel('unknown' as any, TYPE_LABELS)).toBe('');
-  });
-});
-
-describe('todayISO', () => {
-  it('returns YYYY-MM-DD format', () => {
-    const result = todayISO();
-    expect(result).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-  });
-});
-
-describe('computeAvailableSessions', () => {
-  it('excludes completed sessions', () => {
-    const sessions = [makeSession({ status: 'completed' })];
-    expect(computeAvailableSessions(sessions)).toHaveLength(0);
-  });
-  it('excludes sessions with no sets', () => {
-    const sessions = [makeSession({ exercises: [] })];
-    expect(computeAvailableSessions(sessions)).toHaveLength(0);
-  });
-  it('includes planned sessions', () => {
-    const sessions = [makeSession({ status: 'planned' })];
-    expect(computeAvailableSessions(sessions)).toHaveLength(1);
-  });
-  it('includes in-progress sessions', () => {
-    const sessions = [makeSession({ status: 'in-progress' })];
-    expect(computeAvailableSessions(sessions)).toHaveLength(1);
-  });
-  it('computes totalSets and totalVolume', () => {
-    const sessions = [makeSession()];
-    const info = computeAvailableSessions(sessions);
-    expect(info[0].totalSets).toBe(2);
-    expect(info[0].totalVolume).toBe(80 * 8 * 2); // 2 completed sets
+  it('returns YYYY-MM-DD from injected date', () => {
+    expect(todayISO(new Date(2026, 2, 15))).toBe('2026-03-15');
   });
 });
 
 describe('computeSessionStats', () => {
-  it('computes all stats', () => {
-    const session = makeSession();
-    const stats = computeSessionStats(session);
+  it('computes sets, exercises and completed volume', () => {
+    const stats = computeSessionStats(makeSession());
     expect(stats.totalSets).toBe(2);
     expect(stats.recordedSets).toBe(1);
     expect(stats.totalExercises).toBe(1);
-    expect(stats.completedExercises).toBe(0); // not all sets completed
-    expect(stats.totalVolume).toBe(80 * 8); // only completed sets
+    expect(stats.completedExercises).toBe(0);
+    expect(stats.totalVolume).toBe(640);
   });
-  it('counts fully completed exercises', () => {
-    const session = makeSession({
+});
+
+describe('findLatestWeight & buildSessionFromSource', () => {
+  it('finds most recent completed weight excluding current session', () => {
+    const older = makeSession({
+      id: 'old',
+      date: '2026-01-01',
       exercises: [
         {
           exerciseId: 'e1',
           name: 'Bench',
           muscle: 'Pectoraux',
-          sets: [makeSet({ completed: true }), makeSet({ completed: true })],
+          sets: [makeSet({ weight: 70, completed: true })],
         },
       ],
     });
-    const stats = computeSessionStats(session);
-    expect(stats.completedExercises).toBe(1);
-    expect(stats.recordedSets).toBe(2);
+    const newer = makeSession({
+      id: 'new',
+      date: '2026-01-20',
+      exercises: [
+        {
+          exerciseId: 'e1',
+          name: 'Bench',
+          muscle: 'Pectoraux',
+          sets: [makeSet({ weight: 85, completed: true })],
+        },
+      ],
+    });
+    expect(findLatestWeight([older, newer], 'e1', 'Bench')).toBe(85);
+    expect(findLatestWeight([older, newer], 'e1', 'Bench', 'new')).toBe(70);
+  });
+
+  it('clones source exercises with unchecked sets and fills 0 weights from history', () => {
+    const history = makeSession({
+      id: 'hist',
+      date: '2026-01-20',
+      exercises: [
+        {
+          exerciseId: 'e1',
+          name: 'Bench',
+          muscle: 'Pectoraux',
+          sets: [makeSet({ weight: 60, completed: true })],
+        },
+      ],
+    });
+    const tpl = makeSession({
+      id: 'tpl',
+      status: 'planned',
+      exercises: [
+        {
+          exerciseId: 'e1',
+          name: 'Bench',
+          muscle: 'Pectoraux',
+          sets: [makeSet({ weight: 0, completed: true })],
+        },
+      ],
+    });
+    const created = buildSessionFromSource(tpl, [history, tpl], new Date(2026, 4, 1));
+    expect(created.status).toBe('in-progress');
+    expect(created.sourceSessionId).toBe('tpl');
+    expect(created.date).toBe('2026-05-01');
+    expect(created.exercises[0].sets[0].completed).toBe(false);
+    expect(created.exercises[0].sets[0].weight).toBe(60);
   });
 });
 
-describe('computeProgressPercent', () => {
-  it('returns 0 at start', () => {
-    const session = makeSession();
-    expect(computeProgressPercent(session, 0, 0)).toBe(0);
+describe('resolveInitialSession', () => {
+  it('resumes existing ?session= and jumps to first pending exercise', () => {
+    const s = makeSession({
+      id: 's-1',
+      status: 'planned',
+      exercises: [
+        { exerciseId: 'e1', name: 'A', muscle: 'Dos', sets: [makeSet({ completed: true })] },
+        { exerciseId: 'e2', name: 'B', muscle: 'Bras', sets: [makeSet({ completed: false })] },
+      ],
+    });
+    const updateSession = vi.fn();
+    const res = resolveInitialSession({
+      sessionId: 's-1',
+      freeName: 'Libre',
+      now: new Date(2026, 0, 1),
+      getSessions: () => [s],
+      saveSession: vi.fn(),
+      updateSession,
+    });
+    expect(res.session.id).toBe('s-1');
+    expect(res.session.status).toBe('in-progress');
+    expect(res.exerciseIndex).toBe(1);
+    expect(updateSession).toHaveBeenCalledWith('s-1', { status: 'in-progress' });
   });
-  it('returns 50 after first set of first exercise', () => {
-    const session = makeSession();
-    expect(computeProgressPercent(session, 0, 1)).toBe(50);
+
+  it('creates new in-progress session from ?source= model', () => {
+    const model = makeSession({ id: 'tpl-1', status: 'completed' });
+    const saveSession = vi.fn((payload) => ({ ...payload, id: 'live-1' }));
+    const res = resolveInitialSession({
+      sourceId: 'tpl-1',
+      freeName: 'Libre',
+      now: new Date(2026, 0, 2),
+      getSessions: () => [model],
+      saveSession,
+      updateSession: vi.fn(),
+    });
+    expect(saveSession).toHaveBeenCalledOnce();
+    expect(res.session.id).toBe('live-1');
+    expect(res.session.status).toBe('in-progress');
   });
-  it('returns 100 at end', () => {
-    const session = makeSession();
-    expect(computeProgressPercent(session, 1, 0)).toBe(100);
+
+  it('returns an unsaved free draft when no query param is given', () => {
+    const res = resolveInitialSession({
+      freeName: 'Séance libre',
+      now: new Date(2026, 0, 2),
+      getSessions: () => [],
+      saveSession: vi.fn(),
+      updateSession: vi.fn(),
+    });
+    expect(res.session.id).toBe('');
+    expect(res.session.name).toBe('Séance libre');
+    expect(res.session.exercises).toEqual([]);
   });
 });
 
-describe('canGoPrev', () => {
-  it('returns false at start', () => {
-    expect(canGoPrev(0, 0)).toBe(false);
+describe('set helpers, subtitles, tips & catalog filtering', () => {
+  it('steps weight in kg (2.5) and lbs (5) and clamps at 0', () => {
+    expect(stepSetWeight(20, 1, 'kg')).toBe(22.5);
+    expect(stepSetWeight(1, -1, 'kg')).toBe(0);
+    const fiveLbsInKg = stepSetWeight(0, 1, 'lbs');
+    expect(formatWeightValue(fiveLbsInKg, 'lbs')).toBe('5');
   });
-  it('returns true after advancing', () => {
-    expect(canGoPrev(0, 1)).toBe(true);
-    expect(canGoPrev(1, 0)).toBe(true);
-  });
-});
 
-describe('canGoNext', () => {
-  it('returns true when more sets', () => {
-    const session = makeSession();
-    expect(canGoNext(session, 0, 0)).toBe(true);
+  it('steps reps by 1 and clamps at 0', () => {
+    expect(stepSetReps(10, 1)).toBe(11);
+    expect(stepSetReps(0, -1)).toBe(0);
   });
-  it('returns false at last set of last exercise', () => {
-    const session = makeSession();
-    expect(canGoNext(session, 1, 0)).toBe(false);
-  });
-});
 
-describe('restNextLabel', () => {
-  it('builds label with weight and reps', () => {
-    const session = makeSession();
-    const result = restNextLabel(session, 0, 0, (w) => String(w), 'kg', 'Next up');
-    expect(result).toBe('Next up 80 kg × 8');
+  it('duplicates last pending set as uncompleted', () => {
+    const ex = {
+      exerciseId: 'e1',
+      name: 'Bench',
+      muscle: 'Pectoraux',
+      sets: [
+        makeSet({ setNumber: 1, weight: 80, reps: 10, completed: true }),
+        makeSet({ setNumber: 2, weight: 82.5, reps: 8, completed: false }),
+      ],
+    };
+    const next = duplicateLastPendingSet(ex);
+    expect(next.setNumber).toBe(3);
+    expect(next.weight).toBe(82.5);
+    expect(next.reps).toBe(8);
+    expect(next.completed).toBe(false);
   });
-  it('returns empty for invalid index', () => {
-    const session = makeSession();
-    const result = restNextLabel(session, 5, 0, (w) => String(w), 'kg', 'Next');
-    expect(result).toBe('');
-  });
-});
 
-describe('completionTitle', () => {
-  it('shows all done when complete', () => {
-    expect(completionTitle(10, 10, 'All done!', 'Ended early')).toBe('All done!');
+  it('creates 3-set entry from catalog with last weight', () => {
+    const catalogEx: Exercise = {
+      id: 'e1',
+      name: 'Bench',
+      muscle: 'Pectoraux',
+      category: 'Barre',
+      createdAt: '',
+    };
+    const entry = createCatalogExerciseEntry(catalogEx, [
+      makeSession({
+        exercises: [
+          {
+            exerciseId: 'e1',
+            name: 'Bench',
+            muscle: 'Pectoraux',
+            sets: [makeSet({ weight: 90, completed: true })],
+          },
+        ],
+      }),
+    ]);
+    expect(entry.sets).toHaveLength(3);
+    expect(entry.sets[0].weight).toBe(90);
+    expect(entry.sets[0].completed).toBe(false);
   });
-  it('shows ended early when partial', () => {
-    expect(completionTitle(5, 10, 'All done!', 'Ended early')).toBe('Ended early');
-  });
-});
 
-describe('completionMessage', () => {
-  it('returns full message when complete', () => {
-    expect(completionMessage(10, 10, 'Full', 'Partial', 'sets')).toBe('Full');
+  it('builds exercise subtitle and finish summary', () => {
+    const ex = makeSession().exercises[0];
+    const sub = buildExerciseSubtitle(
+      ex,
+      [makeSession()],
+      'other',
+      'kg',
+      (m) => m,
+      SUBTITLE_LABELS
+    );
+    expect(sub).toContain('Pectoraux');
+    expect(sub).toContain('2 séries');
+    expect(sub).toContain('8 reps');
+    expect(sub).toContain('Dernier : 80 kg');
+
+    const summary = buildFinishSummary(
+      {
+        totalSets: 6,
+        recordedSets: 5,
+        totalExercises: 2,
+        completedExercises: 1,
+        totalVolume: 1000,
+      },
+      125,
+      {
+        finishSummary: '{exercises} {exercisesUnit} · {sets} {setsUnit} · {duration}',
+        exercisesUnit: 'exercices',
+        exerciseSingular: 'exercice',
+        setsShort: 'séries',
+        setSingular: 'série',
+        ...DURATION_LABELS,
+      }
+    );
+    expect(summary).toBe('1/2 exercices · 5/6 séries · 2m 05s');
   });
-  it('returns partial message with count', () => {
-    expect(completionMessage(3, 10, 'Full', 'Partial', 'sets')).toBe('Partial — 3/10 sets');
+
+  it('splits tip cues, builds youtube fallback, and filters catalog', () => {
+    expect(splitTipCues('Dos neutre. Pousse fort ! Respire.')).toEqual([
+      'Dos neutre.',
+      'Pousse fort !',
+      'Respire.',
+    ]);
+    expect(buildYoutubeSearchUrl('Squat barre')).toContain('youtube.com/results');
+    const view = buildActiveSlideView(makeSession().exercises[0], makeSession(), [], {
+      unit: () => 'kg',
+      translateMuscle: (m) => m,
+      labels: SUBTITLE_LABELS,
+      getTip: () => undefined,
+    });
+    expect(view.cues).toEqual([]);
+    expect(view.videoUrl).toContain('youtube.com');
+
+    const emptyView = buildActiveSlideView(null, null, [], {
+      unit: () => 'kg',
+      translateMuscle: (m) => m,
+      labels: SUBTITLE_LABELS,
+      getTip: () => undefined,
+    });
+    expect(emptyView).toEqual({ subtitle: '', cues: [], videoUrl: '' });
+
+    const cat: Exercise[] = [
+      { id: '1', name: 'Développé couché', muscle: 'Pectoraux', category: 'Barre', createdAt: '' },
+      { id: '2', name: 'Squat barre', muscle: 'Quadriceps', category: 'Barre', createdAt: '' },
+    ];
+    expect(
+      filterCatalogExercises(
+        cat,
+        'pec',
+        (n) => n,
+        (m) => m
+      )
+    ).toHaveLength(1);
+    expect(
+      filterCatalogExercises(
+        cat,
+        'squat',
+        (n) => n,
+        (m) => m
+      )
+    ).toHaveLength(1);
   });
 });

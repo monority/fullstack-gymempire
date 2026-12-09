@@ -6,6 +6,7 @@
  */
 
 import { getExerciseTip } from '../../lib/exercise-tips';
+import type { Locale } from '../../i18n/locale';
 import { getTemplateById, type TemplateExercise } from '../../lib/templates';
 import type { Exercise } from '../../lib/storage/types';
 import {
@@ -17,18 +18,30 @@ import type { Session } from '../../lib/storage/types';
 
 const TEMPLATE_FALLBACK_CATEGORY = 'Autre';
 
+export interface FilterExercisesOptions {
+  locale?: string;
+  translateName?: (name: string) => string;
+}
+
 export function filterExercises(
   available: Exercise[],
   addedIds: Set<string>,
   query: string,
-  muscle = ''
+  muscle = '',
+  options: FilterExercisesOptions = {}
 ): Exercise[] {
   const q = query.trim().toLowerCase();
   const selectedMuscle = muscle.trim();
+  const loc = options.locale ?? 'fr';
+  const translate = options.translateName;
   return available
     .filter((e) => {
       if (addedIds.has(e.id)) return false;
-      if (q && !e.name.toLowerCase().includes(q)) return false;
+      if (q) {
+        const canonical = e.name.toLowerCase();
+        const translated = translate ? translate(e.name).toLowerCase() : canonical;
+        if (!canonical.includes(q) && !translated.includes(q)) return false;
+      }
       if (selectedMuscle && e.muscle !== selectedMuscle) return false;
       return true;
     })
@@ -36,7 +49,9 @@ export function filterExercises(
       if (Boolean(a.favorite) !== Boolean(b.favorite)) {
         return a.favorite ? -1 : 1;
       }
-      return a.name.localeCompare(b.name, 'fr');
+      const nameA = translate ? translate(a.name) : a.name;
+      const nameB = translate ? translate(b.name) : b.name;
+      return nameA.localeCompare(nameB, loc);
     });
 }
 
@@ -106,8 +121,8 @@ export function hasExerciseTip(name: string): boolean {
   return getExerciseTip(name) != null;
 }
 
-export function getExerciseTipText(name: string): string {
-  return getExerciseTip(name)?.description ?? '';
+export function getExerciseTipText(name: string, locale?: Locale): string {
+  return getExerciseTip(name, locale)?.description ?? '';
 }
 
 export function getExerciseTipVideoUrl(name: string): string {

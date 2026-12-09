@@ -4,6 +4,7 @@ import {
   downloadDataUrl,
   drawRoundRect,
   generateSessionShareCard,
+  toAlphaColor,
   truncateForCanvas,
   type ShareCardLabels,
 } from '../share-card';
@@ -142,6 +143,43 @@ describe('generateSessionShareCard', () => {
     expect(result).toBe('data:image/png;base64,MOCK');
   });
 
+  it('traduit les noms d’exercices quand trExercise est fourni', async () => {
+    const fillTexts: string[] = [];
+    vi.spyOn(document, 'createElement').mockImplementationOnce((() => {
+      const ctx = new Proxy(
+        {
+          measureText: (text: string) => ({ width: text.length * 10 }),
+          fillText: (text: string) => {
+            fillTexts.push(text);
+          },
+        } as unknown as CanvasRenderingContext2D,
+        {
+          get(target, prop: string) {
+            const v = (target as unknown as Record<string, unknown>)[prop];
+            return v !== undefined ? v : () => undefined;
+          },
+          set(target, prop: string, val: unknown) {
+            (target as unknown as Record<string, unknown>)[prop] = val;
+            return true;
+          },
+        }
+      );
+      createdCanvas = {
+        width: 0,
+        height: 0,
+        getContext: () => ctx,
+        toBlob: (cb: (b: Blob | null) => void) => cb(blobResult),
+      };
+      return createdCanvas as unknown as HTMLElement;
+    }) as typeof document.createElement);
+
+    await generateSessionShareCard(session(), {
+      labels,
+      trExercise: (name) => (name === 'Développé couché' ? 'Barbell Bench Press' : name),
+    });
+    expect(fillTexts).toContain('Barbell Bench Press');
+  });
+
   it('retourne une chaîne vide si le blob est absent', async () => {
     blobResult = null;
     expect(await generateSessionShareCard(session(), { labels })).toBe('');
@@ -152,6 +190,16 @@ describe('generateSessionShareCard', () => {
       labels,
     });
     expect(result).toBe('data:image/png;base64,MOCK');
+  });
+});
+
+describe('toAlphaColor', () => {
+  it('convertit hex, hsl et rgb en couleur translucide', () => {
+    expect(toAlphaColor('#111111', 0.09)).toBe('rgba(17, 17, 17, 0.09)');
+    expect(toAlphaColor('#fff', 0.5)).toBe('rgba(255, 255, 255, 0.5)');
+    expect(toAlphaColor('hsl(21 90% 48%)', 0.15)).toBe('hsl(21 90% 48% / 0.15)');
+    expect(toAlphaColor('rgb(17, 17, 17)', 0.2)).toBe('rgba(17, 17, 17, 0.2)');
+    expect(toAlphaColor('', 0.1)).toBe('transparent');
   });
 });
 

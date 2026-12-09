@@ -1,0 +1,154 @@
+---
+import { resolveLocale, t } from '../../i18n';
+import SettingsSection from '../ui/SettingsSection.astro';
+import Input from '../ui/Input.astro';
+import Button from '../ui/Button.astro';
+
+/** Composant sans props — contrat explicite (ratchet CSS). */
+interface Props {}
+
+const locale = resolveLocale(Astro.url.pathname);
+const L = t(locale);
+---
+
+<SettingsSection
+  icon="cloud"
+  title={L.settings.sync.title}
+  description={L.settings.sync.desc}
+  id="set-sync"
+  data-advanced-only
+>
+  <p slot="head-extra" class="set__sync-cors">
+    {L.settings.sync.corsNote}
+  </p>
+
+  <div class="set__rows">
+    <div class="set__row set__row--start">
+      <div class="set__label">
+        <label class="set__label-title" for="set-sync-url" x-text="labels.syncUrl">
+          {L.settings.sync.url}
+        </label>
+        <span class="set__label-desc" x-text="labels.syncConflict">
+          {L.settings.sync.conflict}
+        </span>
+      </div>
+      <div class="set__control set__control--right">
+        <Input
+          bare
+          size="md"
+          type="text"
+          id="set-sync-url"
+          class="set__sync-input"
+          x-model="syncForm.url"
+          @change="saveSyncFields()"
+          :placeholder="labels.syncUrlPlaceholder"
+          autocomplete="url"
+          spellcheck="false"
+          :aria-label="labels.syncUrl"
+        />
+      </div>
+    </div>
+
+    <div class="set__row set__row--start">
+      <div class="set__label">
+        <label class="set__label-title" for="set-sync-username">
+          {L.settings.sync.username}
+        </label>
+      </div>
+      <div class="set__control set__control--right">
+        <Input
+          bare
+          size="md"
+          type="text"
+          id="set-sync-username"
+          class="set__sync-input"
+          x-model="syncForm.username"
+          @change="saveSyncFields()"
+          :placeholder="labels.syncUsernamePlaceholder"
+          autocomplete="username"
+          spellcheck="false"
+          :aria-label="labels.syncUsername"
+        />
+      </div>
+    </div>
+
+    <div class="set__row set__row--start">
+      <div class="set__label">
+        <label class="set__label-title" for="set-sync-password">
+          {L.settings.sync.password}
+        </label>
+        <span class="set__label-desc">{L.settings.sync.passwordNote}</span>
+      </div>
+      <div class="set__control set__control--right">
+        <Input
+          bare
+          size="md"
+          type="password"
+          id="set-sync-password"
+          class="set__sync-input"
+          x-model="syncForm.password"
+          @change="saveSyncFields()"
+          :placeholder="labels.syncPasswordPlaceholder"
+          autocomplete="off"
+          :aria-label="labels.syncPassword"
+        />
+      </div>
+    </div>
+  </div>
+
+  {/* Last sync status + Google Drive note */}
+  <div class="set__sync-status" x-show="syncConfigured" x-cloak>
+    <span class="set__sync-status-label">{L.settings.sync.lastSync}</span>
+    <span class="set__sync-status-value" x-text="syncLastLabel"></span>
+  </div>
+  <p class="set__sync-note">{L.settings.sync.googleDrive}</p>
+
+  {/* Manual-only actions */}
+  <div class="set__sync-actions">
+    <Button
+      variant="secondary"
+      type="button"
+      class="set__sync-btn"
+      :disabled="syncBusy !== null || !syncForm.url.trim()"
+      :loading="syncBusy === 'test'"
+      @click="testSync()"
+    >
+      <span x-show="syncBusy !== 'test'" x-cloak x-text="labels.syncTest">
+        {L.settings.sync.test}
+      </span>
+      <span x-show="syncBusy === 'test'" x-cloak x-text="labels.syncTesting">
+        {L.settings.sync.testing}
+      </span>
+    </Button>
+    <Button
+      variant="primary"
+      type="button"
+      class="set__sync-btn"
+      :disabled="syncBusy !== null || !syncForm.url.trim()"
+      :loading="syncBusy === 'push'"
+      @click="askPush()"
+    >
+      <span x-show="syncBusy !== 'push'" x-cloak x-text="labels.syncPush">
+        {L.settings.sync.push}
+      </span>
+      <span x-show="syncBusy === 'push'" x-cloak x-text="labels.syncPushing">
+        {L.settings.sync.pushing}
+      </span>
+    </Button>
+    <Button
+      variant="secondary"
+      type="button"
+      class="set__sync-btn"
+      :disabled="syncBusy !== null || !syncForm.url.trim()"
+      :loading="syncBusy === 'pull'"
+      @click="askRestore()"
+    >
+      <span x-show="syncBusy !== 'pull'" x-cloak x-text="labels.syncPull">
+        {L.settings.sync.pull}
+      </span>
+      <span x-show="syncBusy === 'pull'" x-cloak x-text="labels.syncPulling">
+        {L.settings.sync.pulling}
+      </span>
+    </Button>
+  </div>
+</SettingsSection>

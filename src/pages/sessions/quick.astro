@@ -1,28 +1,29 @@
 ---
 import '../../styles/components/quick-page.css';
-import '../../styles/components/quick-rest.css';
 
-import { resolveLocale } from '../../i18n';
-
-import { t } from '../../i18n';
-import QuickHeader from '../../components/sessions/QuickHeader.astro';
-import QuickSelecting from '../../components/sessions/QuickSelecting.astro';
-import QuickWorking from '../../components/sessions/QuickWorking.astro';
-import QuickResting from '../../components/sessions/QuickResting.astro';
-import QuickCompleted from '../../components/sessions/QuickCompleted.astro';
+import { localizedPath, resolveLocale, t } from '../../i18n';
+import QuickExercisePicker from '../../components/sessions/QuickExercisePicker.astro';
+import QuickExerciseSlide from '../../components/sessions/QuickExerciseSlide.astro';
+import QuickFinishView from '../../components/sessions/QuickFinishView.astro';
+import QuickFocusBar from '../../components/sessions/QuickFocusBar.astro';
+import QuickFocusFooter from '../../components/sessions/QuickFocusFooter.astro';
 import AppLayout from '../../layouts/AppLayout.astro';
 
 const locale = resolveLocale(Astro.url.pathname);
 const L = t(locale);
+const homeHref = localizedPath('/', locale);
 ---
 
-<AppLayout title={L.rapide.title}>
+<AppLayout title={L.rapide.title} focusMode={true}>
   <div class="quick" x-data="quickSessionApp()" x-init="init()" x-cloak>
-    <QuickHeader />
-    <QuickSelecting />
-    <QuickResting />
-    <QuickWorking />
-    <QuickCompleted />
+    <div class="focus-shell" :hidden="state !== 'working'">
+      <QuickFocusBar labels={L.rapide} homeHref={homeHref} />
+      <QuickExercisePicker labels={L.rapide} />
+      <QuickExerciseSlide labels={L.rapide} />
+      <QuickFocusFooter labels={L.rapide} />
+    </div>
+
+    <QuickFinishView labels={L.rapide} homeHref={homeHref} />
   </div>
 </AppLayout>
 

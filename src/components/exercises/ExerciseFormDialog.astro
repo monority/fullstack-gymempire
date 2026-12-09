@@ -1,14 +1,15 @@
 ---
-import { resolveLocale } from '../../i18n';
-
-/** Composant sans props — contrat explicite (ratchet CSS). */
-interface Props {}
-import { t } from '../../i18n';
+import { resolveLocale, t } from '../../i18n';
 import Dialog from '../ui/Dialog.astro';
 import Input from '../ui/Input.astro';
 import Select from '../ui/Select.astro';
 import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
 import DialogFooter from '../ui/DialogFooter.astro';
+
+/** Composant sans props — contrat explicite (ratchet CSS). */
+interface Props {}
+
 const locale = resolveLocale(Astro.url.pathname);
 const L = t(locale);
 const categories = [
@@ -21,8 +22,19 @@ const categories = [
 ] as const;
 ---
 
-<Dialog id="exo-form-dialog" :title="editingId ? labels.editTitle : labels.addTitle">
-  <form class="exo__form" @submit.prevent="save()">
+<Dialog id="exo-form-dialog">
+  <header class="dialog__header">
+    <h2
+      id="exo-form-dialog-title"
+      class="dialog__title"
+      x-text="editingId ? labels.editTitle : labels.addTitle"
+    ></h2>
+    <button type="button" data-dialog-close aria-label={L.common.close} class="dialog__close">
+      <Icon name="closeX" size={16} />
+    </button>
+  </header>
+
+  <form class="exo-form" @submit.prevent="save()">
     <Input
       id="exo-name"
       label={L.exercices.nameLabel}
@@ -40,15 +52,18 @@ const categories = [
       x-model="form.muscle"
     >
       <template x-for="opt in muscleOptionsForSelect" :key="opt.value">
-        <option :value="opt.value" x-text="opt.label"></option>
+        <option
+          :value="opt.value"
+          x-text="opt.value === '__custom__' ? opt.label : $store.i18n.trMuscle(opt.label)"
+        ></option>
       </template>
     </Select>
 
-    <div x-show="form.muscle === '__custom__'" x-cloak x-transition.opacity.duration.200ms>
+    <div x-show="form.muscle === '__custom__'" x-cloak>
       <Input
         id="exo-muscle-custom"
         label={L.exercices.customMuscleLabel}
-        required
+        :required="form.muscle === '__custom__'"
         placeholder={L.exercices.customMusclePlaceholder}
         x-model="form.customMuscle"
         autocomplete="off"
@@ -64,15 +79,9 @@ const categories = [
       options={categories.map((c) => ({ value: c.value, label: c.label }))}
     />
 
-    <div
-      class="exo__form-error"
-      x-show="formError"
-      x-text="formError"
-      x-cloak
-      x-transition.opacity.duration.200ms
-    ></div>
+    <div class="exo-form__error" x-show="formError" x-text="formError" x-cloak></div>
 
-    <div class="exo__form-actions">
+    <div class="exo-form__actions">
       <Button variant="secondary" size="md" @click="closeForm()">
         {L.common.cancel}
       </Button>
@@ -85,11 +94,12 @@ const categories = [
     </div>
   </form>
 </Dialog>
+
 <Dialog id="exo-delete-dialog" title={L.exercices.deleteTitle}>
-  <p class="exo__confirm-text">
-    <strong x-text="deletingName || 'cet exercice'"></strong>
+  <p class="exo-confirm__text">
+    <strong x-text="deletingName"></strong>
   </p>
-  <p class="exo__confirm-text">{L.exercices.deleteDesc}</p>
+  <p class="exo-confirm__text">{L.exercices.deleteDesc}</p>
 
   <div slot="footer">
     <DialogFooter
@@ -99,39 +109,40 @@ const categories = [
     />
   </div>
 </Dialog>
+
 <style>
-  .exo__form {
+  .exo-form {
     display: flex;
     flex-direction: column;
     gap: 1.4rem;
-    margin-top: 0.8rem;
   }
 
-  .exo__form-error {
-    background-color: color-mix(in srgb, var(--color-destructive) 10%, transparent);
+  .exo-form__error {
+    background-color: var(--color-destructive-subtle);
     border: 1px solid color-mix(in srgb, var(--color-destructive) 35%, transparent);
     border-radius: var(--radius-sm);
     color: var(--color-destructive);
-    font-size: 1.2rem;
+    font-size: 1.25rem;
     font-weight: 500;
     padding: 0.8rem 1.2rem;
   }
 
-  .exo__form-actions {
+  .exo-form__actions {
     display: flex;
     justify-content: flex-end;
     gap: 0.8rem;
     margin-top: 0.6rem;
   }
 
-  .exo__confirm-text {
-    color: var(--color-text);
-    font-size: 1.3rem;
+  .exo-confirm__text {
+    color: var(--color-muted);
+    font-size: 1.35rem;
     line-height: 1.5;
+    margin: 0 0 0.6rem;
   }
 
-  .exo__confirm-text strong {
-    color: var(--color-accent-text);
-    font-weight: 700;
+  .exo-confirm__text strong {
+    color: var(--color-text);
+    font-weight: 600;
   }
 </style>

@@ -12,7 +12,57 @@ import { getExercises } from './exercises';
 import { getSessions } from './sessions';
 import { getSettings } from './settings';
 import { clearWebdavPassword } from './webdav-credentials';
+import { getLocale } from '../../i18n/locale';
 import type { BodyRecord, Exercise, ProgressRecord, Session, Settings } from './types';
+
+const BACKUP_ERRORS = {
+  fr: {
+    noStorage: 'Stockage local indisponible.',
+    invalidFile: 'Fichier de sauvegarde invalide.',
+    missingVersion: 'Version de sauvegarde manquante.',
+    invalidVersion: 'Version de sauvegarde invalide.',
+    tooRecent: (v: number) => `Sauvegarde trop récente (v${v}). Mets l'application à jour.`,
+    invalidExercises: 'Liste d\u2019exercices invalide.',
+    invalidSessions: 'Liste de séances invalide.',
+    invalidProgress: 'Historique de progression invalide.',
+    invalidBody: 'Historique de mesures corporelles invalide.',
+    invalidSettings: 'Réglages invalides.',
+    unknownSetting: (k: string) => `Réglage inconnu : ${k}`,
+    invalidUnit: 'Unité de poids invalide.',
+    invalidPseudo: 'Pseudo invalide.',
+    invalidEmail: 'Email invalide.',
+    invalidReminders: 'Rappels invalides.',
+    invalidReminder: 'Rappel invalide.',
+    invalidReminderDays: 'Jours de rappel invalides.',
+    invalidReminderTime: 'Heure de rappel invalide.',
+    invalidKey: (k: string) => `${k} invalide.`,
+    invalidWebdav: 'WebDAV invalide.',
+    invalidWebdavKey: (k: string) => `WebDAV ${k} invalide.`,
+  },
+  en: {
+    noStorage: 'Local storage unavailable.',
+    invalidFile: 'Invalid backup file.',
+    missingVersion: 'Missing backup version.',
+    invalidVersion: 'Invalid backup version.',
+    tooRecent: (v: number) => `Backup is too recent (v${v}). Please update the app.`,
+    invalidExercises: 'Invalid exercise list.',
+    invalidSessions: 'Invalid session list.',
+    invalidProgress: 'Invalid progress history.',
+    invalidBody: 'Invalid body measurement history.',
+    invalidSettings: 'Invalid settings.',
+    unknownSetting: (k: string) => `Unknown setting: ${k}`,
+    invalidUnit: 'Invalid weight unit.',
+    invalidPseudo: 'Invalid username.',
+    invalidEmail: 'Invalid email.',
+    invalidReminders: 'Invalid reminders.',
+    invalidReminder: 'Invalid reminder.',
+    invalidReminderDays: 'Invalid reminder days.',
+    invalidReminderTime: 'Invalid reminder time.',
+    invalidKey: (k: string) => `Invalid ${k}.`,
+    invalidWebdav: 'Invalid WebDAV config.',
+    invalidWebdavKey: (k: string) => `Invalid WebDAV ${k}.`,
+  },
+} as const;
 
 export interface AppDataSnapshot {
   version: number;
@@ -76,39 +126,40 @@ export function exportAllData(): AppDataSnapshot | null {
  * invalid payload so the caller can show a user-facing error.
  */
 export function importAllData(snapshot: unknown): void {
+  const msg = BACKUP_ERRORS[getLocale()];
   if (typeof window === 'undefined' || !window.localStorage) {
-    throw new Error('Stockage local indisponible.');
+    throw new Error(msg.noStorage);
   }
   if (!snapshot || typeof snapshot !== 'object') {
-    throw new Error('Fichier de sauvegarde invalide.');
+    throw new Error(msg.invalidFile);
   }
   const data = snapshot as Partial<AppDataSnapshot> & Record<string, unknown>;
   if (typeof data.version !== 'number') {
-    throw new Error('Version de sauvegarde manquante.');
+    throw new Error(msg.missingVersion);
   }
   if (data.version < 1 || !Number.isInteger(data.version)) {
-    throw new Error('Version de sauvegarde invalide.');
+    throw new Error(msg.invalidVersion);
   }
   if (data.version > SNAPSHOT_VERSION) {
-    throw new Error(`Sauvegarde trop récente (v${data.version}). Mettez l'application à jour.`);
+    throw new Error(msg.tooRecent(data.version));
   }
   if (data.exercises && !Array.isArray(data.exercises)) {
-    throw new Error('Liste d\u2019exercices invalide.');
+    throw new Error(msg.invalidExercises);
   }
   if (data.sessions && !Array.isArray(data.sessions)) {
-    throw new Error('Liste de séances invalide.');
+    throw new Error(msg.invalidSessions);
   }
   if (data.progress && !Array.isArray(data.progress)) {
-    throw new Error('Historique de progression invalide.');
+    throw new Error(msg.invalidProgress);
   }
   if (data.body && !Array.isArray(data.body)) {
-    throw new Error('Historique de mesures corporelles invalide.');
+    throw new Error(msg.invalidBody);
   }
   if (
     data.settings &&
     (typeof data.settings !== 'object' || data.settings === null || Array.isArray(data.settings))
   ) {
-    throw new Error('Réglages invalides.');
+    throw new Error(msg.invalidSettings);
   }
   // Validation structurelle des réglages : un backup hostile ou corrompu ne
   // doit pas pouvoir écraser les credentials WebDAV ni casser l'UI.
@@ -130,33 +181,33 @@ export function importAllData(snapshot: unknown): void {
       'lastSyncAt',
     ]);
     for (const key of Object.keys(s)) {
-      if (!ALLOWED.has(key)) throw new Error(`Réglage inconnu: ${key}`);
+      if (!ALLOWED.has(key)) throw new Error(msg.unknownSetting(key));
     }
     if (s.unit !== undefined && s.unit !== 'kg' && s.unit !== 'lbs') {
-      throw new Error('Unité de poids invalide.');
+      throw new Error(msg.invalidUnit);
     }
-    if (s.pseudo !== undefined && typeof s.pseudo !== 'string') throw new Error('Pseudo invalide.');
-    if (s.email !== undefined && typeof s.email !== 'string') throw new Error('Email invalide.');
+    if (s.pseudo !== undefined && typeof s.pseudo !== 'string') throw new Error(msg.invalidPseudo);
+    if (s.email !== undefined && typeof s.email !== 'string') throw new Error(msg.invalidEmail);
     if (s.reminders !== undefined) {
       if (!s.reminders || typeof s.reminders !== 'object' || Array.isArray(s.reminders)) {
-        throw new Error('Rappels invalides.');
+        throw new Error(msg.invalidReminders);
       }
       const r = s.reminders as Record<string, unknown>;
       if (r.enabled !== undefined && typeof r.enabled !== 'boolean')
-        throw new Error('Rappel invalide.');
+        throw new Error(msg.invalidReminder);
       if (r.days !== undefined) {
         if (
           !Array.isArray(r.days) ||
           r.days.some((d) => !Number.isInteger(d) || d < 0 || d > 6) ||
           new Set(r.days).size !== r.days.length
         ) {
-          throw new Error('Jours de rappel invalides.');
+          throw new Error(msg.invalidReminderDays);
         }
       }
       if (r.time !== undefined) {
         const match = typeof r.time === 'string' ? /^(\d{2}):(\d{2})$/.exec(r.time) : null;
         if (!match || Number(match[1]) > 23 || Number(match[2]) > 59)
-          throw new Error('Heure de rappel invalide.');
+          throw new Error(msg.invalidReminderTime);
       }
     }
     for (const key of ['defaultRestTime', 'weeklyGoal', 'bodyWeight'] as const) {
@@ -164,20 +215,20 @@ export function importAllData(snapshot: unknown): void {
         s[key] !== undefined &&
         (typeof s[key] !== 'number' || !Number.isFinite(s[key]) || s[key] < 0)
       ) {
-        throw new Error(`${key} invalide.`);
+        throw new Error(msg.invalidKey(key));
       }
     }
     for (const key of ['soundAlerts', 'benchmarksOptIn', 'advancedMode'] as const) {
-      if (s[key] !== undefined && typeof s[key] !== 'boolean') throw new Error(`${key} invalide.`);
+      if (s[key] !== undefined && typeof s[key] !== 'boolean') throw new Error(msg.invalidKey(key));
     }
     if (s.webdav !== undefined) {
       if (!s.webdav || typeof s.webdav !== 'object' || Array.isArray(s.webdav)) {
-        throw new Error('WebDAV invalide.');
+        throw new Error(msg.invalidWebdav);
       }
       const w = s.webdav as Record<string, unknown>;
       for (const k of ['url', 'username', 'password', 'lastSyncAt']) {
         if (w[k] !== undefined && typeof w[k] !== 'string')
-          throw new Error(`WebDAV ${k} invalide.`);
+          throw new Error(msg.invalidWebdavKey(k));
       }
     }
   }

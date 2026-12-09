@@ -1,34 +1,29 @@
 ---
-import { resolveLocale } from '../../i18n';
+import { resolveLocale, t } from '../../i18n';
 
 /** Composant sans props — contrat explicite (ratchet CSS). */
 interface Props {}
-import { t } from '../../i18n';
 import Button from '../ui/Button.astro';
-import Card from '../ui/Card.astro';
+
 const locale = resolveLocale(Astro.url.pathname);
 const L = t(locale);
 ---
 
 <section class="timer__panels">
-  {/* Custom time — countdown only */}
-  <Card padding="md" class="timer__panel-card" x-show="mode === 'countdown'">
-    <header class="timer__panel-header">
-      <span class="timer__panel-title" x-text="labels.custom">
-        {L.timer.custom}
-      </span>
-      <span class="timer__panel-subtitle" x-text="labels.customSeconds">
-        {L.timer.customSeconds}
-      </span>
-    </header>
+  {/* Custom time — countdown only, hairline flat */}
+  <div class="timer__custom" x-show="mode === 'countdown'">
+    <label for="custom-seconds" class="timer__custom-label" x-text="labels.custom">
+      {L.timer.custom}
+    </label>
     <div class="timer__custom-controls">
       <Button
         variant="secondary"
         size="md"
+        pill
         @click="adjustCustom(-15); setCustom()"
         aria-label={L.timer.reduce15}
       >
-        −15
+        −15s
       </Button>
       <input
         id="custom-seconds"
@@ -45,20 +40,17 @@ const L = t(locale);
       <Button
         variant="secondary"
         size="md"
+        pill
         @click="adjustCustom(15); setCustom()"
         aria-label={L.timer.increase15}
       >
-        +15
+        +15s
       </Button>
     </div>
-  </Card>
+  </div>
 
-  {/* Laps — stopwatch only */}
-  <Card
-    padding="none"
-    class="timer__panel-card timer__laps"
-    x-show="mode === 'stopwatch' && sw.laps.length > 0"
-  >
+  {/* Laps — stopwatch only, hairline list */}
+  <div class="timer__laps" x-show="mode === 'stopwatch' && sw.laps.length > 0">
     <div class="timer__laps-header">
       <span class="timer__laps-col-label" x-text="labels.lap">
         {L.timer.lap}
@@ -82,5 +74,5 @@ const L = t(locale);
         </div>
       </template>
     </div>
-  </Card>
+  </div>
 </section>

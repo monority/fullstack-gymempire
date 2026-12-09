@@ -35,6 +35,8 @@ export interface RecordsAppDeps {
   today(): Date;
   locale: string;
   localizedPath(path: string): string;
+  translateExercise?(name: string): string;
+  translateMuscle?(muscle: string): string;
 }
 
 export interface RecordsApp {
@@ -60,6 +62,8 @@ export interface RecordsApp {
 
 export function createRecordsApp(deps: RecordsAppDeps): RecordsApp {
   const { labels, locale } = deps;
+  const trExo = deps.translateExercise ?? ((name: string) => name);
+  const trMus = deps.translateMuscle ?? ((muscle: string) => muscle);
 
   return {
     labels,
@@ -106,13 +110,19 @@ export function createRecordsApp(deps: RecordsAppDeps): RecordsApp {
       const term = this.search.trim().toLowerCase();
       const list = term
         ? this.allRecords.filter(
-            (r) => r.name.toLowerCase().includes(term) || r.muscle.toLowerCase().includes(term)
+            (r) =>
+              r.name.toLowerCase().includes(term) ||
+              trExo(r.name).toLowerCase().includes(term) ||
+              r.muscle.toLowerCase().includes(term) ||
+              trMus(r.muscle).toLowerCase().includes(term)
           )
         : this.allRecords.slice();
 
       switch (this.sortBy) {
         case 'name':
-          return list.sort((a, b) => a.name.localeCompare(b.name, locale, { sensitivity: 'base' }));
+          return list.sort((a, b) =>
+            trExo(a.name).localeCompare(trExo(b.name), locale, { sensitivity: 'base' })
+          );
         case 'recent':
           return list.sort(
             (a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime()

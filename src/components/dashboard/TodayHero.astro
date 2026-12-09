@@ -1,0 +1,76 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { Dictionary } from '../../i18n/types';
+import Disclosure from '../ui/Disclosure.astro';
+import Icon from '../ui/Icon.astro';
+
+/**
+ * TodayHero — Hero de la séance du jour, CTA pilule et accordéons discrets.
+ * Rendu dans le scope Alpine `dashboardApp`.
+ */
+interface Props extends HTMLAttributes<'div'> {
+  labels: Dictionary['dashboard'];
+  createHref: string;
+  quickHref: string;
+  class?: string;
+}
+
+const { labels, createHref, quickHref, class: className = '', ...rest } = Astro.props;
+---
+
+<div class:list={['today-hero', className]} {...rest}>
+  <h1 class="today-hero__title" x-text="heroTitle">
+    {labels.freeSessionTitle}
+  </h1>
+  <p class="today-hero__meta u-tabular" x-text="heroMeta"></p>
+
+  <div class="today-hero__cta-row">
+    <a class="today-hero__cta" href={quickHref} :href="ctaHref">
+      <span x-text="labels.startSession">{labels.startSession}</span>
+      <Icon name="chevronRight" size={17} />
+    </a>
+  </div>
+
+  <div class="today-hero__toggles">
+    <Disclosure
+      variant="quiet"
+      class="today-disclosure"
+      x-show="selectedExercises.length > 0"
+      x-cloak
+    >
+      <span slot="summary" x-text="exercisesToggleLabel"></span>
+      <ul class="today-ex-list">
+        <template x-for="ex in selectedExercises" :key="ex.key">
+          <li class="today-ex-list__item">
+            <span class="today-ex-list__name" x-text="ex.name"></span>
+            <span class="today-ex-list__meta u-tabular" x-text="ex.summary"></span>
+          </li>
+        </template>
+      </ul>
+    </Disclosure>
+
+    <Disclosure variant="quiet" class="today-disclosure">
+      <span slot="summary" x-text="labels.switchSession">
+        {labels.switchSession}
+      </span>
+      <div class="today-alt-list">
+        <template x-for="alt in alternatives" :key="alt.id">
+          <button
+            type="button"
+            class="today-alt-list__row"
+            :class="{ 'is-active': alt.id === selectedId }"
+            :aria-pressed="alt.id === selectedId ? 'true' : 'false'"
+            @click="selectSession(alt.id); $event.currentTarget.closest('details')?.removeAttribute('open')"
+          >
+            <span x-text="alt.title"></span>
+            <small x-text="alt.meta"></small>
+          </button>
+        </template>
+        <a class="today-alt-list__create" href={createHref}>
+          <Icon name="plus" size={14} />
+          <span x-text="labels.createSessionLink">{labels.createSessionLink}</span>
+        </a>
+      </div>
+    </Disclosure>
+  </div>
+</div>

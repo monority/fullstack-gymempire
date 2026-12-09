@@ -2,9 +2,9 @@
 // Compare les couleurs de texte déclarées dans tokens/colors.css.
 import { readFileSync } from 'node:fs';
 
-const css = readFileSync('src/styles/tokens/colors.css', 'utf8');
+const css = readFileSync('src/styles/tokens/colors.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-/** Découpe :root { … } et [data-theme="light"] { … }. */
+/** Découpe :root { … } et [data-theme="dark"] { … }. */
 function block(selector) {
   const start =
     css.indexOf(selector.replace(/"/g, "'")) >= 0
@@ -87,19 +87,23 @@ const pairs = [
   ['--color-text', '--color-bg'],
   ['--color-text', '--color-surface'],
   ['--color-text', '--color-surface-2'],
+  ['--color-text-secondary', '--color-bg'],
+  ['--color-text-secondary', '--color-surface'],
   ['--color-muted', '--color-bg'],
   ['--color-muted', '--color-surface'],
+  ['--color-accent-text', '--color-bg'],
+  ['--color-accent-text', '--color-surface'],
 ];
 
 const themes = [
-  { name: 'dark', values: tokens(block(':root')) },
-  { name: 'light', values: tokens(block('[data-theme="light"]')) },
+  { name: 'light', values: tokens(block(':root')) },
+  { name: 'dark', values: tokens(block('[data-theme="dark"]')) },
 ];
 
 const failures = [];
 for (const theme of themes) {
-  // Le thème clair ne redéclare que certaines couleurs : on hérite du dark.
-  const values = theme.name === 'light' ? { ...themes[0].values, ...theme.values } : theme.values;
+  // Le thème sombre hérite des tokens non redéclarés de :root.
+  const values = theme.name === 'dark' ? { ...themes[0].values, ...theme.values } : theme.values;
   for (const [fg, bg] of pairs) {
     if (!values[fg] || !values[bg]) continue;
     const r = ratio(values[fg], values[bg]);

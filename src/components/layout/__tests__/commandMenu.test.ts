@@ -97,6 +97,7 @@ describe('createCommandMenu', () => {
     const exercises = app.groups.find((g) => g.id === 'exercises');
     expect(exercises?.title).toBe('Pectoraux');
     expect(exercises?.items.map((i) => i.key)).toEqual(['exo:e1']);
+    expect(exercises?.items[0]?.href).toBe('/exercises/history?id=e1');
   });
 
   it('signale l’absence de résultats', () => {

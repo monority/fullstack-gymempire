@@ -11,6 +11,8 @@
     --sidebar-width: 24rem;
     --bottom-nav-height: 5.6rem;
     --topbar-height: 6.4rem;
+    --canvas-max: 68rem;
+    --content-max: 68rem;
     --page-max-w: 96rem;
     --surface-panel: color-mix(in srgb, var(--color-surface) 88%, transparent);
     --surface-panel-elevated: color-mix(in srgb, var(--color-surface-2) 90%, transparent);

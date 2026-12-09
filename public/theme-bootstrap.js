@@ -16,10 +16,10 @@
 (function () {
   function readTheme() {
     try {
-      var theme = localStorage.getItem('muscu-theme') || 'dark';
-      return theme === 'light' || theme === 'dark' ? theme : 'dark';
+      var theme = localStorage.getItem('muscu-theme') || 'light';
+      return theme === 'light' || theme === 'dark' ? theme : 'light';
     } catch {
-      return 'dark';
+      return 'light';
     }
   }
 

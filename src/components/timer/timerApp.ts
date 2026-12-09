@@ -134,7 +134,7 @@ export function createTimerApp(deps: TimerAppDeps): TimerApp {
       startTimestamp: 0,
       intervalId: null,
     },
-    presets: [60, 90, 120, 180],
+    presets: [45, 60, 90, 120, 180],
     totalTime: 90,
     remaining: 90,
     display: 90,
@@ -296,7 +296,7 @@ export function createTimerApp(deps: TimerAppDeps): TimerApp {
       doc.title = labels.title;
       doc.documentElement.setAttribute(
         'data-theme',
-        document.documentElement.getAttribute('data-theme') || 'dark'
+        document.documentElement.getAttribute('data-theme') || 'light'
       );
       // Une fenêtre Picture-in-Picture est un document about:blank : elle ne
       // reçoit aucune feuille de style. On copie donc celles de la page hôte.

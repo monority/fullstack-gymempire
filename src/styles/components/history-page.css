@@ -12,12 +12,12 @@
   }
 
   .hist__main {
-    padding-bottom: 6rem;
+    padding-bottom: 4rem;
   }
 
   /* ── Identité de l'exercice ── */
   .hist__header {
-    padding-bottom: 1.8rem;
+    padding-bottom: 1.4rem;
     border-bottom: 1px solid var(--color-border);
   }
 
@@ -40,24 +40,22 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 5.2rem;
-    height: 5.2rem;
     flex-shrink: 0;
-    color: var(--color-accent-text);
-    background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
-    border-radius: var(--radius-lg);
+    color: var(--color-muted);
   }
 
   .hist__title-icon svg {
-    width: 2.6rem;
-    height: 2.6rem;
+    width: 2.2rem;
+    height: 2.2rem;
   }
 
   .hist__title {
     margin: 0;
-    font-size: clamp(2.2rem, 4vw, 3.2rem);
-    line-height: 1.1;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.5vw, 2.8rem);
+    font-weight: 500;
+    letter-spacing: var(--tracking-heading);
+    line-height: 1.15;
   }
 
   .hist__badges {
@@ -87,9 +85,7 @@
     margin: 0;
     font-family: var(--font-display);
     font-size: 1.4rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
+    font-weight: 500;
     color: var(--color-text);
   }
 
@@ -115,11 +111,10 @@
     width: 100%;
     height: auto;
     max-height: 30rem;
-    background:
-      linear-gradient(180deg, var(--alpha-bg-subtle), transparent 75%), var(--color-surface-2);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 1.2rem;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0.4rem 0;
   }
 
   .hist__x-labels {
@@ -133,6 +128,7 @@
   .hist__x-tick {
     font-size: var(--text-caption);
     color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
@@ -146,7 +142,9 @@
   .hist__table-section {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 1.2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-border);
   }
 
   .hist__table-header {
@@ -158,10 +156,9 @@
   }
 
   .hist__table-wrap {
-    overflow: hidden;
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    overflow-x: auto;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
   }
 
   .hist__table {
@@ -172,14 +169,12 @@
 
   .hist__table thead th {
     padding: 1.1rem 1.4rem;
-    background-color: var(--color-surface-2);
+    background-color: transparent;
     border-bottom: 1px solid var(--color-border);
     color: var(--color-muted);
-    font-size: var(--text-caption);
-    font-weight: 700;
-    letter-spacing: var(--tracking-caption);
+    font-size: 1.2rem;
+    font-weight: 500;
     text-align: left;
-    text-transform: uppercase;
     white-space: nowrap;
   }
 

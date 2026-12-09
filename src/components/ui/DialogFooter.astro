@@ -29,22 +29,28 @@ const {
 ---
 
 <div class:list={['dialog-footer', className]}>
-  <Button
-    variant="secondary"
-    size="md"
-    type="button"
-    data-dialog-close
-    {...(cancelClick && { '@click': cancelClick })}
-  >
-    {cancelLabel}
-  </Button>
-  <Button
-    variant={confirmVariant}
-    size="md"
-    type="button"
-    {...(confirmDisabled && { ':disabled': confirmDisabled })}
-    {...(confirmClick && { '@click': confirmClick })}
-  >
-    {confirmLabel}
-  </Button>
+  {Astro.slots.has('default') ? (
+    <slot />
+  ) : (
+    <>
+      <Button
+        variant="secondary"
+        size="md"
+        type="button"
+        data-dialog-close
+        {...(cancelClick && { '@click': cancelClick })}
+      >
+        {cancelLabel}
+      </Button>
+      <Button
+        variant={confirmVariant}
+        size="md"
+        type="button"
+        {...(confirmDisabled && { ':disabled': confirmDisabled })}
+        {...(confirmClick && { '@click': confirmClick })}
+      >
+        {confirmLabel}
+      </Button>
+    </>
+  )}
 </div>

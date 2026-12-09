@@ -65,7 +65,10 @@ test('demo account: seeded data, banner, read-only and real data restored on log
   await page.reload();
   await expect(page.locator('#set-pseudo')).toHaveValue('Alex');
 
-  // Sortie : données réelles restaurées.
+  // Sortie : ouverture du menu TopChrome puis déconnexion → données réelles restaurées.
+  await page.locator('[data-tools-toggle]').click();
+  await expect(page.locator('[data-tools-menu]')).toBeVisible();
+  await expect(page.locator('[data-user-name]').first()).toHaveText('Alex');
   await page.locator('[data-logout]').first().click();
   await page.waitForURL('**/login');
   const restored = await page.evaluate(() => ({

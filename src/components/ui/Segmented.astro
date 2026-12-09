@@ -8,8 +8,11 @@
  * by the surrounding x-data root, producing the same
  * `:class="{ 'is-active': … }"` + `@click="model = value"` directives.
  */
+import Icon from './Icon.astro';
+import type { IconName } from '../../lib/icons';
+
 interface Props {
-  items: { value: string; label: string; action?: string }[];
+  items: { value: string; label: string; icon?: IconName; action?: string }[];
   /** Alpine scope expression to read/write, e.g. "period" or "metric". */
   model: string;
   /** Optional `aria-label` for the group. */
@@ -44,7 +47,8 @@ const escapeAlpine = (s: string) => s.replace(/'/g, "\\'");
         @click={click}
         :aria-pressed={`${model} === '${escaped}'`}
       >
-        {item.label}
+        {item.icon && <Icon name={item.icon} size={16} />}
+        <span>{item.label}</span>
       </button>
     );
   })}

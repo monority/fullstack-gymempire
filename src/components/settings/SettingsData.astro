@@ -1,18 +1,12 @@
 ---
-import { resolveLocale } from '../../i18n';
+import { resolveLocale, t } from '../../i18n';
+import SettingsSection from '../ui/SettingsSection.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
 
 /** Composant sans props — contrat explicite (ratchet CSS). */
 interface Props {}
-import { t } from '../../i18n';
-import SettingsSection from '../ui/SettingsSection.astro';
-import Card from '../ui/Card.astro';
-import CardHeader from '../ui/CardHeader.astro';
-import CardTitle from '../ui/CardTitle.astro';
-import CardContent from '../ui/CardContent.astro';
-import Input from '../ui/Input.astro';
-import Button from '../ui/Button.astro';
-import Icon from '../ui/Icon.astro';
-const APP_VERSION = '0.0.1';
+
 const locale = resolveLocale(Astro.url.pathname);
 const L = t(locale);
 ---
@@ -23,288 +17,80 @@ const L = t(locale);
   description={L.settings.dataDesc}
   id="set-data"
 >
-  <div class="set__data-grid">
-    <div class="set__data-tile u-surface">
-      <div class="set__data-tile-header">
-        <div class="set__data-tile-icon" aria-hidden="true">
-          <Icon name="download" size={24} />
-        </div>
-        <div class="set__data-tile-content">
-          <h4 class="set__data-tile-title">{L.settings.exportJSON}</h4>
-          <p class="set__data-tile-desc">{L.settings.exportJSONDesc}</p>
-        </div>
+  <div class="set__rows">
+    <div class="set__row">
+      <div class="set__label">
+        <span class="set__label-title">{L.settings.exportJSON}</span>
+        <span class="set__label-desc">{L.settings.exportJSONDesc}</span>
       </div>
-      <Button
-        variant="secondary"
-        fullWidth
-        class="set__data-tile-btn"
-        @click="exportData()"
-        :disabled="exporting"
-      >
-        <span x-show="!exporting" x-cloak x-text="labels.download">
-          {L.settings.download}
-        </span>
-        <span x-show="exporting" x-cloak x-text="labels.preparing">
-          {L.settings.preparing}
-        </span>
-      </Button>
+      <div class="set__control set__control--action">
+        <Button variant="secondary" size="sm" pill @click="exportData()" :disabled="exporting">
+          <Icon name="download" size={15} />
+          <span x-show="!exporting" x-cloak x-text="labels.download">
+            {L.settings.download}
+          </span>
+          <span x-show="exporting" x-cloak x-text="labels.preparing">
+            {L.settings.preparing}
+          </span>
+        </Button>
+      </div>
     </div>
 
-    <div class="set__data-tile u-surface">
-      <div class="set__data-tile-header">
-        <div class="set__data-tile-icon" aria-hidden="true">
-          <Icon name="table" size={24} />
-        </div>
-        <div class="set__data-tile-content">
-          <h4 class="set__data-tile-title">{L.settings.exportCSV}</h4>
-          <p class="set__data-tile-desc">{L.settings.exportCSVDesc}</p>
-        </div>
+    <div class="set__row">
+      <div class="set__label">
+        <span class="set__label-title">{L.settings.exportCSV}</span>
+        <span class="set__label-desc">{L.settings.exportCSVDesc}</span>
       </div>
-      <Button
-        variant="secondary"
-        fullWidth
-        class="set__data-tile-btn"
-        @click="exportCSV()"
-        :disabled="exportingCsv"
-      >
-        <span x-show="!exportingCsv" x-cloak x-text="labels.download">
-          {L.settings.download}
-        </span>
-        <span x-show="exportingCsv" x-cloak x-text="labels.preparing">
-          {L.settings.preparing}
-        </span>
-      </Button>
+      <div class="set__control set__control--action">
+        <Button variant="secondary" size="sm" pill @click="exportCSV()" :disabled="exportingCsv">
+          <Icon name="table" size={15} />
+          <span x-show="!exportingCsv" x-cloak x-text="labels.download">
+            {L.settings.download}
+          </span>
+          <span x-show="exportingCsv" x-cloak x-text="labels.preparing">
+            {L.settings.preparing}
+          </span>
+        </Button>
+      </div>
     </div>
 
-    <div class="set__data-tile u-surface">
-      <div class="set__data-tile-header">
-        <div class="set__data-tile-icon" aria-hidden="true">
-          <Icon name="upload" size={24} />
-        </div>
-        <div class="set__data-tile-content">
-          <h4 class="set__data-tile-title">{L.settings.import}</h4>
-          <p class="set__data-tile-desc">{L.settings.importDesc}</p>
-        </div>
+    <div class="set__row">
+      <div class="set__label">
+        <span class="set__label-title">{L.settings.import}</span>
+        <span class="set__label-desc">{L.settings.importDesc}</span>
       </div>
-      <Button
-        variant="secondary"
-        fullWidth
-        class="set__data-tile-btn"
-        @click="triggerImport()"
-        :disabled="importing"
-      >
-        <span x-show="!importing" x-cloak>
-          {L.settings.chooseFile}
-        </span>
-        <span x-show="importing" x-cloak x-text="labels.importing">
-          {L.settings.importing}
-        </span>
-      </Button>
-      <input
-        type="file"
-        accept="application/json,.json"
-        class="sr-only set__file-input"
-        @change="handleImportFile($event)"
-        aria-hidden="true"
-        tabindex="-1"
-      />
+      <div class="set__control set__control--action">
+        <Button variant="secondary" size="sm" pill @click="triggerImport()" :disabled="importing">
+          <Icon name="upload" size={15} />
+          <span x-show="!importing" x-cloak>
+            {L.settings.chooseFile}
+          </span>
+          <span x-show="importing" x-cloak x-text="labels.importing">
+            {L.settings.importing}
+          </span>
+        </Button>
+        <input
+          type="file"
+          accept="application/json,.json"
+          class="sr-only set__file-input"
+          @change="handleImportFile($event)"
+          aria-hidden="true"
+          tabindex="-1"
+        />
+      </div>
     </div>
   </div>
 
   {/* Danger zone */}
   <div class="set__danger">
-    <div class="set__danger-header">
-      <span class="set__danger-badge">DANGER</span>
-      <h4 class="set__danger-title">{L.settings.resetAll}</h4>
+    <div class="set__label">
+      <h3 class="set__danger-title">{L.settings.resetAll}</h3>
+      <p class="set__danger-desc">{L.settings.resetDesc}</p>
     </div>
-    <p class="set__danger-desc">{L.settings.resetDesc}</p>
-    <Button variant="destructive" class="set__danger-btn" @click="askReset()">
-      {L.settings.resetAction}
-    </Button>
+    <div class="set__control set__control--action">
+      <Button variant="destructive" size="sm" pill class="set__danger-btn" @click="askReset()">
+        {L.settings.resetAction}
+      </Button>
+    </div>
   </div>
-</SettingsSection>
-<section class="set__section" id="set-sync" data-advanced-only>
-  <Card>
-    <CardHeader>
-      <div class="set__sync-heading">
-        <span class="set__heading-icon" aria-hidden="true">
-          <Icon name="cloud" size={24} />
-        </span>
-        <CardTitle>{L.settings.sync.title}</CardTitle>
-      </div>
-      <p class="set__sync-desc">{L.settings.sync.desc}</p>
-      <p class="set__sync-cors">{L.settings.sync.corsNote}</p>
-    </CardHeader>
-
-    <CardContent>
-      <div class="set__sync-fields">
-        <div class="set__rows">
-          <div class="set__row set__row--start">
-            <div class="set__label">
-              <label class="set__label-title" for="set-sync-url" x-text="labels.syncUrl">
-                {L.settings.sync.url}
-              </label>
-              <span class="set__label-desc" x-text="labels.syncConflict">
-                {L.settings.sync.conflict}
-              </span>
-            </div>
-            <div class="set__control set__control--right">
-              <Input
-                bare
-                size="md"
-                type="text"
-                id="set-sync-url"
-                class="set__sync-input"
-                x-model="syncForm.url"
-                @change="saveSyncFields()"
-                :placeholder="labels.syncUrlPlaceholder"
-                autocomplete="url"
-                spellcheck="false"
-                :aria-label="labels.syncUrl"
-              />
-            </div>
-          </div>
-
-          <div class="set__row set__row--start">
-            <div class="set__label">
-              <label class="set__label-title" for="set-sync-username">
-                {L.settings.sync.username}
-              </label>
-            </div>
-            <div class="set__control set__control--right">
-              <Input
-                bare
-                size="md"
-                type="text"
-                id="set-sync-username"
-                class="set__sync-input"
-                x-model="syncForm.username"
-                @change="saveSyncFields()"
-                :placeholder="labels.syncUsernamePlaceholder"
-                autocomplete="username"
-                spellcheck="false"
-                :aria-label="labels.syncUrl"
-              />
-            </div>
-          </div>
-
-          <div class="set__row set__row--start">
-            <div class="set__label">
-              <label class="set__label-title" for="set-sync-password">
-                {L.settings.sync.password}
-              </label>
-              <span class="set__label-desc">{L.settings.sync.passwordNote}</span>
-            </div>
-            <div class="set__control set__control--right">
-              <Input
-                bare
-                size="md"
-                type="password"
-                id="set-sync-password"
-                class="set__sync-input"
-                x-model="syncForm.password"
-                @change="saveSyncFields()"
-                :placeholder="labels.syncPasswordPlaceholder"
-                autocomplete="off"
-                :aria-label="labels.syncUrl"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Last sync status + Google Drive note */}
-      <div class="set__sync-status" x-show="syncConfigured" x-cloak>
-        <span class="set__sync-status-label">{L.settings.sync.lastSync}</span>
-        <span class="set__sync-status-value" x-text="syncLastLabel"></span>
-      </div>
-      <p class="set__sync-note">{L.settings.sync.googleDrive}</p>
-
-      {/* Manual-only actions */}
-      <div class="set__sync-actions">
-        <Button
-          variant="secondary"
-          type="button"
-          class="set__sync-btn"
-          :disabled="syncBusy !== null || !syncForm.url.trim()"
-          :loading="syncBusy === 'test'"
-          @click="testSync()"
-        >
-          <span x-show="syncBusy !== 'test'" x-cloak x-text="labels.syncTest">
-            {L.settings.sync.test}
-          </span>
-          <span x-show="syncBusy === 'test'" x-cloak x-text="labels.syncTesting">
-            {L.settings.sync.testing}
-          </span>
-        </Button>
-        <Button
-          variant="primary"
-          type="button"
-          class="set__sync-btn"
-          :disabled="syncBusy !== null || !syncForm.url.trim()"
-          :loading="syncBusy === 'push'"
-          @click="askPush()"
-        >
-          <span x-show="syncBusy !== 'push'" x-cloak x-text="labels.syncPush">
-            {L.settings.sync.push}
-          </span>
-          <span x-show="syncBusy === 'push'" x-cloak x-text="labels.syncPushing">
-            {L.settings.sync.pushing}
-          </span>
-        </Button>
-        <Button
-          variant="secondary"
-          type="button"
-          class="set__sync-btn"
-          :disabled="syncBusy !== null || !syncForm.url.trim()"
-          :loading="syncBusy === 'pull'"
-          @click="askRestore()"
-        >
-          <span x-show="syncBusy !== 'pull'" x-cloak x-text="labels.syncPull">
-            {L.settings.sync.pull}
-          </span>
-          <span x-show="syncBusy === 'pull'" x-cloak x-text="labels.syncPulling">
-            {L.settings.sync.pulling}
-          </span>
-        </Button>
-      </div>
-    </CardContent>
-  </Card>
-</section>
-<SettingsSection
-  icon="infoCircle"
-  title={L.settings.about}
-  description={L.settings.aboutDesc}
-  id="set-about"
->
-  <dl class="set__about-grid">
-    <div class="set__about-row">
-      <dt class="set__about-dt">{L.settings.version}</dt>
-      <dd class="set__about-dd">
-        <span class="set__about-pill u-tabular">v{APP_VERSION}</span>
-      </dd>
-    </div>
-    <div class="set__about-row">
-      <dt class="set__about-dt">{L.settings.storage}</dt>
-      <dd class="set__about-dd">{L.settings.storageValue}</dd>
-    </div>
-    <div class="set__about-row">
-      <dt class="set__about-dt">{L.settings.mode}</dt>
-      <dd class="set__about-dd">{L.settings.modeValue}</dd>
-    </div>
-    <div class="set__about-row">
-      <dt class="set__about-dt">{L.settings.fonts}</dt>
-      <dd class="set__about-dd">Inter</dd>
-    </div>
-    <div class="set__about-row">
-      <dt class="set__about-dt">{L.settings.icons}</dt>
-      <dd class="set__about-dd">Lucide</dd>
-    </div>
-    <div class="set__about-row">
-      <dt class="set__about-dt">{L.settings.framework}</dt>
-      <dd class="set__about-dd">Astro 7</dd>
-    </div>
-  </dl>
-
-  <p class="set__about-credits">{L.settings.credits}</p>
 </SettingsSection>

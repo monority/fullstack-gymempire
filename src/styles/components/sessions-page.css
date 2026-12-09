@@ -1,15 +1,60 @@
 /**
- * Styles de page — index.astro.
- * Couche : `components`. Déplacés depuis la page (ratchet).
+ * Styles de page — sessions/index.astro (V2 éditorial hairline).
+ * Couche : `components`.
  */
 @layer components {
-  /* ── Layout ── */
   .sess-list {
-    padding-bottom: 9.6rem;
+    padding-bottom: 10rem;
+  }
+
+  .sess-list__toolbar {
+    display: grid;
+    gap: 1.4rem;
+    margin-bottom: 2rem;
   }
 
   .sess-list__search {
-    margin-bottom: 2rem;
+    width: 100%;
+    max-width: 44rem;
+  }
+
+  .sess-list__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .sess-list__pill {
+    min-height: 3.4rem;
+    padding: 0 1.3rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    font-family: var(--font-body);
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: var(--color-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .sess-list__pill:hover {
+    color: var(--color-text);
+    border-color: var(--color-border-strong);
+  }
+
+  .sess-list__pill:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .sess-list__pill.is-active {
+    background-color: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-bg);
   }
 
   .sess-list__meta {
@@ -17,230 +62,47 @@
     align-items: center;
     justify-content: space-between;
     gap: 1.2rem;
-    margin-bottom: 1.6rem;
+    margin-bottom: 1.2rem;
   }
 
   .sess-list__count {
-    font-size: 1.1rem;
+    font-size: 1.3rem;
     color: var(--color-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    font-weight: 600;
+    font-weight: 500;
   }
 
-  /* ── Grid ── */
-  .sess__grid {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
+  .sess-list__rows {
     border-top: 1px solid var(--color-border);
   }
 
-  /* ── Card ── */
-  .sess__card {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.8rem 2rem;
-    padding: 2.2rem 0;
-    background: transparent;
-    border: 0;
-    border-bottom: 1px solid var(--color-border);
-    border-radius: 0;
-    cursor: pointer;
-    transition: background-color var(--transition-base);
+  .sess-list__empty {
+    padding: 2rem 0;
+    border-top: 1px solid var(--color-border);
   }
 
-  .sess__card:hover {
-    background: var(--alpha-bg-subtle);
-  }
-
-  .sess__card:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-  }
-
-  .sess__card-header {
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-    min-width: 0;
-  }
-
-  .sess__card-icon {
-    display: none;
-  }
-
-  .sess__card-dot {
-    width: 1rem;
-    height: 1rem;
-    border-radius: var(--radius-pill);
-    flex-shrink: 0;
-    background: var(--color-muted);
-  }
-
-  .sess__dot--completed {
-    background: var(--color-success);
-  }
-  .sess__dot--in-progress {
-    background: var(--color-info);
-  }
-  .sess__dot--planned {
-    background: var(--color-muted);
-  }
-
-  .sess__card-name {
-    font-family: var(--font-display);
-    font-size: 2.2rem;
-    font-weight: 700;
-    line-height: 1.2;
-    color: var(--color-text);
-    letter-spacing: -0.04em;
-    word-break: break-word;
-    margin: 0;
-  }
-
-  .sess__card-mood {
+  .session-row__mood {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 2.6rem;
-    height: 2.6rem;
-    border-radius: var(--radius-pill);
-    background: var(--color-surface-2);
-    border: 1px solid var(--color-border);
+    color: var(--color-muted);
     cursor: help;
   }
 
-  .sess__card-mood-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-    color: var(--color-text);
-  }
-
-  .sess__card-date {
-    grid-column: 1;
-    grid-row: 2;
-    font-size: 1.2rem;
-    color: var(--color-muted);
-    text-transform: capitalize;
-    line-height: 1.3;
-  }
-
-  .sess__card-stats {
-    grid-column: 1;
-    grid-row: 3;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.4rem 2rem;
-    padding-top: 0.4rem;
-  }
-
-  .sess__card-stat {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-  }
-
-  .sess__card-stat-icon {
-    color: var(--color-muted);
-    flex-shrink: 0;
-    display: inline-flex;
-  }
-
-  .sess__card-stat-icon svg {
-    width: 1.6rem;
-    height: 1.6rem;
-  }
-
-  .sess__card-stat-value {
-    font-family: var(--font-display);
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: var(--color-text);
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-  }
-
-  .sess__card-stat-label {
-    font-size: 1.1rem;
-    color: var(--color-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-weight: 600;
-  }
-
-  .sess__volume-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    height: 2.8rem;
-    padding: 0 1.1rem;
-    background: var(--color-stat-volume-bg);
-    border: 1px solid color-mix(in srgb, var(--color-stat-volume) 30%, transparent);
-    border-radius: var(--radius-pill);
-    color: var(--color-stat-volume);
-    font-family: var(--font-display);
-    font-size: 1.2rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-  }
-
-  .sess__volume-icon {
-    flex-shrink: 0;
-    display: inline-flex;
-  }
-
-  .sess__volume-icon svg {
-    width: 1.4rem;
-    height: 1.4rem;
-  }
-
-  .sess__card-muscle {
-    display: inline-flex;
-    align-items: center;
-  }
-
-  .sess__card-footer {
-    grid-column: 2;
-    grid-row: 1 / 4;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    margin-top: auto;
-    padding-top: 0.4rem;
-  }
-
-  @media (max-width: 640px) {
-    .sess__card {
-      padding: 1.8rem 0;
-    }
-    .sess__card-name {
-      font-size: 1.8rem;
-    }
-    .sess__card-stat-value {
-      font-size: 1.4rem;
-    }
+  .session-row__mood svg {
+    width: 1.5rem;
+    height: 1.5rem;
   }
 
   .sess__menu {
     position: absolute;
     right: 0;
-    bottom: calc(100% + 0.6rem);
+    top: calc(100% + 0.4rem);
     z-index: 6;
     min-width: 20rem;
     padding: 0.6rem;
-    background: var(--color-surface-3);
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-2);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-float);
   }
 
   .sess__menu-item {
@@ -295,60 +157,8 @@
     border-radius: var(--radius-md);
     color: var(--color-text);
     font-family: var(--font-body);
-    font-size: 1.2rem;
+    font-size: 1.4rem;
     outline: none;
     transition: all 140ms ease;
-  }
-
-  .sess__card::after {
-    content: '→';
-    position: absolute;
-    top: 1.8rem;
-    right: 1.6rem;
-    color: var(--color-muted);
-    font-family: var(--font-display);
-    font-size: 1.8rem;
-    line-height: 1;
-    opacity: 0;
-    transform: translateX(-4px);
-    transition:
-      opacity var(--transition-base),
-      transform var(--transition-base);
-    pointer-events: none;
-  }
-
-  .sess__card:hover:not(:has(.sess__menu)) {
-    background-color: var(--surface-panel-elevated);
-    border-color: var(--alpha-border);
-    box-shadow: var(--shadow-2);
-    transform: translateY(-2px);
-  }
-
-  .sess__card:hover::after {
-    opacity: 0.7;
-    transform: translateX(0);
-  }
-
-  .sess__card:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-  }
-
-  .sess__card:focus-visible::after {
-    opacity: 0.7;
-    transform: translateX(0);
-  }
-  /* Cartes de séances : panneaux au lieu de lignes plates. */
-  .sess__card {
-    padding: 1.6rem;
-    margin-bottom: 1rem;
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-  }
-
-  .sess__card:hover {
-    background-color: var(--color-surface-2);
-    border-color: var(--color-border-strong);
   }
 }

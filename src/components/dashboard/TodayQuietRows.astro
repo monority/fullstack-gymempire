@@ -1,0 +1,49 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { Dictionary } from '../../i18n/types';
+
+/**
+ * TodayQuietRows — 3 lignes calmes sous le hero (Semaine, Conseil, Dernière).
+ * Rendu dans le scope Alpine `dashboardApp`.
+ */
+interface Props extends HTMLAttributes<'div'> {
+  labels: Dictionary['dashboard'];
+  class?: string;
+}
+
+const { labels, class: className = '', ...rest } = Astro.props;
+---
+
+<div class:list={['today-quiet', className]} {...rest}>
+  <div class="today-quiet__row">
+    <span class="today-quiet__label" x-text="labels.weekLabel">
+      {labels.weekLabel}
+    </span>
+    <div class="today-quiet__value">
+      <span class="u-tabular" x-text="weekSummaryText"></span>
+      <span class="today-quiet__dots" aria-hidden="true">
+        <template x-for="(done, idx) in weeklyDots" :key="idx">
+          <i class="today-quiet__dot" :class="{ 'is-done': done }"></i>
+        </template>
+      </span>
+    </div>
+  </div>
+
+  <div class="today-quiet__row">
+    <span class="today-quiet__label" x-text="labels.tipLabel">
+      {labels.tipLabel}
+    </span>
+    <p class="today-quiet__tip">
+      <strong x-text="coachTip.title"></strong>
+      <span aria-hidden="true"> — </span>
+      <span x-text="coachTip.body"></span>
+    </p>
+  </div>
+
+  <div class="today-quiet__row">
+    <span class="today-quiet__label" x-text="labels.lastLabel">
+      {labels.lastLabel}
+    </span>
+    <span class="today-quiet__muted" x-text="lastSessionLabel"></span>
+  </div>
+</div>

@@ -4,17 +4,22 @@
  * Pure function: records → SVG string. No DOM dependency.
  */
 
-import type { BodyRecord } from './storage/types';
+import type { BodyRecord, WeightUnit } from './storage/types';
 import { gridLine, plotArea, svgRoot } from './charts/geometry';
+import { toDisplayWeight } from './units';
 
 export interface ChartDeps {
   cssVar(name: string): string;
   formatDate(iso: string): string;
   chartTitle: string;
+  unit?: WeightUnit;
 }
 
 export function renderWeightChart(records: BodyRecord[], deps: ChartDeps): string {
   if (records.length === 0) return '';
+
+  const unit = deps.unit ?? 'kg';
+  const toVal = (kg: number) => Math.round(toDisplayWeight(kg, unit) * 10) / 10;
 
   const W = 1000;
   const H = 260;
@@ -28,7 +33,7 @@ export function renderWeightChart(records: BodyRecord[], deps: ChartDeps): strin
   const text = deps.cssVar('--color-text');
   const grid = deps.cssVar('--color-border');
 
-  const weights = records.map((r) => r.weight);
+  const weights = records.map((r) => toVal(r.weight));
   let minW = Math.min(...weights);
   let maxW = Math.max(...weights);
   const span = maxW - minW;
@@ -54,12 +59,12 @@ export function renderWeightChart(records: BodyRecord[], deps: ChartDeps): strin
     ticks.push(minW + ((maxW - minW) * k) / 3);
   }
 
-  const path = records
-    .map((r, i) => `${i === 0 ? 'M' : 'L'} ${xAt(i).toFixed(1)} ${yAt(r.weight).toFixed(1)}`)
+  const path = weights
+    .map((w, i) => `${i === 0 ? 'M' : 'L'} ${xAt(i).toFixed(1)} ${yAt(w).toFixed(1)}`)
     .join(' ');
 
-  const first = records[0];
-  const last = records[records.length - 1];
+  const firstW = weights[0];
+  const lastW = weights[weights.length - 1];
 
   const labelIdxs: number[] = [];
   if (records.length === 1) {
@@ -84,23 +89,23 @@ export function renderWeightChart(records: BodyRecord[], deps: ChartDeps): strin
 
   const areaPath =
     `M ${xAt(0).toFixed(1)} ${(H - PAD_B).toFixed(1)} ` +
-    records.map((r, i) => `L ${xAt(i).toFixed(1)} ${yAt(r.weight).toFixed(1)}`).join(' ') +
+    weights.map((w, i) => `L ${xAt(i).toFixed(1)} ${yAt(w).toFixed(1)}`).join(' ') +
     ` L ${xAt(records.length - 1).toFixed(1)} ${(H - PAD_B).toFixed(1)} Z`;
   svg += `<defs><linearGradient id="poids-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${accent}" stop-opacity="0.35"/><stop offset="100%" stop-color="${accent}" stop-opacity="0"/></linearGradient></defs>`;
   svg += `<path d="${areaPath}" fill="url(#poids-grad)"/>`;
 
   svg += `<path d="${path}" fill="none" stroke="${accent}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
 
-  svg += `<circle cx="${xAt(0).toFixed(1)}" cy="${yAt(first.weight).toFixed(1)}" r="5" fill="${accent}" stroke="${bg}" stroke-width="2"/>`;
-  svg += `<circle cx="${xAt(records.length - 1).toFixed(1)}" cy="${yAt(last.weight).toFixed(1)}" r="6" fill="${accent}" stroke="${bg}" stroke-width="2"/>`;
+  svg += `<circle cx="${xAt(0).toFixed(1)}" cy="${yAt(firstW).toFixed(1)}" r="5" fill="${accent}" stroke="${bg}" stroke-width="2"/>`;
+  svg += `<circle cx="${xAt(records.length - 1).toFixed(1)}" cy="${yAt(lastW).toFixed(1)}" r="6" fill="${accent}" stroke="${bg}" stroke-width="2"/>`;
 
   for (const i of labelIdxs) {
     const r = records[i];
     svg += `<text x="${xAt(i).toFixed(1)}" y="${(H - PAD_B + 24).toFixed(1)}" font-size="14" fill="${muted}" text-anchor="middle" font-family="var(--font-body, sans-serif)">${deps.formatDate(r.date)}</text>`;
   }
 
-  svg += `<text x="${(xAt(0) - 12).toFixed(1)}" y="${(yAt(first.weight) + 4).toFixed(1)}" font-size="14" font-weight="700" fill="${text}" text-anchor="end" font-family="var(--font-display, sans-serif)">${Math.round(first.weight * 10) / 10} kg</text>`;
-  svg += `<text x="${(xAt(records.length - 1) + 12).toFixed(1)}" y="${(yAt(last.weight) + 4).toFixed(1)}" font-size="14" font-weight="700" fill="${text}" text-anchor="start" font-family="var(--font-display, sans-serif)">${Math.round(last.weight * 10) / 10} kg</text>`;
+  svg += `<text x="${(xAt(0) - 12).toFixed(1)}" y="${(yAt(firstW) + 4).toFixed(1)}" font-size="14" font-weight="700" fill="${text}" text-anchor="end" font-family="var(--font-display, sans-serif)">${firstW} ${unit}</text>`;
+  svg += `<text x="${(xAt(records.length - 1) + 12).toFixed(1)}" y="${(yAt(lastW) + 4).toFixed(1)}" font-size="14" font-weight="700" fill="${text}" text-anchor="start" font-family="var(--font-display, sans-serif)">${lastW} ${unit}</text>`;
 
   svg += `</svg>`;
   return svg;

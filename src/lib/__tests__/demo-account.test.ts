@@ -52,6 +52,17 @@ describe('generateDemoData', () => {
     expect(settings.pseudo).toBe('Alex');
     expect(settings.email).toBe(DEMO_EMAIL);
   });
+
+  it('génère des libellés en anglais lorsque la locale est en', () => {
+    generateDemoData('en');
+    const sessions = getStore<Array<{ status: string; name: string; notes?: string }>>(
+      STORAGE_KEYS.sessions,
+      []
+    );
+    const inProgress = sessions.find((s) => s.status === 'in-progress');
+    expect(inProgress?.name).toContain('in progress');
+    expect(inProgress?.notes).toBe('Session started, to finish.');
+  });
 });
 
 describe('loginWithDemoAccount', () => {

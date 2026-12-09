@@ -5,7 +5,7 @@ export default {
   exercises: 'Exercices',
   sessions: 'Séances',
   noResults: 'Aucun résultat',
-  noResultsHint: 'Essayez un autre terme de recherche.',
+  noResultsHint: 'Essaie un autre terme de recherche.',
   hintOpen: 'Ctrl+K ou /',
   hintNav: 'Naviguer',
   hintSelect: 'Ouvrir',

@@ -23,7 +23,9 @@ export const dictionaryReady = new Promise<void>((resolve) => {
 if (typeof window !== 'undefined') window.__DICTIONARY_READY__ = dictionaryReady;
 
 const active: Dictionary =
-  getLocale() === 'en' ? (await import('./en')).default : (await import('./fr')).default;
+  getLocale() === 'en'
+    ? (await import('./en/client')).default
+    : (await import('./fr/client')).default;
 markReady();
 
 /** `t()` garde la même signature que côté serveur : la locale est déterminée par le HTML. */

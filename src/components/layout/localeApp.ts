@@ -30,6 +30,10 @@ export function createLocaleApp(deps: LocaleAppDeps) {
       return this.locale === 'en' ? deps.labels.langEn : deps.labels.langFr;
     },
 
+    get targetLabel(): string {
+      return this.locale === 'en' ? deps.labels.langFr : deps.labels.langEn;
+    },
+
     switchLocale() {
       const path = deps.path();
       let target: string;

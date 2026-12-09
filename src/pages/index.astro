@@ -1,76 +1,36 @@
 ---
-import { resolveLocale } from '../i18n';
-
+import { resolveLocale, t, localizedPath } from '../i18n';
 import AppLayout from '../layouts/AppLayout.astro';
-import Button from '../components/ui/Button.astro';
-import WeeklyGoal from '../components/dashboard/WeeklyGoal.astro';
-import NextSession from '../components/dashboard/NextSession.astro';
-import VolumeTrend from '../components/dashboard/VolumeTrend.astro';
-import RecentSessions from '../components/dashboard/RecentSessions.astro';
-import WeekMetrics from '../components/dashboard/WeekMetrics.astro';
-import Milestones from '../components/dashboard/Milestones.astro';
-import { t, localizedPath } from '../i18n';
+import TodayHero from '../components/dashboard/TodayHero.astro';
+import TodayQuietRows from '../components/dashboard/TodayQuietRows.astro';
 
 const locale = resolveLocale(Astro.url.pathname);
 const L = t(locale);
 ---
 
 <AppLayout title={L.dashboard.title}>
-  <div class="dash" x-data="dashboardApp()" x-init="init()" x-cloak>
-    <header class="dash__header">
-      <h1 class="dash__title" x-text="greeting()">
-        {L.dashboard.title}
-      </h1>
-      <a class="dash__header-action" href={localizedPath('/sessions/create', locale)}>
-        {L.dashboard.newSession}
-      </a>
-    </header>
-
-    <div class="dash__state" x-show="isLoading" role="status" aria-live="polite">
-      <span class="dash__state-mark" aria-hidden="true"></span>
+  <section class="today" x-data="dashboardApp()" x-init="init()" x-cloak>
+    <div class="today__status" x-show="isLoading" role="status" aria-live="polite">
+      <span class="today__status-mark" aria-hidden="true"></span>
       <span x-text="labels.loading">{L.dashboard.loading}</span>
     </div>
 
-    <div class="dash__state dash__state--error" x-show="loadError" role="alert">
+    <div class="today__status today__status--error" x-show="loadError" role="alert">
       <span x-text="labels.loadError">{L.dashboard.loadError}</span>
-      <button type="button" class="dash__state-action" x-on:click="retry()" x-text="labels.retry">
+      <button type="button" class="today__retry" x-on:click="retry()" x-text="labels.retry">
         {L.dashboard.retry}
       </button>
     </div>
 
-    <div x-show="!isLoading && !loadError && hasSessions">
-      <div class="dash__hero-row">
-        <NextSession />
-        <WeeklyGoal />
-      </div>
-
-      <WeekMetrics labels={L.dashboard} />
-
-      <Milestones />
-
-      <div class="dash__charts">
-        <VolumeTrend />
-        <RecentSessions />
-      </div>
+    <div class="today__content" x-show="!isLoading && !loadError">
+      <TodayHero
+        labels={L.dashboard}
+        createHref={localizedPath('/sessions/create', locale)}
+        quickHref={localizedPath('/sessions/quick', locale)}
+      />
+      <TodayQuietRows labels={L.dashboard} />
     </div>
-
-    <div class="dash__empty" x-show="!isLoading && !loadError && !hasSessions">
-      <h2 class="dash__empty-title">{L.dashboard.emptyTitle}</h2>
-      <p class="dash__empty-desc">{L.dashboard.emptyDesc}</p>
-
-      <div class="dash__empty-actions">
-        <Button variant="primary" size="md" href={localizedPath('/sessions/create', locale)}>
-          <span>{L.dashboard.createFirst}</span>
-        </Button>
-        <Button variant="secondary" size="md" href={localizedPath('/timer', locale)}>
-          <span>{L.dashboard.stopwatch}</span>
-        </Button>
-        <a href={localizedPath('/exercises', locale)} class="dash__empty-link">
-          {L.dashboard.browseExercises}
-        </a>
-      </div>
-    </div>
-  </div>
+  </section>
 </AppLayout>
 
 <script>

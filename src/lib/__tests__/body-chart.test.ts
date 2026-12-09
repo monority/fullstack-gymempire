@@ -44,4 +44,10 @@ describe('renderWeightChart', () => {
     expect(svg).toContain('<svg');
     expect(svg).toContain('80 kg');
   });
+
+  it('converts and formats weights in lbs when unit is lbs', () => {
+    const svg = renderWeightChart([record('2026-01-01', 80)], { ...deps, unit: 'lbs' });
+    expect(svg).toContain('176.4 lbs');
+    expect(svg).not.toContain('80 kg');
+  });
 });

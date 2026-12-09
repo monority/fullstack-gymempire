@@ -18,7 +18,7 @@ export default {
     'November',
     'December',
   ],
-  sessionsOn: 'sessions on',
+  sessionsOn: 'Sessions on',
   noSessions: 'No sessions on this day',
   noSessionsHint: 'Select another day or create a session.',
   today: 'Today',

@@ -1,7 +1,6 @@
 export default {
   title: 'Calculateur de disques',
-  description:
-    'Indiquez la charge totale et visualisez le chargement (barre olympique ou haltères).',
+  description: 'Indique la charge totale et visualise le chargement (barre olympique ou haltères).',
   modeAria: 'Mode de calcul',
   modeBarre: 'Barre',
   modeHaltere: 'Haltère',
@@ -18,7 +17,7 @@ export default {
   platesPerSide: 'plaques par côté',
   totalPlates: 'Total',
   kg: 'kg',
-  invalidTarget: 'Veuillez saisir une charge valide.',
+  invalidTarget: 'Saisis une charge valide.',
   totalWeight: 'Poids total (kg)',
   barOlympic: 'Olympique — 20 kg',
   barWomen: 'Femme — 15 kg',
@@ -32,7 +31,7 @@ export default {
   perSide: 'Par côté',
   breakdownPerSide: 'Détail (par côté)',
   barbellAriaPrefix: 'Barre avec',
-  invalidBarWeight: 'Veuillez entrer un poids de barre haltère valide.',
+  invalidBarWeight: 'Entre un poids de barre haltère valide.',
   targetBelowBar: 'La cible ({target} kg) est inférieure au poids de la barre ({bar} kg).',
   targetBelowDumbbellBar:
     'La cible ({target} kg) est inférieure au poids de la barre haltère ({bar} kg).',

@@ -8,6 +8,7 @@
 import type { Session } from './storage/types';
 import { exerciseVolume } from './workout-helpers';
 import { formatDateTime, formatVolume } from './format';
+import { trExercise as defaultTrExercise } from '../i18n/exercise-translations';
 import { statusLabel as statusLabelFn, type StatusLabels } from './session-utils';
 
 export interface ShareCardLabels {
@@ -26,6 +27,7 @@ export interface ShareCardLabels {
 
 export interface ShareCardOptions {
   labels: ShareCardLabels;
+  trExercise?: (name: string) => string;
 }
 
 /** Truncate text with ellipsis until it fits within maxWidth. */
@@ -65,6 +67,30 @@ export function drawRoundRect(
   ctx.closePath();
 }
 
+/** Derive a translucent fill from hex, hsl(), or rgb() CSS colors. */
+export function toAlphaColor(color: string, alpha: number): string {
+  const c = color.trim();
+  if (!c) return 'transparent';
+  const hex = c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (hex) {
+    let h = hex[1];
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    const r = parseInt(h.slice(0, 2), 16);
+    const g = parseInt(h.slice(2, 4), 16);
+    const b = parseInt(h.slice(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+  if (c.startsWith('hsl(')) {
+    return c.includes('/')
+      ? c.replace(/\/\s*[^)]+\)/, `/ ${alpha})`)
+      : c.replace(/\)$/, ` / ${alpha})`);
+  }
+  if (c.startsWith('rgb(')) {
+    return c.replace(/^rgb\(/, 'rgba(').replace(/\)$/, `, ${alpha})`);
+  }
+  return 'transparent';
+}
+
 /**
  * Generate a 1080x1080 PNG share card for a session.
  * Returns a data URL (data:image/png;base64,...).
@@ -91,16 +117,15 @@ export function generateSessionShareCard(
     planned: labels.planned,
   };
 
-  // ── Palette (dark theme) ──
-  const bg = '#050505';
-  const surface = '#0F0F0F';
-  const text = '#F6F6F6';
-  const muted = '#9CA3AF';
-  const accent = getComputedStyle(document.documentElement)
-    .getPropertyValue('--color-accent')
-    .trim();
-  const border = 'rgba(255, 255, 255, 0.08)';
-  const accentSoft = accent ? accent.replace(/\)$/, ' / 0.15)') : 'transparent';
+  // ── Palette V2 ──
+  const style = getComputedStyle(document.documentElement);
+  const bg = style.getPropertyValue('--color-bg').trim() || '#fafaf8';
+  const surface = style.getPropertyValue('--color-surface').trim() || '#ffffff';
+  const text = style.getPropertyValue('--color-text').trim() || '#111111';
+  const muted = style.getPropertyValue('--color-muted').trim() || '#68686d';
+  const accent = style.getPropertyValue('--color-accent').trim() || '#111111';
+  const border = style.getPropertyValue('--color-border').trim() || 'rgba(17, 17, 17, 0.085)';
+  const accentSoft = toAlphaColor(accent, 0.09);
   const fontCond = '"Inter", sans-serif';
   const fontBody = '"Inter", sans-serif';
 
@@ -213,9 +238,10 @@ export function generateSessionShareCard(
 
   visible.forEach((ex, i) => {
     const y = listY + i * rowH;
+    const translate = options.trExercise ?? defaultTrExercise;
 
     ctx.fillStyle = text;
-    const name = truncateForCanvas(ctx, ex.name, W - 2 * PAD - 220);
+    const name = truncateForCanvas(ctx, translate(ex.name), W - 2 * PAD - 220);
     ctx.fillText(name, PAD, y);
 
     const n = ex.sets.length;

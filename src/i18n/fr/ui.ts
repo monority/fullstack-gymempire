@@ -6,7 +6,7 @@ export default {
 
   typography: 'Typographie',
   typographyDesc: 'Échelle typographique avec Inter pour le corps et les titres.',
-  demoDashboard: 'Tableau de bord',
+  demoDashboard: 'Séance du jour',
   demoRecentSessions: 'Séances récentes',
   bodyText:
     "Corps de texte principal pour les paragraphes et descriptions. La police Inter assure une lecture confortable à toutes les tailles d'écran.",
@@ -32,9 +32,9 @@ export default {
   surfaceVariants: 'Variantes de surface',
   cardDefaultDesc:
     'Surface standard avec bordure subtile. Utilisée par défaut pour la plupart des contenus.',
-  cardElevatedDesc: 'Surface surélevée avec ombre légère. Idéale pour mettre en avant un contenu.',
+  cardElevatedDesc: 'Surface mise en avant pour isoler un contenu important.',
   cardInteractiveDesc:
-    'Carte cliquable avec halo cyan au survol. Utilisée pour les éléments de navigation.',
+    'Carte cliquable avec bordure renforcée au survol. Utilisée pour les éléments de navigation.',
   headerComposition: 'Composition du header',
   titlePlusDesc: 'Titre + description',
   headerCompoBefore: 'Layout vertical natif : le CardHeader en ',
@@ -57,15 +57,15 @@ export default {
   formsDesc:
     'Champs de saisie, listes déroulantes, cases à cocher et interrupteurs dans tous leurs états.',
   inputPlaceholder: 'ex. Push Day',
-  inputHint: 'Le nom apparaît dans la liste de vos séances.',
+  inputHint: 'Le nom apparaît dans la liste de tes séances.',
   maxLoad: 'Charge maximale',
   loadError: 'La charge doit être supérieure à 0 kg.',
   disabledField: 'Champ désactivé',
   readOnly: 'Lecture seule',
   muscleGroup: 'Groupe musculaire',
-  selectPlaceholder: 'Sélectionnez un groupe',
+  selectPlaceholder: 'Sélectionne un groupe',
   withError: 'Avec erreur',
-  selectError: 'Veuillez sélectionner un groupe musculaire.',
+  selectError: 'Sélectionne un groupe musculaire.',
   checkboxUnchecked: 'Case non cochée',
   checkboxChecked: 'Case cochée',
   checkboxDisabled: 'Case désactivée',
@@ -79,7 +79,7 @@ export default {
   progressBars: 'Barres de progression',
   defaultLabel: 'Défaut',
   emptyState: 'État vide',
-  emptyStateDesc: "Commencez par créer votre première séance d'entraînement.",
+  emptyStateDesc: "Commence par créer ta première séance d'entraînement.",
   createSession: 'Créer une séance',
 
   navigation: 'Navigation',
@@ -109,7 +109,7 @@ export default {
   export: 'Exporter',
   confirmRequired: 'Confirmation requise',
   dialogBody:
-    'Cette action est irréversible. Voulez-vous vraiment supprimer cette séance ? Toutes les données associées seront perdues.',
+    'Cette action est irréversible. Veux-tu vraiment supprimer cette séance ? Toutes les données associées seront perdues.',
 
   data: 'Données',
   dataDesc: 'Tableaux et avatars pour présenter les informations structurées.',
@@ -117,7 +117,7 @@ export default {
   avatars: 'Avatars',
 
   workoutDesc: 'Composants métier : cartes de statistiques, exercices et résumés de séance.',
-  currentStreak: 'Série actuelle',
+  currentStreak: 'Série en cours',
   exerciseCard: "Carte d'exercice",
   workoutCards: 'Cartes de séance',
 
@@ -149,13 +149,11 @@ export default {
   },
 
   microPatternsDesc:
-    "Petits motifs récurrents : points d'état, pills de type de série et contrôle segmenté.",
+    "Petits motifs récurrents : points d'état, pilules de type de série et contrôle segmenté.",
   dots: "Points d'état",
-  dotsDesc:
-    "Indicateurs d'état discrets (statut de séance, métadonnées) — même langage que /calendar.",
-  setTypePills: 'Pills de type de série',
-  setTypePillsDesc:
-    'Étiquettes warm-up / work / top / drop / failure — copiées de /sessions/compare, à centraliser.',
+  dotsDesc: "Indicateurs d'état discrets (statut de séance, métadonnées).",
+  setTypePills: 'Pilules de type de série',
+  setTypePillsDesc: 'Étiquettes échauffement / travail / top / drop / échec.',
   segmented: 'Contrôle segmenté',
-  segmentedDesc: 'Bascule semaine / mois — copiée de /progression/stats, à centraliser.',
+  segmentedDesc: 'Bascule semaine / mois.',
 };

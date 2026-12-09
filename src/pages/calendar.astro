@@ -1,15 +1,10 @@
 ---
 import '../styles/components/calendar-page.css';
 
-import { resolveLocale } from '../i18n';
-
-import { t } from '../i18n';
+import { resolveLocale, t, localizedPath } from '../i18n';
 import AppLayout from '../layouts/AppLayout.astro';
 import PageHeader from '../components/layout/PageHeader.astro';
-import Card from '../components/ui/Card.astro';
-import CardHeader from '../components/ui/CardHeader.astro';
-import CardTitle from '../components/ui/CardTitle.astro';
-import CardContent from '../components/ui/CardContent.astro';
+import BackLink from '../components/ui/BackLink.astro';
 import EmptyState from '../components/ui/EmptyState.astro';
 import IconButton from '../components/ui/IconButton.astro';
 import Button from '../components/ui/Button.astro';
@@ -19,6 +14,7 @@ const L = t(locale);
 ---
 
 <AppLayout title={L.calendrier.title}>
+  <BackLink href={localizedPath('/progression', locale)} label={L.layout.dockProgress} />
   <PageHeader title={L.calendrier.title} description={L.calendrier.description} />
 
   <div class="cal" x-data="calendarApp()" x-init="init()" x-cloak>
@@ -44,148 +40,142 @@ const L = t(locale);
       </Button>
     </div>
 
-    <Card>
-      <CardContent>
-        {/* Weekday header */}
-        <div class="cal__weekdays" aria-hidden="true">
-          <template x-for="day in weekdays" :key="day">
-            <div class="cal__weekday" x-text="day"></div>
-          </template>
-        </div>
+    <section class="cal__month">
+      {/* Weekday header */}
+      <div class="cal__weekdays" aria-hidden="true">
+        <template x-for="day in weekdays" :key="day">
+          <div class="cal__weekday" x-text="day"></div>
+        </template>
+      </div>
 
-        {/* Day grid — real <button>s with aria-selected (single-select
+      {/* Day grid — real <button>s with aria-selected (single-select
             picker). No role="grid"/"gridcell" here: adding ARIA grid
             roles to native buttons would mask their button semantics. */}
-        <div class="cal__grid">
-          <template x-for="day in calendarDays" :key="day.date">
-            <button
-              type="button"
-              class="cal__day"
-              :class="{ 'cal__day--other': !day.isCurrentMonth, 'cal__day--today': day.isToday, 'cal__day--selected': selectedDate === day.date }"
-              :disabled="!day.isCurrentMonth"
-              :aria-label="dayAriaLabel(day)"
-              :aria-current="day.isToday ? 'date' : false"
-              :aria-pressed="selectedDate === day.date"
-              @click="selectDate(day)"
-            >
-              <span class="cal__day-num" x-text="day.dayNum"></span>
-              <template x-if="day.sessions.length > 0">
-                <div class="cal__day-dots">
-                  <template x-for="s in day.sessions.slice(0, 3)" :key="s.id">
-                    <span
-                      class="cal__dot"
-                      :class="'cal__dot--' + s.status"
-                      role="img"
-                      :aria-label="statusLabel(s.status)"
-                    ></span>
-                  </template>
+      <div class="cal__grid">
+        <template x-for="day in calendarDays" :key="day.date">
+          <button
+            type="button"
+            class="cal__day"
+            :class="{ 'cal__day--other': !day.isCurrentMonth, 'cal__day--today': day.isToday, 'cal__day--selected': selectedDate === day.date }"
+            :disabled="!day.isCurrentMonth"
+            :aria-label="dayAriaLabel(day)"
+            :aria-current="day.isToday ? 'date' : false"
+            :aria-pressed="selectedDate === day.date"
+            @click="selectDate(day)"
+          >
+            <span class="cal__day-num" x-text="day.dayNum"></span>
+            <template x-if="day.sessions.length > 0">
+              <div class="cal__day-dots">
+                <template x-for="s in day.sessions.slice(0, 3)" :key="s.id">
                   <span
-                    class="cal__overcount"
-                    x-show="day.sessions.length > 3"
-                    x-text="'+' + (day.sessions.length - 3)"
+                    class="cal__dot"
+                    :class="'cal__dot--' + s.status"
+                    role="img"
+                    :aria-label="statusLabel(s.status)"
                   ></span>
-                </div>
-              </template>
-            </button>
-          </template>
-        </div>
+                </template>
+                <span
+                  class="cal__overcount"
+                  x-show="day.sessions.length > 3"
+                  x-text="'+' + (day.sessions.length - 3)"
+                ></span>
+              </div>
+            </template>
+          </button>
+        </template>
+      </div>
 
-        {/* Legend */}
-        <div class="cal__legend" aria-hidden="true">
-          <span class="cal__legend-item">
-            <span class="cal__legend-dot cal__legend-dot--success"></span>
-            {L.sessions.completed}
-          </span>
-          <span class="cal__legend-item">
-            <span class="cal__legend-dot cal__legend-dot--info"></span>
-            {L.sessions.inProgress}
-          </span>
-          <span class="cal__legend-item">
-            <span class="cal__legend-dot cal__legend-dot--muted"></span>
-            {L.sessions.planned}
-          </span>
-        </div>
-      </CardContent>
-    </Card>
+      {/* Legend */}
+      <div class="cal__legend" aria-hidden="true">
+        <span class="cal__legend-item">
+          <span class="cal__legend-dot cal__legend-dot--success"></span>
+          {L.sessions.completed}
+        </span>
+        <span class="cal__legend-item">
+          <span class="cal__legend-dot cal__legend-dot--info"></span>
+          {L.sessions.inProgress}
+        </span>
+        <span class="cal__legend-item">
+          <span class="cal__legend-dot cal__legend-dot--muted"></span>
+          {L.sessions.planned}
+        </span>
+      </div>
+    </section>
 
     <template x-if="selectedDate">
-      <Card>
-        <CardHeader>
-          <CardTitle>
+      <section class="cal__selected">
+        <header class="cal__section-head">
+          <h2 class="cal__section-title">
             {L.calendrier.sessionsOn}
             <span x-text="formatDate(selectedDate)"></span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <template x-if="selectedSessions.length === 0">
-            <EmptyState
-              iconName="calendar"
-              title={L.calendrier.noSessions}
-              description={L.calendrier.noSessionsHint}
-            />
-          </template>
-          <template x-if="selectedSessions.length > 0">
-            <div class="cal__session-list">
-              <template x-for="s in selectedSessions" :key="s.id">
-                <a
-                  :href="localizedPath('/sessions/detail?id=' + encodeURIComponent(s.id))"
-                  class="cal__session-item"
-                >
-                  <div class="cal__session-info">
-                    <span class="cal__session-name" x-text="s.name"></span>
-                    <span class="cal__session-meta">
-                      <span x-text="s.exercises.length"></span>
-                      {L.sessions.exoSingular}
-                      <span x-show="s.exercises.length > 1">{L.sessions.pluralS}</span>
-                    </span>
-                  </div>
-                  <span
-                    class="cal__session-status"
-                    :class="'cal__session-status--' + s.status"
-                    x-text="statusLabel(s.status)"
-                  ></span>
-                </a>
-              </template>
-            </div>
-          </template>
-        </CardContent>
-      </Card>
+          </h2>
+        </header>
+        <template x-if="selectedSessions.length === 0">
+          <EmptyState
+            iconName="calendar"
+            title={L.calendrier.noSessions}
+            description={L.calendrier.noSessionsHint}
+          />
+        </template>
+        <template x-if="selectedSessions.length > 0">
+          <div class="cal__session-list">
+            <template x-for="s in selectedSessions" :key="s.id">
+              <a
+                :href="localizedPath('/sessions/detail?id=' + encodeURIComponent(s.id))"
+                class="cal__session-item"
+              >
+                <div class="cal__session-info">
+                  <span class="cal__session-name" x-text="s.name"></span>
+                  <span class="cal__session-meta">
+                    <span x-text="s.exercises.length"></span>
+                    {L.sessions.exoSingular}
+                    <span x-show="s.exercises.length > 1">{L.sessions.pluralS}</span>
+                  </span>
+                </div>
+                <span
+                  class="cal__session-status"
+                  :class="'cal__session-status--' + s.status"
+                  x-text="statusLabel(s.status)"
+                ></span>
+              </a>
+            </template>
+          </div>
+        </template>
+      </section>
     </template>
 
-    <Card>
-      <CardHeader>
-        <CardTitle>{L.calendrier.monthlyStats}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div class="cal__stats">
-          <div class="cal__stat">
-            <span class="cal__stat-label">{L.calendrier.sessionsThisMonth}</span>
-            <span class="cal__stat-value" x-text="monthSessionCount"></span>
-          </div>
-          <div class="cal__stat">
-            <span class="cal__stat-label">{L.dashboard.totalVolume}</span>
-            <span class="cal__stat-value">
-              <span x-text="formatNumber(monthVolume)"></span>
-              <span class="cal__stat-unit">{L.common.kg}</span>
-            </span>
-          </div>
-          <div class="cal__stat">
-            <span class="cal__stat-label">{L.calendrier.currentStreak}</span>
-            <span class="cal__stat-value">
-              <span x-text="currentStreak"></span>
-              <span class="cal__stat-unit">{L.calendrier.daysShort}</span>
-            </span>
-          </div>
-          <div class="cal__stat">
-            <span class="cal__stat-label">{L.calendrier.longestStreak}</span>
-            <span class="cal__stat-value">
-              <span x-text="longestStreak"></span>
-              <span class="cal__stat-unit">{L.calendrier.daysShort}</span>
-            </span>
-          </div>
+    <section class="cal__summary">
+      <header class="cal__section-head">
+        <h2 class="cal__section-title">{L.calendrier.monthlyStats}</h2>
+      </header>
+      <div class="cal__stats">
+        <div class="cal__stat">
+          <span class="cal__stat-label">{L.calendrier.sessionsThisMonth}</span>
+          <span class="cal__stat-value" x-text="monthSessionCount"></span>
         </div>
-      </CardContent>
-    </Card>
+        <div class="cal__stat">
+          <span class="cal__stat-label">{L.dashboard.totalVolume}</span>
+          <span class="cal__stat-value">
+            <span x-text="formatNumber(monthVolume)"></span>
+            <span class="cal__stat-unit">{L.common.kg}</span>
+          </span>
+        </div>
+        <div class="cal__stat">
+          <span class="cal__stat-label">{L.calendrier.currentStreak}</span>
+          <span class="cal__stat-value">
+            <span x-text="currentStreak"></span>
+            <span class="cal__stat-unit">{L.calendrier.daysShort}</span>
+          </span>
+        </div>
+        <div class="cal__stat">
+          <span class="cal__stat-label">{L.calendrier.longestStreak}</span>
+          <span class="cal__stat-value">
+            <span x-text="longestStreak"></span>
+            <span class="cal__stat-unit">{L.calendrier.daysShort}</span>
+          </span>
+        </div>
+      </div>
+    </section>
   </div>
 </AppLayout>
 

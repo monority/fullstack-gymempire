@@ -1,7 +1,7 @@
 export default {
   title: 'Records',
   titlePage: 'Records personnels',
-  description: 'Tous vos records personnels, triables et filtrables, pour suivre vos performances.',
+  description: 'Tous tes records personnels, triables et filtrables, pour suivre tes performances.',
   best1RMGlobal: 'Meilleur 1RM global',
   oneRMHint:
     '1RM estimé avec la formule d’Epley : une approximation, fiable surtout jusqu’à ~10 répétitions.',
@@ -21,10 +21,10 @@ export default {
   sortRecent: 'Récents',
   noResult: 'Aucun résultat',
   noResultDesc:
-    'Aucun record ne correspond à votre recherche. Essayez un autre terme ou changez le tri.',
+    'Aucun record ne correspond à ta recherche. Essaie un autre terme ou change le tri.',
   resetSearch: 'Réinitialiser la recherche',
   noRecords: 'Aucun record pour le moment',
-  noRecordsDesc: 'Enregistrez des séances pour créer vos premiers records.',
+  noRecordsDesc: 'Enregistre des séances pour créer tes premiers records.',
   bestWeight: 'Meilleur poids',
   bestReps: 'Meilleure série',
   date: 'Date',

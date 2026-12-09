@@ -1,0 +1,36 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { Dictionary } from '../../i18n/types';
+import Icon from '../ui/Icon.astro';
+
+/**
+ * QuickFinishView — Vue de fin de séance : badge, récapitulatif, CTA accueil et détail.
+ */
+interface Props extends HTMLAttributes<'section'> {
+  labels: Dictionary['rapide'];
+  homeHref: string;
+  class?: string;
+}
+
+const { labels, homeHref, class: className = '', ...rest } = Astro.props;
+---
+
+<section class:list={['finish-view', className]} :hidden="state !== 'completed'" hidden {...rest}>
+  <span class="finish-view__badge" aria-hidden="true">
+    <Icon name="check" size={22} />
+  </span>
+  <h1 class="finish-view__title">{labels.finishTitle}</h1>
+  <p class="finish-view__sub u-tabular" x-text="finishSummary" role="status"></p>
+  <div class="finish-view__actions">
+    <a class="focus-nav-next" href={homeHref}>
+      {labels.backHome}
+    </a>
+    <a
+      class="finish-view__detail"
+      :href="canViewDetail ? detailHref(session?.id) : undefined"
+      x-show="canViewDetail"
+    >
+      {labels.viewDetail}
+    </a>
+  </div>
+</section>

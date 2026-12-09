@@ -122,6 +122,15 @@ describe('formatExerciseSummary', () => {
     expect(result).toContain('2 séries');
     expect(result).toContain('Top 90 kg');
   });
+
+  it('respects lbs unit when specified', () => {
+    const ex = builderEx({
+      sets: [set({ weight: 100, reps: 5 })],
+    });
+    const result = formatExerciseSummary(ex, LABELS, 'lbs');
+    expect(result).toContain('lbs');
+    expect(result).not.toContain('kg');
+  });
 });
 
 describe('generateWarmupSets', () => {

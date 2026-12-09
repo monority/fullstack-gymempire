@@ -7,6 +7,7 @@ import { localDateKey } from './date';
  * No DOM, no localStorage, no Alpine dependency.
  */
 
+import { DATE_LOCALE } from '../i18n/locale';
 import type { SyncErrorCode } from './sync';
 
 const REST_PRESETS = [30, 45, 60, 90, 120, 180, 240, 300] as const;
@@ -27,12 +28,13 @@ export function formatRestOptions(
 export function formatSyncLastLabel(
   lastSyncAt: string | undefined,
   neverLabel: string,
-  lastSyncLabel: string
+  lastSyncLabel: string,
+  localeStr: string = DATE_LOCALE()
 ): string {
   if (!lastSyncAt) return neverLabel;
   const d = new Date(lastSyncAt);
   if (Number.isNaN(d.getTime())) return neverLabel;
-  return `${lastSyncLabel} — ${d.toLocaleString()}`;
+  return `${lastSyncLabel} — ${d.toLocaleString(localeStr)}`;
 }
 
 /** Format sync error into human label. */

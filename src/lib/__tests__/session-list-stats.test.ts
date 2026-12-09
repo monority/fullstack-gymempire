@@ -86,6 +86,30 @@ describe('filterSessions', () => {
   it('returns empty array when no match', () => {
     expect(filterSessions(sessions, 'xyz')).toHaveLength(0);
   });
+
+  it('filters by status and combines with search query', () => {
+    const mixed = [
+      makeSession({
+        id: 's1',
+        name: 'Push Day',
+        date: '2026-01-15T12:00:00Z',
+        status: 'completed',
+      }),
+      makeSession({
+        id: 's2',
+        name: 'Pull Day',
+        date: '2026-01-16T12:00:00Z',
+        status: 'in-progress',
+      }),
+      makeSession({ id: 's3', name: 'Leg Day', date: '2026-01-17T12:00:00Z', status: 'planned' }),
+    ];
+    expect(filterSessions(mixed, '', 'all')).toHaveLength(3);
+    expect(filterSessions(mixed, '', 'completed').map((s) => s.id)).toEqual(['s1']);
+    expect(filterSessions(mixed, '', 'in-progress').map((s) => s.id)).toEqual(['s2']);
+    expect(filterSessions(mixed, '', 'planned').map((s) => s.id)).toEqual(['s3']);
+    expect(filterSessions(mixed, 'push', 'planned')).toHaveLength(0);
+    expect(filterSessions(mixed, 'push', 'completed').map((s) => s.id)).toEqual(['s1']);
+  });
 });
 
 describe('sortByDateDesc', () => {

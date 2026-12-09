@@ -1,4 +1,6 @@
 import { localDateKey } from './date';
+import { getLocale, type Locale } from '../i18n/locale';
+import { trTemplateName } from '../i18n/exercise-translations';
 /**
  * Demo data generator.
  *
@@ -166,13 +168,27 @@ function buildSets(
 }
 
 const MOODS: SessionMood[] = ['great', 'good', 'good', 'ok'];
-const NOTES = [
-  'Bonne séance, sensations au rendez-vous.',
-  'Progression sur les deux premiers mouvements.',
-  'Fatigué en fin de séance mais série complète.',
-  'Dos bien engagé, exécution propre.',
-  'Repos insuffisant hier, séance correcte quand même.',
-];
+const NOTES_BY_LOCALE: Record<Locale, readonly string[]> = {
+  fr: [
+    'Bonne séance, sensations au rendez-vous.',
+    'Progression sur les deux premiers mouvements.',
+    'Fatigué en fin de séance mais série complète.',
+    'Dos bien engagé, exécution propre.',
+    'Repos insuffisant hier, séance correcte quand même.',
+  ],
+  en: [
+    'Great session, solid mind-muscle connection.',
+    'Progressed on the first two lifts.',
+    'Tired toward the end but completed every set.',
+    'Back well engaged, clean form.',
+    'Short sleep last night, decent session overall.',
+  ],
+};
+
+const DEMO_LABELS: Record<Locale, { inProgressSuffix: string; inProgressNote: string }> = {
+  fr: { inProgressSuffix: 'en cours', inProgressNote: 'Séance démarrée, à terminer.' },
+  en: { inProgressSuffix: 'in progress', inProgressNote: 'Session started, to finish.' },
+};
 
 function templateExercises(
   template: TrainingTemplate,
@@ -201,7 +217,9 @@ function templateExercises(
  * one in-progress and one planned session, per-lift progress records and
  * weekly body measurements. Returns a summary + a few ids for quick demos.
  */
-export function generateDemoData(): SeedSummary {
+export function generateDemoData(locale: Locale = getLocale()): SeedSummary {
+  const notes = NOTES_BY_LOCALE[locale];
+  const demoText = DEMO_LABELS[locale];
   const exercises = getExercises();
   const byName = new Map(exercises.map((e) => [e.name, e]));
 
@@ -240,7 +258,7 @@ export function generateDemoData(): SeedSummary {
         if (ses.length > 0) {
           const session: Session = {
             id: generateId(),
-            name: template.name,
+            name: trTemplateName(template.name, locale),
             date: localDateKey(cursor),
             duration: Math.round((42 + Math.random() * 22) * 60),
             exercises: ses,
@@ -249,7 +267,7 @@ export function generateDemoData(): SeedSummary {
             rpe: 7 + Math.round(Math.random() * 2),
             fatigue: 2 + Math.floor(Math.random() * 3),
             notes:
-              Math.random() < 0.3 ? NOTES[Math.floor(Math.random() * NOTES.length)] : undefined,
+              Math.random() < 0.3 ? notes[Math.floor(Math.random() * notes.length)] : undefined,
           };
           if (Math.random() < 0.35 && ses.length >= 4) {
             const supersets: Superset[] = [{ exercises: [ses[1].exerciseId, ses[2].exerciseId] }];
@@ -281,11 +299,11 @@ export function generateDemoData(): SeedSummary {
       .filter((x): x is SessionExercise => x !== null);
     sessions.push({
       id: generateId(),
-      name: `${todayTemplate.name} — en cours`,
+      name: `${trTemplateName(todayTemplate.name, locale)} — ${demoText.inProgressSuffix}`,
       date: daysFromToday(0),
       exercises: todaySes,
       status: 'in-progress',
-      notes: 'Séance démarrée, à terminer.',
+      notes: demoText.inProgressNote,
     });
   }
 
@@ -295,7 +313,7 @@ export function generateDemoData(): SeedSummary {
     const plannedSes = templateExercises(plannedTemplate, byName, 1, false);
     sessions.push({
       id: generateId(),
-      name: plannedTemplate.name,
+      name: trTemplateName(plannedTemplate.name, locale),
       date: daysFromToday(1),
       exercises: plannedSes,
       status: 'planned',

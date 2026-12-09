@@ -15,7 +15,10 @@ import {
   CATEGORIES_EN,
   TEMPLATE_NAMES_EN,
   TEMPLATE_DESCS_EN,
+  trTemplateName,
+  trTemplateDesc,
 } from '../exercise-translations';
+import { TRAINING_TEMPLATES } from '../../lib/templates';
 
 function leaves(value: unknown, prefix = ''): Record<string, string> {
   const out: Record<string, string> = {};
@@ -91,8 +94,19 @@ describe('couverture des traductions de données', () => {
     }
   });
 
-  it('traduit les 8 templates de la bibliothèque', () => {
+  it('traduit les 8 templates de la bibliothèque sans exposer d’ID brut', () => {
     expect(Object.keys(TEMPLATE_NAMES_EN)).toHaveLength(8);
     expect(Object.keys(TEMPLATE_DESCS_EN)).toHaveLength(8);
+
+    expect(trTemplateName('Bro Split — Pectoraux', 'en')).toBe('Bro Split — Chest');
+    expect(trTemplateName('Bro Split — Pectoraux', 'fr')).toBe('Bro Split — Pectoraux');
+
+    for (const tpl of TRAINING_TEMPLATES) {
+      expect(trTemplateDesc(tpl.id, 'en', tpl.description)).toBeTruthy();
+      expect(trTemplateDesc(tpl.id, 'fr', tpl.description)).toBe(tpl.description);
+    }
+    expect(trTemplateDesc('ppl-push', 'en')).toContain('Push/Pull/Legs');
+    expect(trTemplateDesc('bro-split-chest', 'en')).toContain('Chest');
+    expect(trTemplateDesc('unknown-template-id', 'en')).toBe('');
   });
 });

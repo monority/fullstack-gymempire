@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createThemeApp } from '../themeApp';
 
-function create(initial: 'dark' | 'light' = 'dark', collapsed: string[] = []) {
+function create(initial: 'dark' | 'light' = 'light', collapsed: string[] = []) {
   let themeAttr = initial;
   const storedTheme: string[] = [];
   const storedCollapsed: string[][] = [];
@@ -16,8 +16,8 @@ function create(initial: 'dark' | 'light' = 'dark', collapsed: string[] = []) {
 }
 
 describe('createThemeApp', () => {
-  it('restaure le thème et les accordéons à l’init', () => {
-    const { app } = create('light', ['group-a']);
+  it('démarre en thème clair par défaut et restaure les accordéons', () => {
+    const { app } = create(undefined, ['group-a']);
     app.init();
     expect(app.theme).toBe('light');
     expect(app.navReady).toBe(true);
@@ -26,11 +26,22 @@ describe('createThemeApp', () => {
     expect(app.isDark()).toBe(false);
   });
 
-  it('bascule le thème et le persiste', () => {
+  it('bascule du thème clair au thème sombre et le persiste', () => {
+    const { app, storedTheme, themeAttr } = create('light');
+    app.init();
+    app.toggleTheme();
+    expect(app.theme).toBe('dark');
+    expect(app.isDark()).toBe(true);
+    expect(themeAttr()).toBe('dark');
+    expect(storedTheme).toEqual(['dark']);
+  });
+
+  it('bascule du thème sombre au thème clair et le persiste', () => {
     const { app, storedTheme, themeAttr } = create('dark');
     app.init();
     app.toggleTheme();
     expect(app.theme).toBe('light');
+    expect(app.isDark()).toBe(false);
     expect(themeAttr()).toBe('light');
     expect(storedTheme).toEqual(['light']);
   });

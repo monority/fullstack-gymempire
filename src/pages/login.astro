@@ -1,66 +1,33 @@
 ---
 import '../styles/components/login-page.css';
 
-import { resolveLocale } from '../i18n';
+import { resolveLocale, t } from '../i18n';
 
 import AppLayout from '../layouts/AppLayout.astro';
+import LoginExtras from '../components/layout/LoginExtras.astro';
+import LoginHeader from '../components/layout/LoginHeader.astro';
 import Button from '../components/ui/Button.astro';
 import Icon from '../components/ui/Icon.astro';
 import Input from '../components/ui/Input.astro';
-import { t } from '../i18n';
 
 const locale = resolveLocale(Astro.url.pathname);
 const L = t(locale);
 ---
 
-<AppLayout title={L.login.title} groups={[]}>
-  <div class="login" x-data="loginApp()" x-init="init()" x-cloak>
-    <div class="login__card" role="form" aria-labelledby="login-title">
-      {/* ── Nav: theme · logo · language ── */}
-      <div class="login__nav">
-        <div class="login__nav-side">
-          <button
-            type="button"
-            class="login__theme-btn"
-            @click="toggleTheme()"
-            :aria-label="isDark() ? switchToLight : switchToDark"
-            :title="isDark() ? switchToLight : switchToDark"
-          >
-            <span class="login__theme-icon--sun" aria-hidden="true">
-              <Icon name="sun" size={18} />
-            </span>
-            <span class="login__theme-icon--moon" aria-hidden="true">
-              <Icon name="moon" size={18} />
-            </span>
-          </button>
-        </div>
+<AppLayout title={L.login.title} groups={[]} focusMode={true}>
+  <div class="login" x-data="loginApp()" x-init="init()">
+    <LoginHeader locale={locale} />
 
-        <div class="login__brand" aria-hidden="true">
-          <Icon name="dumbbell" size={32} />
-        </div>
-
-        <div class="login__nav-side login__nav-side--end">
-          <Button
-            variant="secondary"
-            size="md"
-            @click="toggleLocale()"
-            :aria-label="switchLocaleAria + ' : ' + langTarget"
-            :title="switchLocaleAria"
-            class="login__lang-btn"
-          >
-            <Icon name="globe" size={18} slot="icon-left" />
-            <span x-text="langTarget">EN</span>
-          </Button>
-        </div>
+    <div class="login__container">
+      <div class="login__head">
+        <h1 id="login-title" class="login__title">
+          {L.login.title}
+        </h1>
+        <p class="login__subtitle">{L.login.subtitle}</p>
       </div>
 
-      <h1 id="login-title" class="login__title">
-        {L.login.title}
-      </h1>
-      <p class="login__subtitle">{L.login.subtitle}</p>
-
-      {/* ── Form ── */}
-      <form class="login__form" @submit.prevent="submit" novalidate>
+      {/* ── Formulaire principal ── */}
+      <form class="login__form" aria-labelledby="login-title" @submit.prevent="submit" novalidate>
         <div class="login__field">
           <label for="login-email" class="login__label">
             {L.login.email}
@@ -68,7 +35,7 @@ const L = t(locale);
           <Input
             type="email"
             id="login-email"
-            placeholder="vous@exemple.com"
+            placeholder={L.login.emailPlaceholder}
             x-model="email"
             @input="error = ''"
             required
@@ -97,11 +64,18 @@ const L = t(locale);
             />
             <button
               type="button"
-              class="icon-btn icon-btn--ghost login__pw-toggle"
-              x-html="showPassword ? icons.eyeOff() : icons.eye()"
+              class="icon-btn icon-btn--sm icon-btn--ghost login__pw-toggle"
+              aria-label={L.login.showPassword}
               :aria-label="showPassword ? labels.hidePassword : labels.showPassword"
               @click="showPassword = !showPassword"
-            ></button>
+            >
+              <span class="login__pw-icon" x-show="!showPassword">
+                <Icon name="eye" size={18} />
+              </span>
+              <span class="login__pw-icon" x-show="showPassword" x-cloak>
+                <Icon name="eyeOff" size={18} />
+              </span>
+            </button>
           </div>
         </div>
 
@@ -110,17 +84,17 @@ const L = t(locale);
         <Button
           type="submit"
           variant="primary"
+          pill
           fullWidth
-          minHeight="5.2rem"
+          minHeight="4.8rem"
           :disabled="loading"
-          @click="submit"
           class="login__submit"
         >
-          <span class="login__submit-label" x-text="labels.submit">
+          <span class="login__submit-label" x-show="!loading" x-text="labels.submit">
             {L.login.submit}
           </span>
           <span class="login__submit-loading" x-show="loading" x-cloak>
-            <span class="login__spinner">
+            <span class="login__spinner" aria-hidden="true">
               <Icon name="spinner" size={18} />
             </span>
             <span x-text="labels.loading">{L.login.loading}</span>
@@ -128,79 +102,29 @@ const L = t(locale);
         </Button>
       </form>
 
-      {/* ── Divider ── */}
+      {/* ── Séparateur hairline ── */}
       <div class="login__divider" aria-hidden="true">
-        <span class="login__divider-text">ou</span>
+        <span class="login__divider-text">{L.login.orDivider}</span>
       </div>
 
-      {/* ── Dev mode ── */}
-      <section class="login__dev" aria-labelledby="login-dev-title">
-        <div class="login__dev-header">
-          <span class="login__dev-badge" aria-hidden="true">
-            DEV
-          </span>
-          <h2 id="login-dev-title" class="login__dev-title">
-            {L.login.devMode}
-          </h2>
-        </div>
-        <p class="login__dev-warning" role="note">
-          <span aria-hidden="true" class="login__dev-warning-icon">
-            <Icon name="alertTriangle" size={16} />
-          </span>
-          {L.login.devWarning}
-        </p>
-        <Button variant="secondary" fullWidth @click="devLogin()" class="login__dev-btn">
-          <Icon name="zap" size={18} class="login__dev-btn-icon" slot="icon-left" />
-          <span>{L.login.devLogin}</span>
-        </Button>
-      </section>
-
-      <section class="login__dev login__demo" aria-labelledby="login-demo-title">
-        <div class="login__dev-header">
-          <span class="login__dev-badge" aria-hidden="true">
-            DÉMO
-          </span>
-          <h2 id="login-demo-title" class="login__dev-title">
-            {L.login.demoMode}
-          </h2>
-        </div>
-        <p class="login__dev-warning" role="note">
-          <span aria-hidden="true" class="login__dev-warning-icon">
-            <Icon name="alertTriangle" size={16} />
-          </span>
-          {L.login.demoWarning}
-        </p>
-        <Button variant="primary" fullWidth @click="demoLogin()" class="login__dev-btn">
-          <span>{L.login.demoLogin}</span>
-        </Button>
-      </section>
-
-      {/* ── Signup link ── */}
-      <div class="login__signup">
-        <p class="login__signup-text">{L.login.createAccount}</p>
+      {/* ── Accès Démo sobre ── */}
+      <section class="login__demo" aria-label={L.login.demoLogin}>
         <Button
-          variant="secondary"
           type="button"
+          variant="secondary"
+          pill
           fullWidth
-          @click="showSignupMessage = !showSignupMessage"
-          class="login__signup-btn"
+          minHeight="4.6rem"
+          @click="demoLogin()"
+          class="login__demo-btn"
         >
-          {L.login.createAccountLink}
+          {L.login.demoLogin}
         </Button>
-      </div>
+        <p class="login__demo-note">{L.login.demoWarning}</p>
+      </section>
 
-      <p
-        class="login__signup-msg"
-        x-show="showSignupMessage"
-        x-cloak
-        x-transition.opacity.duration.200ms
-        x-text="labels.signupMessage"
-      >
-        {L.login.signupMessage}
-      </p>
+      <LoginExtras locale={locale} />
     </div>
-
-    <p class="login__footer">GYM EMPIRE · TRAINING LOG</p>
   </div>
 </AppLayout>
 

@@ -6,13 +6,9 @@ const mocks = vi.hoisted(() => ({
   saveExercise: vi.fn(),
   updateExercise: vi.fn(),
   deleteExercise: vi.fn(),
-  toggleExerciseFavorite: vi.fn(),
   getSessions: vi.fn(),
-  saveSession: vi.fn(),
-  updateSession: vi.fn(),
   openDialog: vi.fn(),
   closeDialog: vi.fn(),
-  notify: vi.fn(),
 }));
 
 vi.mock('../../../lib/storage/exercises', () => ({
@@ -20,12 +16,9 @@ vi.mock('../../../lib/storage/exercises', () => ({
   saveExercise: mocks.saveExercise,
   updateExercise: mocks.updateExercise,
   deleteExercise: mocks.deleteExercise,
-  toggleExerciseFavorite: mocks.toggleExerciseFavorite,
 }));
 vi.mock('../../../lib/storage/sessions', () => ({
   getSessions: mocks.getSessions,
-  saveSession: mocks.saveSession,
-  updateSession: mocks.updateSession,
 }));
 
 import { buildExercisesLabels, createExercisesApp } from '../exercisesApp';
@@ -34,39 +27,24 @@ import { CUSTOM_MUSCLE } from '../../../lib/exercises-stats';
 
 const LABELS = {
   exercices: {
-    editTitle: 'Modifier',
-    addTitle: 'Ajouter',
-    showTipAria: 'Voir le conseil',
-    videoAria: 'Vidéo',
-    onYoutube: 'Sur YouTube',
-    sets: 'séries',
-    favorite: 'Favori',
-    unfavorite: 'Retirer des favoris',
-    favoriteAria: 'Ajouter aux favoris',
-    unfavoriteAria: 'Retirer des favoris',
+    editTitle: "Modifier l'exercice",
+    addTitle: 'Ajouter un exercice',
     formRequired: 'Champs requis',
     formError: 'Erreur',
-    toastAdded: 'Exercice ajouté',
+    recordPrefix: 'Record :',
+    noRecord: 'Aucun record',
     categories: { autre: 'Autre' },
   },
   common: { save: 'Enregistrer', add: 'Ajouter' },
-  builder: {
-    deleteSet: 'Supprimer',
-    warmupTitle: 'Échauffement',
-    warmupHint: 'Aucun échauffement',
-  },
-  tendance: { trendAria: 'Tendance', title: 'Tendances' },
-  sessions: { seanceSingular: 'Séance', exoSingular: 'exercice', exoPlural: 'exercices' },
 } as unknown as Dictionary;
 
 function exercise(overrides: Partial<Exercise> = {}): Exercise {
   return {
     id: 'e1',
-    name: 'Squat',
-    muscle: 'Cuisses',
+    name: 'Développé couché barre',
+    muscle: 'Pectoraux',
     category: 'Barre',
     createdAt: '2026-01-01',
-    favorite: false,
     ...overrides,
   } as Exercise;
 }
@@ -76,22 +54,21 @@ function session(overrides: Partial<Session> = {}): Session {
     id: 's1',
     name: 'Séance A',
     date: '2026-11-17',
-    status: 'planned',
+    status: 'completed',
     exercises: [],
     ...overrides,
   } as Session;
 }
 
-function create() {
+function create(locale: 'fr' | 'en' = 'fr') {
   const app = createExercisesApp({
     labels: buildExercisesLabels(LABELS),
-    localizedPath: (p) => p,
-    clock: {
-      now: () => new Date('2026-11-17T12:00:00Z'),
-      locale: () => 'fr-FR',
-    },
+    locale,
+    localizedPath: (p) => (locale === 'en' ? `/en${p}` : p),
+    trExercise: (name) =>
+      locale === 'en' && name === 'Développé couché barre' ? 'Barbell Bench Press' : name,
+    trMuscle: (muscle) => (locale === 'en' && muscle === 'Pectoraux' ? 'Chest' : muscle),
     ui: {
-      notify: mocks.notify,
       openDialog: mocks.openDialog,
       closeDialog: mocks.closeDialog,
     },
@@ -103,157 +80,120 @@ beforeEach(() => {
   vi.resetAllMocks();
   mocks.getExercises.mockReturnValue([
     exercise(),
-    exercise({ id: 'e2', name: 'Bench', muscle: 'Pectoraux', favorite: true }),
+    exercise({ id: 'e2', name: 'Mon Exo Perso', muscle: 'Dos', category: 'Haltère' }),
   ]);
   mocks.getSessions.mockReturnValue([
     session({
       exercises: [
         {
           exerciseId: 'e1',
-          name: 'Squat',
-          muscle: 'Cuisses',
-          sets: [{ setNumber: 1 }, { setNumber: 2 }],
+          name: 'Développé couché barre',
+          muscle: 'Pectoraux',
+          sets: [
+            { exerciseId: 'e1', setNumber: 1, type: 'work', weight: 80, reps: 8, completed: true },
+            { exerciseId: 'e1', setNumber: 2, type: 'work', weight: 100, reps: 5, completed: true },
+            {
+              exerciseId: 'e1',
+              setNumber: 3,
+              type: 'work',
+              weight: 140,
+              reps: 1,
+              completed: false,
+            },
+          ],
         },
       ],
-    } as unknown as Session),
+    }),
   ]);
-  mocks.saveSession.mockImplementation((data: Partial<Session>) =>
-    session({ ...data, id: 'new-id' })
-  );
 });
 
-describe('createExercisesApp', () => {
-  it('loads exercises, sessions and set counts on init', () => {
+describe('createExercisesApp (V2)', () => {
+  it('loads exercises and computes best completed records on init', () => {
     const { app } = create();
     app.init();
     expect(app.exercises).toHaveLength(2);
-    expect(app.getSetCount('e1')).toBe(2);
-    expect(app.getSetCount('unknown')).toBe(0);
+    expect(app.summaryLine(app.exercises[0])).toBe('Pectoraux · Record : 100 kg × 5');
+    expect(app.summaryLine(app.exercises[1])).toBe('Dos · Aucun record');
   });
 
-  it('filters by search, muscle and favorites', () => {
+  it('derives existing muscle groups and filters by search, translated name and muscle', () => {
+    const { app } = create('en');
+    app.init();
+    expect(app.muscleGroups).toEqual(['Dos', 'Pectoraux']);
+
+    app.search = 'bench';
+    expect(app.filtered.map((e) => e.id)).toEqual(['e1']);
+
+    app.search = '';
+    app.muscleFilter = 'Dos';
+    expect(app.filtered.map((e) => e.id)).toEqual(['e2']);
+  });
+
+  it('identifies custom exercises vs default catalog exercises', () => {
     const { app } = create();
     app.init();
-    expect(app.filtered).toHaveLength(2);
-    app.search = 'bench';
-    expect(app.filtered.map((e) => e.id)).toEqual(['e2']);
-    app.search = '';
-    app.muscleFilter = 'Cuisses';
-    expect(app.filtered.map((e) => e.id)).toEqual(['e1']);
-    app.muscleFilter = '';
-    app.favFilter = true;
-    expect(app.filtered.map((e) => e.id)).toEqual(['e2']);
-    expect(app.hasFilters).toBe(true);
+    expect(app.isCustom(app.exercises[0])).toBe(false);
+    expect(app.isCustom(app.exercises[1])).toBe(true);
   });
 
-  it('validates the form before saving', () => {
+  it('returns localized coaching tips, YouTube URLs and history URLs', () => {
+    const { app } = create('en');
+    app.init();
+    const bench = app.exercises[0];
+    const custom = app.exercises[1];
+
+    expect(app.getTip(bench.name)).toContain('shoulder blades');
+    expect(app.getVideoUrl(bench.name)).toContain('youtube.com/results');
+    expect(app.getTip(custom.name)).toBe('');
+    expect(app.getVideoUrl(custom.name)).toBe('');
+    expect(app.historyUrl(bench)).toBe('/en/exercises/history?id=e1');
+    expect(app.trendsUrl(bench)).toBe('/en/exercises/trends?id=e1');
+  });
+
+  it('validates and saves a new exercise, and supports editing custom muscles', () => {
     const { app } = create();
+    app.init();
+    app.openAdd();
+    expect(mocks.openDialog).toHaveBeenCalledWith('exo-form-dialog');
+
     app.save();
     expect(app.formError).toBe('Champs requis');
     expect(mocks.saveExercise).not.toHaveBeenCalled();
 
-    app.form = { name: 'Dip', muscle: 'Pectoraux', customMuscle: '', category: 'Barre' };
+    app.form = { name: 'Dip lesté', muscle: 'Pectoraux', customMuscle: '', category: 'Barre' };
     app.save();
     expect(mocks.saveExercise).toHaveBeenCalledWith({
-      name: 'Dip',
+      name: 'Dip lesté',
       muscle: 'Pectoraux',
       category: 'Barre',
     });
     expect(mocks.closeDialog).toHaveBeenCalledWith('exo-form-dialog');
-  });
 
-  it('edits an exercise with a custom muscle group', () => {
-    const { app } = create();
-    app.init();
-    app.edit(exercise({ muscle: 'Trapèze' }));
+    app.edit(exercise({ id: 'e2', name: 'Mon Exo', muscle: 'Trapèze' }));
     expect(app.form.muscle).toBe(CUSTOM_MUSCLE);
     expect(app.form.customMuscle).toBe('Trapèze');
   });
 
-  it('toggles tips open/closed', () => {
-    const { app } = create();
-    app.toggleTip('e1');
-    expect(app.isTipOpen('e1')).toBe(true);
-    app.toggleTip('e1');
-    expect(app.isTipOpen('e1')).toBe(false);
-  });
-
-  it('generates warmups only with a working weight', () => {
-    const { app } = create();
-    expect(app.hasWorkingWeight()).toBe(false);
-    app.generateWarmup();
-    expect(mocks.notify).toHaveBeenCalledWith('Aucun échauffement');
-
-    app.addSets[0].weight = 100;
-    expect(app.hasWorkingWeight()).toBe(true);
-    app.generateWarmup();
-    expect(app.addSets.some((s) => s.type === 'warmup')).toBe(true);
-  });
-
-  it('adds an exercise to a new session using the injected clock', () => {
+  it('updates on edit and deletes on confirmation', () => {
     const { app } = create();
     app.init();
-    app.openAddToSession(exercise());
-    app.addToSessionId = 'new';
-    app.newSessionName = 'Ma séance';
-    app.addSets = [{ type: 'work', weight: 60, reps: 8 }];
-    mocks.getSessions.mockImplementation(() => [session({ id: 'new-id', exercises: [] })]);
-    app.submitAddToSession();
+    const custom = app.exercises[1];
 
-    expect(mocks.saveSession).toHaveBeenCalledWith({
-      name: 'Ma séance',
-      date: '2026-11-17',
-      exercises: [],
-      status: 'planned',
+    app.edit(custom);
+    app.form.name = 'Mon Exo V2';
+    app.save();
+    expect(mocks.updateExercise).toHaveBeenCalledWith('e2', {
+      name: 'Mon Exo V2',
+      muscle: 'Dos',
+      category: 'Haltère',
     });
-    expect(mocks.updateSession).toHaveBeenCalledWith(
-      'new-id',
-      expect.objectContaining({
-        exercises: expect.arrayContaining([
-          expect.objectContaining({ exerciseId: 'e1', name: 'Squat' }),
-        ]),
-      })
-    );
-    expect(mocks.notify).toHaveBeenCalledWith('Exercice ajouté');
-  });
 
-  it('pré-remplit une seule série depuis la dernière séance de l’exercice', () => {
-    mocks.getSessions.mockImplementation(() => [
-      session({
-        id: 'old',
-        date: '2026-11-01',
-        exercises: [
-          {
-            exerciseId: 'e1',
-            name: 'Squat',
-            muscle: 'Quadriceps',
-            sets: [
-              {
-                exerciseId: 'e1',
-                setNumber: 1,
-                type: 'work',
-                weight: 80,
-                reps: 6,
-                completed: true,
-              },
-            ],
-          },
-        ],
-      }),
-    ]);
+    app.askDelete(custom);
+    expect(app.deletingName).toBe('Mon Exo Perso');
+    expect(mocks.openDialog).toHaveBeenCalledWith('exo-delete-dialog');
 
-    const { app } = create();
-    app.init();
-    app.openAddToSession(exercise());
-
-    expect(app.addSets).toEqual([{ type: 'work', weight: 80, reps: 6 }]);
-  });
-
-  it('crée une série vide quand l’exercice n’a pas d’historique', () => {
-    mocks.getSessions.mockReturnValue([]);
-    const { app } = create();
-    app.init();
-    app.openAddToSession(exercise());
-    expect(app.addSets).toEqual([{ type: 'work', weight: 0, reps: 0 }]);
+    app.confirmDelete();
+    expect(mocks.deleteExercise).toHaveBeenCalledWith('e2');
+    expect(mocks.closeDialog).toHaveBeenCalledWith('exo-delete-dialog');
   });
 });

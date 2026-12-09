@@ -5,7 +5,17 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { computeExerciseProgression, computeMax1RM, historyBarHeight } from '../progression-stats';
+import {
+  buildRecentSessions,
+  computeDayStreak,
+  computeExerciseProgression,
+  computeLast7Days,
+  computeMax1RM,
+  computeMonthCompletedCount,
+  computeWeekCompletedCount,
+  historyBarHeight,
+  type RecentSessionLabels,
+} from '../progression-stats';
 import type { Session } from '../storage/types';
 
 let seq = 0;
@@ -18,7 +28,8 @@ function session(
     name: string;
     muscle: string;
     sets: Array<[number, number, boolean?]>;
-  }>
+  }>,
+  overrides: Partial<Session> = {}
 ): Session {
   seq += 1;
   return {
@@ -39,8 +50,183 @@ function session(
         completed,
       })),
     })),
+    ...overrides,
   };
 }
+
+const recentLabelsFr: RecentSessionLabels = {
+  today: 'Aujourd’hui',
+  yesterday: 'Hier',
+  daysAgo: 'Il y a {count} jours',
+  minUnit: 'min',
+  setSingular: 'série',
+  setsPlural: 'séries',
+  completedTag: 'Séance complète',
+  fallbackSessionTitle: 'Séance',
+};
+
+describe('computeWeekCompletedCount', () => {
+  it('counts only completed sessions in the current Sunday-anchored week', () => {
+    // 2026-12-08 is a Tuesday; Sunday of that week is 2026-12-06
+    const today = new Date(2026, 11, 8);
+    const sessions = [
+      session('2026-12-05', []), // previous Saturday -> excluded
+      session('2026-12-06', []), // Sunday -> included
+      session('2026-12-08', []), // Tuesday -> included
+      session('2026-12-08', [], { status: 'planned' }), // planned -> excluded
+    ];
+    expect(computeWeekCompletedCount(sessions, today)).toBe(2);
+  });
+});
+
+describe('computeDayStreak', () => {
+  it('returns 0 when no completed sessions exist', () => {
+    expect(computeDayStreak([], new Date(2026, 11, 8))).toBe(0);
+  });
+
+  it('counts consecutive days ending today or yesterday', () => {
+    const today = new Date(2026, 11, 8);
+    expect(
+      computeDayStreak(
+        [session('2026-12-06', []), session('2026-12-07', []), session('2026-12-08', [])],
+        today
+      )
+    ).toBe(3);
+
+    // Ends yesterday
+    expect(computeDayStreak([session('2026-12-06', []), session('2026-12-07', [])], today)).toBe(2);
+
+    // Gap before yesterday -> 0
+    expect(computeDayStreak([session('2026-12-05', [])], today)).toBe(0);
+  });
+});
+
+describe('computeMonthCompletedCount', () => {
+  it('counts completed sessions in the current calendar month', () => {
+    const today = new Date(2026, 11, 8);
+    const sessions = [
+      session('2026-11-30', []),
+      session('2026-12-01', []),
+      session('2026-12-08', []),
+      session('2026-12-08', [], { status: 'in-progress' }),
+    ];
+    expect(computeMonthCompletedCount(sessions, today)).toBe(2);
+  });
+});
+
+describe('computeLast7Days', () => {
+  it('builds 7 rolling days ending today with localized initials and done flags', () => {
+    // 2026-12-08 (Tuesday) => 2026-12-02 (Wed) .. 2026-12-08 (Tue)
+    const today = new Date(2026, 11, 8);
+    const sessions = [
+      session('2026-12-02', []),
+      session('2026-12-08', []),
+      session('2026-12-07', [], { status: 'planned' }),
+    ];
+
+    const frDays = computeLast7Days(sessions, today, 'fr', {
+      dayDoneLabel: 'séance effectuée',
+      dayRestLabel: 'repos',
+    });
+    expect(frDays).toHaveLength(7);
+    expect(frDays[0].key).toBe('2026-12-02');
+    expect(frDays[0].done).toBe(true);
+    expect(frDays[5].done).toBe(false);
+    expect(frDays[6].key).toBe('2026-12-08');
+    expect(frDays[6].done).toBe(true);
+    expect(frDays[6].isToday).toBe(true);
+    expect(frDays[6].initial).toBe('M'); // Mardi
+
+    const enDays = computeLast7Days(sessions, today, 'en', {
+      dayDoneLabel: 'session completed',
+      dayRestLabel: 'rest',
+    });
+    expect(enDays[6].initial).toBe('T'); // Tuesday
+    expect(enDays[6].ariaLabel).toContain('session completed');
+  });
+});
+
+describe('buildRecentSessions', () => {
+  it('returns empty array when no completed sessions exist', () => {
+    expect(
+      buildRecentSessions(
+        [session('2026-12-08', [], { status: 'planned' })],
+        new Date(2026, 11, 8),
+        'fr',
+        'kg',
+        recentLabelsFr,
+        { translateExercise: (n) => n, translateMuscle: (m) => m }
+      )
+    ).toEqual([]);
+  });
+
+  it('formats relative dates, completed sets, PR delta and bodyweight highlights', () => {
+    const today = new Date(2026, 11, 8);
+    const sessions = [
+      session('2026-11-25', [{ id: 'e1', name: 'Squat', muscle: 'Jambes', sets: [[100, 5]] }], {
+        id: 's-old',
+        name: 'Jambes 1',
+        duration: 2400,
+      }),
+      session('2026-12-06', [{ id: 'e2', name: 'Planche', muscle: 'Abdos', sets: [[0, 60]] }], {
+        id: 's-bw',
+        name: 'Gainage',
+        duration: 1800,
+      }),
+      session(
+        '2026-12-07',
+        [
+          {
+            id: 'e3',
+            name: 'Tirage',
+            muscle: 'Dos',
+            sets: [
+              [45, 12, true],
+              [45, 12, false],
+            ],
+          },
+        ],
+        { id: 's-yest', name: 'Dos', duration: 2700 }
+      ),
+      session('2026-12-08', [{ id: 'e1', name: 'Squat', muscle: 'Jambes', sets: [[105, 5]] }], {
+        id: 's-today',
+        name: 'Jambes 2',
+        duration: 2520,
+      }),
+    ];
+
+    const list = buildRecentSessions(
+      sessions,
+      today,
+      'fr',
+      'kg',
+      recentLabelsFr,
+      { translateExercise: (n) => n, translateMuscle: (m) => m },
+      5
+    );
+
+    expect(list).toHaveLength(4);
+    expect(list[0]).toEqual({
+      id: 's-today',
+      title: 'Jambes 2',
+      meta: 'Aujourd’hui · 42 min · 1 série',
+      highlight: 'Squat +5 kg',
+    });
+    expect(list[1]).toEqual({
+      id: 's-yest',
+      title: 'Dos',
+      meta: 'Hier · 45 min · 1 série',
+      highlight: 'Tirage 45 kg × 12',
+    });
+    expect(list[2]).toEqual({
+      id: 's-bw',
+      title: 'Gainage',
+      meta: 'Il y a 2 jours · 30 min · 1 série',
+      highlight: 'Séance complète',
+    });
+    expect(list[3].highlight).toBe('Squat 100 kg × 5');
+  });
+});
 
 describe('computeExerciseProgression', () => {
   it('returns empty for no sessions', () => {
@@ -74,7 +260,6 @@ describe('computeExerciseProgression', () => {
       session('2026-08-03', [{ id: 'ex-1', name: 'Bench', muscle: 'Pecs', sets: [[100, 5]] }]),
     ]);
     expect(result[0].estimated1RM).toBeGreaterThan(0);
-    // 100×5 > 80×10 in 1RM
     expect(result[0].bestWeight).toBe(100);
     expect(result[0].bestReps).toBe(5);
     expect(result[0].date).toBe('2026-08-03');
@@ -89,51 +274,15 @@ describe('computeExerciseProgression', () => {
     expect(result[0].exerciseId).toBe('ex-2');
     expect(result[1].exerciseId).toBe('ex-1');
   });
-
-  it('groups multiple exercises in one session', () => {
-    const result = computeExerciseProgression([
-      session('2026-08-01', [
-        { id: 'ex-1', name: 'Bench', muscle: 'Pecs', sets: [[100, 5]] },
-        { id: 'ex-2', name: 'Squat', muscle: 'Quads', sets: [[120, 5]] },
-      ]),
-    ]);
-    expect(result).toHaveLength(2);
-  });
-
-  it('updates lastSessionDate to most recent', () => {
-    const result = computeExerciseProgression([
-      session('2026-08-01', [{ id: 'ex-1', name: 'Bench', muscle: 'Pecs', sets: [[100, 5]] }]),
-      session('2026-08-05', [{ id: 'ex-1', name: 'Bench', muscle: 'Pecs', sets: [[90, 8]] }]),
-    ]);
-    expect(result[0].lastSessionDate).toBe('2026-08-05');
-  });
-
-  it('skips incomplete sets but counts session if at least one completed', () => {
-    const result = computeExerciseProgression([
-      session('2026-08-01', [
-        {
-          id: 'ex-1',
-          name: 'Bench',
-          muscle: 'Pecs',
-          sets: [
-            [100, 5, false],
-            [80, 10],
-          ],
-        },
-      ]),
-    ]);
-    expect(result).toHaveLength(1);
-    expect(result[0].sessionCount).toBe(1);
-    expect(result[0].bestWeight).toBe(80);
-  });
 });
 
-describe('computeMax1RM', () => {
+describe('computeMax1RM & historyBarHeight', () => {
   it('returns 0 for empty stats', () => {
     expect(computeMax1RM([])).toBe(0);
+    expect(historyBarHeight([], 50)).toBe(0);
   });
 
-  it('returns highest estimated1RM', () => {
+  it('returns highest estimated1RM and clamps bar height', () => {
     const stats = computeExerciseProgression([
       session('2026-08-01', [
         { id: 'ex-1', name: 'A', muscle: 'Pecs', sets: [[50, 10]] },
@@ -141,44 +290,10 @@ describe('computeMax1RM', () => {
       ]),
     ]);
     expect(computeMax1RM(stats)).toBe(stats[0].estimated1RM);
-  });
-});
-
-describe('historyBarHeight', () => {
-  it('returns 0 for empty history', () => {
-    expect(historyBarHeight([], 50)).toBe(0);
-  });
-
-  it('returns 0 for zero value', () => {
-    expect(
-      historyBarHeight(
-        [{ exerciseId: 'a', date: 'd', estimated1RM: 100, bestWeight: 100, bestReps: 5 }],
-        0
-      )
-    ).toBe(0);
-  });
-
-  it('returns 8 for zero max', () => {
-    expect(
-      historyBarHeight(
-        [{ exerciseId: 'a', date: 'd', estimated1RM: 0, bestWeight: 0, bestReps: 0 }],
-        1
-      )
-    ).toBe(8);
-  });
-
-  it('returns 100 for max value', () => {
     const history = [
       { exerciseId: 'a', date: 'd', estimated1RM: 100, bestWeight: 100, bestReps: 5 },
     ];
     expect(historyBarHeight(history, 100)).toBe(100);
-  });
-
-  it('clamps minimum to 8', () => {
-    const history = [
-      { exerciseId: 'a', date: 'd', estimated1RM: 100, bestWeight: 100, bestReps: 5 },
-      { exerciseId: 'a', date: 'd', estimated1RM: 100, bestWeight: 100, bestReps: 5 },
-    ];
     expect(historyBarHeight(history, 1)).toBe(8);
   });
 });

@@ -5,7 +5,7 @@ export default {
   edit: 'Modifier',
   add: 'Ajouter',
   actions: 'Actions',
-  loading: 'Chargement...',
+  loading: 'Chargement…',
   noData: 'Aucune donnée',
   confirm: 'Confirmer',
   back: 'Retour',

@@ -72,6 +72,17 @@ describe('benchmarkBadge', () => {
     expect(benchmarkBadge('p75-p90')).toContain('75');
     expect(benchmarkBadge('p90+')).toContain('90');
   });
+
+  it('uses localized percentile labels when provided', () => {
+    const enPctls = {
+      benchmarksPctl50: '50th',
+      benchmarksPctl75: '75th',
+      benchmarksPctl90: '90th',
+    };
+    expect(benchmarkBadge('p50-p75', enPctls)).toContain('50th');
+    expect(benchmarkBadge('p75-p90', enPctls)).toContain('75th');
+    expect(benchmarkBadge('p90+', enPctls)).toContain('90th');
+  });
 });
 
 describe('renderVolumeChart', () => {

@@ -1,13 +1,14 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-interface Props extends HTMLAttributes<'div'> {
+interface Props extends HTMLAttributes<'input'> {
   placeholder?: string;
   label?: string;
+  inputClass?: string;
   class?: string;
 }
 
-const { placeholder, label, class: className = '', ...rest } = Astro.props;
+const { placeholder, label, inputClass = '', class: className = '', ...rest } = Astro.props;
 import Icon from './Icon.astro';
 ---
 
@@ -15,7 +16,7 @@ import Icon from './Icon.astro';
   <Icon name="searchLine" size={18} />
   <input
     type="search"
-    class="search-input__field"
+    class:list={['search-input__field', inputClass]}
     placeholder={placeholder}
     aria-label={label}
     {...rest}

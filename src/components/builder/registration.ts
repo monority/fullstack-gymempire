@@ -5,7 +5,7 @@ import { registerAlpine, getAlpine } from '../../lib/alpine';
 import { createSessionBuilderApp } from './sessionBuilder';
 import { pickBuilderLabels } from './builderLabels';
 import { exerciseCard } from './exerciseCard';
-import { t, getLocale, localizedPath, DATE_LOCALE } from '../../i18n/client';
+import { t, getLocale, localizedPath, DATE_LOCALE, trExercise, trMuscle } from '../../i18n/client';
 
 export function registerBuilder(): void {
   const LABELS = t(getLocale());
@@ -32,6 +32,8 @@ export function registerBuilder(): void {
       search: window.location.search,
       today: () => localDateKey(new Date()),
       locale: DATE_LOCALE(),
+      translateExercise: trExercise,
+      translateMuscle: trMuscle,
       localizedPath,
       host: {
         expose: (sessions) => {

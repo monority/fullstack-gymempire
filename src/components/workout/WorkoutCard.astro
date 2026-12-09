@@ -76,9 +76,9 @@ const hiddenCount = Math.max(0, exercises.length - visibleExercises.length);
       <div class="workout-record__exercises">
         {visibleExercises.map((ex) => (
           <span class="workout-record__ex">
-            {trExercise(ex.name)}{' '}
+            {trExercise(ex.name, locale)}{' '}
             <small class="workout-record__ex-detail">
-              {trMuscle(ex.muscle)} · {ex.setCount}
+              {trMuscle(ex.muscle, locale)} · {ex.setCount}
             </small>
           </span>
         ))}

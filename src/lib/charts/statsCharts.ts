@@ -51,14 +51,17 @@ export interface BenchmarkRowView {
 }
 
 /** Percentile badge below a benchmark value; no badge under p50. */
-export function benchmarkBadge(band: PercentileBand | null): string {
+export function benchmarkBadge(
+  band: PercentileBand | null,
+  labels?: Pick<StatsChartLabels, 'benchmarksPctl50' | 'benchmarksPctl75' | 'benchmarksPctl90'>
+): string {
   const lower: Record<string, string> = {
-    'p50-p75': '50',
-    'p75-p90': '75',
-    'p90+': '90',
+    'p50-p75': labels?.benchmarksPctl50 ?? '50ᵉ',
+    'p75-p90': labels?.benchmarksPctl75 ?? '75ᵉ',
+    'p90+': labels?.benchmarksPctl90 ?? '90ᵉ',
   };
   if (!band || !(band in lower)) return '';
-  return `<span class="stats__bench-badge">≥ ${lower[band]}ᵉ</span>`;
+  return `<span class="stats__bench-badge">≥ ${lower[band]}</span>`;
 }
 
 /** 12-week weekly volume: area + line chart. */
@@ -333,7 +336,7 @@ export function renderBenchmarksTable(
       return `
               <tr class="stats__bench-row${isTop ? ' stats__bench-row--top' : ''}">
                 <th scope="row">${svgEscape(deps.trExercise(row.exercise))}</th>
-                <td class="stats__bench-value">${value}${benchmarkBadge(row.band)}</td>
+                <td class="stats__bench-value">${value}${benchmarkBadge(row.band, labels)}</td>
                 <td>${deps.formatNumber(row.p50)}</td>
                 <td>${deps.formatNumber(row.p75)}</td>
                 <td>${deps.formatNumber(row.p90)}</td>

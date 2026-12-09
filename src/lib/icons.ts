@@ -194,6 +194,12 @@ export const icons = {
       w,
       h
     ),
+  menu: (w?: number, h?: number) =>
+    svg(
+      '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>',
+      w,
+      h
+    ),
   infoCircle: (w?: number, h?: number) =>
     svgCustom(
       '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',

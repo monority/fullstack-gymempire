@@ -7,38 +7,10 @@
     scroll-margin-top: calc(var(--topbar-height, 6.4rem) + 1rem);
   }
 
-  .rem__heading {
-    display: flex;
-    align-items: center;
-    gap: 1.6rem;
-    min-width: 0;
-  }
-
-  .rem__heading-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 3.6rem;
-    height: 3.6rem;
-    flex-shrink: 0;
-    color: var(--color-accent-text);
-    border-radius: var(--radius-md);
-    border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
-    background: color-mix(in srgb, var(--color-accent) 12%, transparent);
-  }
-
-  .rem__heading-desc {
-    font-size: 1.2rem;
-    color: var(--color-muted);
-    margin: 0;
-    line-height: 1.4;
-  }
-
   .rem__rows {
     display: flex;
     flex-direction: column;
     gap: 0;
-    margin-top: 1.2rem;
   }
 
   .rem__row {
@@ -46,8 +18,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 3.2rem;
-    padding: 1.6rem 0;
-    border-bottom: 1px solid var(--alpha-bg-soft);
+    padding: 1.4rem 0;
+    border-bottom: 1px solid var(--color-border-subtle);
   }
   .rem__row:first-child {
     padding-top: 0;
@@ -94,8 +66,8 @@
     font-size: 1.1rem;
     font-weight: 700;
     letter-spacing: 0.02em;
-    height: 4.4rem;
-    min-width: 4.8rem;
+    height: var(--control-height-md);
+    min-width: var(--control-height-lg);
     padding: 0 0.8rem;
     cursor: pointer;
     transition:
@@ -113,7 +85,6 @@
     background-color: var(--color-accent);
     border-color: var(--color-accent);
     color: var(--color-accent-foreground);
-    box-shadow: var(--shadow-1);
   }
 
   .rem__day:focus-visible {
@@ -130,11 +101,11 @@
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    height: 4.4rem;
-    padding: 0 1.2rem;
-    background: var(--color-surface-2);
+    height: var(--control-height-md);
+    padding: 0 var(--control-pad-x);
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-control);
     transition:
       border-color var(--transition-fast),
       box-shadow var(--transition-fast),
@@ -148,7 +119,7 @@
   .rem__time-wrap:focus-within {
     border-color: var(--color-accent);
     box-shadow: var(--focus-ring);
-    background-color: var(--color-surface-2);
+    background-color: var(--color-surface);
   }
 
   .rem__time-wrap:has(.rem__time:disabled) {
@@ -256,10 +227,6 @@
     }
     .rem__days {
       justify-content: flex-start;
-    }
-    .rem__heading-icon {
-      width: 3.2rem;
-      height: 3.2rem;
     }
   }
 
@@ -447,5 +414,57 @@
     .exercise-card__sets-header {
       padding: 0.8rem 0.4rem;
     }
+  }
+
+  /* ── VideoCard (YouTube démo unifiée) ── */
+  .yt-card {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 1rem 1.2rem;
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    text-decoration: none;
+    color: var(--color-text);
+    transition: border-color var(--transition-fast);
+  }
+
+  .yt-card:hover {
+    border-color: var(--color-text);
+  }
+
+  .yt-card:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  .yt-card__thumb {
+    width: 5.4rem;
+    height: 3.6rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-text);
+    color: var(--color-bg);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .yt-card__thumb svg polygon {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  .yt-card__meta strong {
+    display: block;
+    font-size: 1.4rem;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .yt-card__meta small {
+    display: block;
+    font-size: 1.25rem;
+    color: var(--color-muted);
   }
 }

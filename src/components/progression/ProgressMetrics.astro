@@ -1,0 +1,38 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { Dictionary } from '../../i18n/types';
+import MetricStrip from '../ui/MetricStrip.astro';
+
+interface Props extends HTMLAttributes<'div'> {
+  labels: Dictionary['progression'];
+  class?: string;
+}
+
+const { labels, class: className = '', ...rest } = Astro.props;
+---
+
+<MetricStrip
+  variant="compact"
+  class:list={['prog-metrics', className]}
+  items={[
+    {
+      label: labels.thisWeek,
+      valueExpr: 'weekGoalText',
+      initialValue: '0 / 3',
+      valueClass: 'prog-metrics__val',
+    },
+    {
+      label: labels.consistency,
+      valueExpr: 'streakText',
+      initialValue: `0 ${labels.daysShort}`,
+      valueClass: 'prog-metrics__val',
+    },
+    {
+      label: labels.sessionsThisMonth,
+      valueExpr: 'monthSessions',
+      initialValue: '0',
+      valueClass: 'prog-metrics__val',
+    },
+  ]}
+  {...rest}
+/>

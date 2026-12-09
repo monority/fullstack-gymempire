@@ -4,32 +4,24 @@ import { resolveLocale } from '../../i18n';
 /** Composant sans props — contrat explicite (ratchet CSS). */
 interface Props {}
 import { t } from '../../i18n';
-import Card from '../ui/Card.astro';
-import CardHeader from '../ui/CardHeader.astro';
-import CardTitle from '../ui/CardTitle.astro';
-import CardContent from '../ui/CardContent.astro';
 import EmptyState from '../ui/EmptyState.astro';
 const locale = resolveLocale(Astro.url.pathname);
 const L = t(locale);
 ---
 
-<Card>
-  <CardHeader>
-    <div class="poids__chart-header">
-      <CardTitle>{L.poids.chartTitle}</CardTitle>
-      <span class="poids__record-count" x-show="records.length > 0">
-        <span x-text="records.length"></span>
-        {L.poids.entrySingular}
-        <span x-show="records.length > 1">s</span>
-      </span>
-    </div>
-  </CardHeader>
-  <CardContent>
-    <template x-if="records.length === 0">
-      <EmptyState iconName="scale" title={L.poids.empty} description={L.poids.addFirst} />
-    </template>
-    <template x-if="records.length > 0">
-      <div class="poids__chart-wrap" x-html="renderChart()"></div>
-    </template>
-  </CardContent>
-</Card>
+<section class="poids__section">
+  <div class="poids__chart-header">
+    <h2 class="poids__section-title">{L.poids.chartTitle}</h2>
+    <span class="poids__record-count" x-show="records.length > 0">
+      <span x-text="records.length"></span>
+      <span x-show="records.length === 1">{L.poids.entrySingular}</span>
+      <span x-show="records.length > 1">{L.poids.entryPlural}</span>
+    </span>
+  </div>
+  <template x-if="records.length === 0">
+    <EmptyState iconName="scale" title={L.poids.empty} description={L.poids.addFirst} />
+  </template>
+  <template x-if="records.length > 0">
+    <div class="poids__chart-wrap" x-html="renderChart()"></div>
+  </template>
+</section>

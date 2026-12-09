@@ -1,11 +1,10 @@
 /**
- * logique Alpine de la page de connexion (faux gate local).
+ * Logique Alpine de la page de connexion (faux gate local).
  * Le DOM, localStorage et la navigation sont injectés.
  */
 
 import { setAuth, isAuthenticated } from '../../lib/auth';
 import { loginWithDemoAccount } from '../../lib/demo-account';
-import { icons } from '../../lib/icons';
 
 export interface LoginAppDeps {
   labels: {
@@ -18,11 +17,7 @@ export interface LoginAppDeps {
     switchToLight: string;
     switchToDark: string;
     switchLocaleAria: string;
-    errors: {
-      emailRequired: string;
-      emailInvalid: string;
-      passwordRequired: string;
-    };
+    errors: Record<'emailRequired' | 'emailInvalid' | 'passwordRequired', string>;
   };
   locale(): 'fr' | 'en';
   localizedPath(path: string): string;
@@ -60,10 +55,6 @@ export interface LoginApp {
   loading: boolean;
   theme: 'dark' | 'light';
   locale: 'fr' | 'en';
-  switchToLight: string;
-  switchToDark: string;
-  switchLocaleAria: string;
-  icons: { eye: () => string; eyeOff: () => string };
   labels: LoginAppDeps['labels'];
   init(): void;
   toggleTheme(): void;
@@ -85,13 +76,8 @@ export function createLoginApp(deps: LoginAppDeps): LoginApp {
     showPassword: false,
     showSignupMessage: false,
     loading: false,
-    theme: 'dark',
+    theme: 'light',
     locale: deps.locale(),
-    switchToLight: labels.switchToLight,
-    switchToDark: labels.switchToDark,
-    switchLocaleAria: labels.switchLocaleAria,
-    // Le template appelle icons.eye() / icons.eyeOff() : on expose les fonctions.
-    icons: { eye: icons.eye, eyeOff: icons.eyeOff },
     labels,
 
     init() {
@@ -108,12 +94,15 @@ export function createLoginApp(deps: LoginAppDeps): LoginApp {
         // Mode privé / quota dépassé : le thème reste appliqué en mémoire.
       }
     },
+
     isDark() {
       return this.theme === 'dark';
     },
+
     get langTarget() {
       return this.locale === 'en' ? 'FR' : 'EN';
     },
+
     toggleLocale() {
       const target = this.locale === 'en' ? 'fr' : 'en';
       const path = target === 'fr' ? '/login' : '/en/login';
@@ -123,8 +112,6 @@ export function createLoginApp(deps: LoginAppDeps): LoginApp {
     submit() {
       this.error = '';
       const email = this.email.trim();
-      const password = this.password;
-
       if (!email) {
         this.error = labels.errors.emailRequired;
         return;
@@ -133,7 +120,7 @@ export function createLoginApp(deps: LoginAppDeps): LoginApp {
         this.error = labels.errors.emailInvalid;
         return;
       }
-      if (!password) {
+      if (!this.password) {
         this.error = labels.errors.passwordRequired;
         return;
       }

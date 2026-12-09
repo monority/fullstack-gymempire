@@ -78,12 +78,12 @@ const ariaLabel = `${index} · ${weight} ${L.common.kg} × ${reps} ${L.common.re
   .set-row__reps {
     color: var(--color-text);
     font-size: 1.5rem;
-    font-weight: 750;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
 
   .set-row__x {
-    color: var(--color-accent-text);
+    color: var(--color-muted);
     font-size: 1.3rem;
     text-align: center;
   }
@@ -92,15 +92,15 @@ const ariaLabel = `${index} · ${weight} ${L.common.kg} × ${reps} ${L.common.re
     margin-left: 0.4rem;
     color: var(--color-muted);
     font-size: 1rem;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .set-row__type {
-    padding: 0.4rem 0.6rem;
-    color: var(--color-info);
+    padding: 0.3rem 0.6rem;
+    color: var(--color-muted);
     font-size: 0.95rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 
@@ -110,7 +110,17 @@ const ariaLabel = `${index} · ${weight} ${L.common.kg} × ${reps} ${L.common.re
     text-align: center;
   }
   .set-row__check--completed {
-    color: var(--color-accent-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    margin: 0 auto;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-success);
+    color: var(--color-success-foreground);
+    font-size: 1.1rem;
+    font-weight: 700;
   }
 
   @media (max-width: 480px) {

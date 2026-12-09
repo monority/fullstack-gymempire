@@ -18,6 +18,10 @@ import {
   computeWeeklyVolumeByDay,
   computeWeeklyActivityByDay,
   computeStreak,
+  estimateSessionMinutes,
+  pickUniqueSessionModels,
+  findLastExerciseWeight,
+  daysBetweenCalendarDates,
 } from '../dashboard-stats';
 import type { Session } from '../storage/types';
 
@@ -285,5 +289,44 @@ describe('computeWeeklyActivityByDay', () => {
     ];
     const activity = computeWeeklyActivityByDay(sessions, now);
     expect(activity.sessions.every((n) => n === 0)).toBe(true);
+  });
+});
+
+describe('TodayView helpers', () => {
+  it('estimates session duration from recorded duration or sets count', () => {
+    const s = makeSession('2026-11-17', [{ muscle: 'A', weight: 50, reps: 5 }]);
+    expect(estimateSessionMinutes(s)).toBe(15);
+    expect(estimateSessionMinutes({ ...s, duration: 2700 })).toBe(45);
+  });
+
+  it('picks unique session models prioritizing in-progress/planned over completed', () => {
+    const a = {
+      ...makeSession('2026-11-10', [{ muscle: 'A', weight: 50, reps: 5 }]),
+      id: 'a',
+      name: 'Push',
+    };
+    const b = {
+      ...makeSession('2026-11-15', [{ muscle: 'A', weight: 60, reps: 5 }]),
+      id: 'b',
+      name: 'Push',
+    };
+    const c = {
+      ...makeSession('2026-11-12', [{ muscle: 'B', weight: 70, reps: 5 }], 'planned'),
+      id: 'c',
+      name: 'Pull',
+    };
+    expect(pickUniqueSessionModels([a, b, c]).map((s) => s.id)).toEqual(['c', 'b']);
+  });
+
+  it('finds last logged positive weight for an exercise', () => {
+    const completed = makeSession('2026-11-15', [{ muscle: 'Pecs', weight: 82.5, reps: 8 }]);
+    const ex = completed.exercises[0];
+    expect(findLastExerciseWeight([completed], ex.exerciseId, ex.name)).toBe(82.5);
+  });
+
+  it('computes calendar days elapsed', () => {
+    expect(
+      daysBetweenCalendarDates(new Date(2026, 10, 15, 22, 0), new Date(2026, 10, 17, 6, 0))
+    ).toBe(2);
   });
 });
