@@ -30,11 +30,3 @@ test-output.log
 
 # jetbrains setting folder
 .idea/
-
-# local tooling / data
-.freebuff/
-
-# local tooling (not part of the application source)
-.opencode/
-.impeccable/questions/
-.impeccable/review/

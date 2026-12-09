@@ -25,8 +25,7 @@ const SOURCE_EXT = /\.(astro|ts|tsx|js|mjs|json|css|md|html)$/;
 
 function* walk(dir) {
   for (const entry of readdirSync(dir)) {
-    if (['node_modules', 'dist', '.astro', 'coverage', 'test-results', '.opencode'].includes(entry))
-      continue;
+    if (['node_modules', 'dist', '.astro', 'coverage', 'test-results'].includes(entry)) continue;
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) yield* walk(full);
     else if (SOURCE_EXT.test(entry)) yield full;

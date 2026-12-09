@@ -1,7 +1,7 @@
 # Règles de componentisation — Gym Empire
 
 > Document canonique. Toute extraction, tout nouveau composant et toute PR doit s'y conformer.
-> Les règles visuelles du design system (`.impeccable/design.json`) restent souveraines :
+> Les règles visuelles du design system (`src/styles/tokens/`) restent souveraines :
 > aucune componentisation ne doit introduire une couleur, une ombre, une typographie ou un
 > espacement qui les contredit.
 
