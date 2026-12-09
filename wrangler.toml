@@ -1,8 +1,17 @@
 name = "gym-empire"
-compatibility_date = "2026-04-01"
-pages_build_output_dir = "dist"
+main = "worker/index.ts"
+compatibility_date = "2026-01-01"
 
-[[d1_databases]]
-binding = "DB"
-database_name = "gym-empire-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# Lie la base D1 directement dans le dashboard Cloudflare Workers :
+# Settings -> Bindings -> D1 database -> Variable name: DB
+# Ou décommente ci-dessous avec ton vrai database_id :
+#
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "gym-empire-db"
+# database_id = "REPLACE_WITH_D1_DATABASE_ID"
