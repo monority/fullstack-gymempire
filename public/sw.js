@@ -15,7 +15,7 @@
  * and navigate between cached pages without a connection.
  * ───────────────────────────────────────────────────────────── */
 
-const VERSION = 'muscu-app-v10';
+const VERSION = 'muscu-app-v11';
 const STATIC_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 
@@ -143,6 +143,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   // Cross-origin (CDN, fonts, analytics…) — let the browser handle it.
   if (url.origin !== self.location.origin) return;
+  // Never intercept or cache authenticated API responses.
+  if (url.pathname.startsWith('/api/')) return;
 
   // 2) Static assets. Only Astro's prod bundles under /_astro/ carry
   //    content-hashed filenames → immutable → cache-first. Everything

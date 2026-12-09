@@ -1,4 +1,5 @@
 import { constantTimeEqual, hashPassword, sha256Hex } from '../_lib/crypto';
+import { checkRateLimit, getClientIp, rateLimitResponse } from '../_lib/rate-limit';
 import {
   buildSessionCookie,
   createSession,
@@ -8,6 +9,7 @@ import {
 } from '../_lib/session';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DEFAULT_MAX_USERS = 50;
 const encoder = new TextEncoder();
 
 interface RegisterBody {
@@ -17,7 +19,24 @@ interface RegisterBody {
   inviteCode?: unknown;
 }
 
+function hasControlChars(value: string): boolean {
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f) return true;
+  }
+  return false;
+}
+
+function resolveMaxUsers(raw?: string): number {
+  if (!raw) return DEFAULT_MAX_USERS;
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_MAX_USERS;
+}
+
 export const onRequestPost: PagesFunction = async ({ request, env }) => {
+  const limit = await checkRateLimit(env.DB, `register:${getClientIp(request)}`, 5, 15 * 60);
+  if (!limit.allowed) return rateLimitResponse(limit.retryAfter);
+
   const body = await readJson<RegisterBody>(request);
   if (!body) return json({ error: 'invalid_input' }, 400);
 
@@ -26,9 +45,15 @@ export const onRequestPost: PagesFunction = async ({ request, env }) => {
   const password = typeof body.password === 'string' ? body.password : '';
 
   if (
+    !email ||
+    email.length > 254 ||
+    hasControlChars(email) ||
     !EMAIL_RE.test(email) ||
     !name ||
     name.length > 80 ||
+    hasControlChars(name) ||
+    name.includes('<') ||
+    name.includes('>') ||
     password.length < 8 ||
     password.length > 256
   ) {
@@ -48,6 +73,14 @@ export const onRequestPost: PagesFunction = async ({ request, env }) => {
     ) {
       return json({ error: 'invalid_invite_code' }, 403);
     }
+  }
+
+  const maxUsers = resolveMaxUsers(env.MAX_USERS);
+  const countRow = await env.DB.prepare('SELECT COUNT(*) AS count FROM users').first<{
+    count: number;
+  }>();
+  if ((countRow?.count ?? 0) >= maxUsers) {
+    return json({ error: 'registration_closed' }, 403);
   }
 
   const existing = await env.DB.prepare('SELECT id FROM users WHERE email = ?')

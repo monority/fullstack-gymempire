@@ -23,6 +23,7 @@ export interface D1Database {
 export interface Env {
   DB: D1Database;
   INVITE_CODE?: string;
+  MAX_USERS?: string;
 }
 
 export interface EventContext<E = Env> {

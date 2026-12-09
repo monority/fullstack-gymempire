@@ -5,6 +5,8 @@ export type { Env, EventContext, PagesFunction, PublicUser } from './types';
 
 const COOKIE_NAME = 'gym_session';
 const SESSION_MAX_AGE = 2_592_000; // 30 jours
+const MAX_SESSIONS_PER_USER = 10;
+const encoder = new TextEncoder();
 
 export function json(data: unknown, status = 200, headers?: HeadersInit): Response {
   const out = new Headers(headers);
@@ -13,9 +15,21 @@ export function json(data: unknown, status = 200, headers?: HeadersInit): Respon
   return new Response(JSON.stringify(data), { status, headers: out });
 }
 
-export async function readJson<T = Record<string, unknown>>(request: Request): Promise<T | null> {
+export async function readJson<T = Record<string, unknown>>(
+  request: Request,
+  maxBytes = 8192
+): Promise<T | null> {
+  const contentLength = Number(request.headers.get('Content-Length') ?? '0');
+  if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+    return null;
+  }
+
   try {
-    const parsed: unknown = await request.json();
+    const raw = await request.text();
+    if (encoder.encode(raw).byteLength > maxBytes) {
+      return null;
+    }
+    const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return null;
     }
@@ -54,6 +68,25 @@ export async function createSession(db: D1Database, userId: string): Promise<str
   const nowSec = Math.floor(Date.now() / 1000);
   const expiresAt = nowSec + SESSION_MAX_AGE;
   const createdAt = new Date().toISOString();
+
+  await db
+    .prepare('DELETE FROM auth_sessions WHERE user_id = ? AND expires_at <= ?')
+    .bind(userId, nowSec)
+    .run();
+
+  await db
+    .prepare(
+      `DELETE FROM auth_sessions
+       WHERE user_id = ?
+         AND token_hash NOT IN (
+           SELECT token_hash FROM auth_sessions
+           WHERE user_id = ?
+           ORDER BY expires_at DESC, created_at DESC
+           LIMIT ?
+         )`
+    )
+    .bind(userId, userId, MAX_SESSIONS_PER_USER - 1)
+    .run();
 
   await db
     .prepare(

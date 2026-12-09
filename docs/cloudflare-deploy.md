@@ -12,6 +12,8 @@ Conserve le `database_id` affiché (pour le binding dans le dashboard ou pour d�
 
 ## 2. Appliquer le schéma SQL
 
+Le fichier [`db/schema.sql`](../db/schema.sql) crée les tables `users`, `auth_sessions`, `user_snapshots` et `rate_limits` (utilisée pour le rate-limiting des endpoints d'authentification et de synchronisation).
+
 ```bash
 npx wrangler d1 execute gym-empire-db --remote --file=./db/schema.sql
 ```
@@ -22,15 +24,17 @@ Pour tester en local avec Wrangler :
 npx wrangler d1 execute gym-empire-db --local --file=./db/schema.sql
 ```
 
-## 3. Configurer le code d'invitation (optionnel)
+## 3. Configurer les variables optionnelles (`INVITE_CODE`, `MAX_USERS`)
 
-Si tu veux restreindre les inscriptions aux personnes disposant d'un code, ajoute le secret `INVITE_CODE` dans le dashboard Cloudflare Workers (**Settings → Variables and Secrets**) ou en CLI :
+- **`INVITE_CODE`** (secret optionnel) : si tu veux restreindre les inscriptions aux personnes disposant d'un code, ajoute le secret `INVITE_CODE` dans le dashboard Cloudflare Workers (**Settings → Variables and Secrets**) ou en CLI :
 
 ```bash
 npx wrangler secret put INVITE_CODE
 ```
 
 Si `INVITE_CODE` n'est pas défini, l'inscription est ouverte sans code.
+
+- **`MAX_USERS`** (variable optionnelle, défaut `50`) : plafonne le nombre total de comptes enregistrables dans D1 afin de protéger la base contre le spam d'inscriptions (retourne `403 registration_closed` une fois la limite atteinte). Définis-la dans **Settings → Variables and Secrets** ou dans `wrangler.toml` sous `[vars]` si tu veux ajuster ce plafond.
 
 ## 4. Lier la base D1 au Worker
 
