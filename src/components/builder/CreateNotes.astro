@@ -40,8 +40,10 @@ const L = t(locale);
       </div>
 
       <div class="create__field">
-        <label class="create__label">{L.builder.fatigueTitle}</label>
-        <div class="create__fatigue-group" role="radiogroup" aria-label={L.builder.fatigueAria}>
+        <span id="create-fatigue-label" class="create__label">
+          {L.builder.fatigueTitle}
+        </span>
+        <div class="create__fatigue-group" role="group" aria-labelledby="create-fatigue-label">
           <template x-for="i in 5" :key="'fat-' + i">
             <button
               type="button"
@@ -58,8 +60,10 @@ const L = t(locale);
       </div>
 
       <div class="create__field">
-        <label class="create__label">{L.builder.moodTitle}</label>
-        <div class="create__mood-group" role="radiogroup" aria-label={L.builder.moodAria}>
+        <span id="create-mood-label" class="create__label">
+          {L.builder.moodTitle}
+        </span>
+        <div class="create__mood-group" role="group" aria-labelledby="create-mood-label">
           <button
             type="button"
             class="ses-mood-btn create__mood-btn"

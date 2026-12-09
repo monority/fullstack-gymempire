@@ -64,6 +64,22 @@
     padding: 0.8rem 0;
   }
 
+  .create__footer-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 0.8rem;
+  }
+
+  @media (max-width: 640px) {
+    .create__footer-actions {
+      justify-content: stretch;
+    }
+
+    .create__footer-actions .button {
+      width: 100%;
+    }
+  }
+
   @media (max-width: 520px) {
     .create__info-grid {
       grid-template-columns: 1fr;

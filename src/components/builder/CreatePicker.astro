@@ -6,167 +6,191 @@ interface Props {}
 
 import Dialog from '../ui/Dialog.astro';
 import Button from '../ui/Button.astro';
-import Badge from '../ui/Badge.astro';
 import Icon from '../ui/Icon.astro';
 import SearchInput from '../ui/SearchInput.astro';
+import Segmented from '../ui/Segmented.astro';
 import { TRAINING_TEMPLATES } from '../../lib/templates';
 
 const locale = resolveLocale(Astro.url.pathname);
 const L = t(locale);
+const pickerTabs = [
+  { value: 'exercises', label: L.builder.exercisesTab },
+  { value: 'templates', label: L.builder.templates },
+];
 ---
 
 <Dialog id="ses-picker-dialog" title={L.builder.pickerTitle}>
   <div class="create__picker">
-    <div class="create__picker-search">
-      <SearchInput
-        class="create__picker-search-field"
-        inputClass="create__picker-input ses-search-input"
-        placeholder={L.builder.searchPlaceholder}
-        label={L.builder.searchAria}
-        x-model="exerciseSearch"
-        x-ref="pickerSearch"
-        @keydown.escape="closeDialogById('ses-picker-dialog')"
-        autocomplete="off"
+    <div class="create__picker-head">
+      <Segmented
+        model="pickerTab"
+        items={pickerTabs}
+        ariaLabel={L.builder.pickerTabsAria}
+        class="create__picker-seg"
       />
-      <button
-        type="button"
-        class="create__picker-clear"
-        x-show="exerciseSearch.trim() !== '' || exerciseMuscleFilter !== ''"
-        @click="exerciseSearch = ''; exerciseMuscleFilter = ''; $refs.pickerSearch.focus()"
-        aria-label={L.common.clear}
-        title={L.common.clear}
-      >
-        <Icon name="closeX" size={16} />
-      </button>
-    </div>
 
-    <div class="create__picker-filters" role="group" aria-label={L.builder.allMuscles}>
-      <button
-        type="button"
-        class="f-pill"
-        :class="{ active: exerciseMuscleFilter === '' }"
-        :aria-pressed="(exerciseMuscleFilter === '').toString()"
-        @click="exerciseMuscleFilter = ''"
-      >
-        {L.builder.allMuscles}
-      </button>
-      <template x-for="muscle in muscleFilters" :key="muscle">
-        <button
-          type="button"
-          class="f-pill"
-          :class="{ active: exerciseMuscleFilter === muscle }"
-          :aria-pressed="(exerciseMuscleFilter === muscle).toString()"
-          @click="exerciseMuscleFilter = muscle"
-          x-text="$store.i18n.trMuscle(muscle)"
-        ></button>
-      </template>
-    </div>
-
-    <div class="create__picker-templates" x-show="exerciseSearch.trim() === ''">
-      <div class="create__picker-templates-head">
-        <span class="create__picker-templates-title">{L.builder.templates}</span>
-        <span class="create__picker-templates-hint">{L.builder.templateHint}</span>
-      </div>
-      <div class="create__picker-templates-grid">
-        {TRAINING_TEMPLATES.map((tpl) => (
-          <button type="button" class="create__picker-tpl" @click={`loadTemplate('${tpl.id}')`}>
-            <span class="create__picker-tpl-main">
-              <span class="create__picker-tpl-name">{trTemplateName(tpl.name, locale)}</span>
-              <span class="create__picker-tpl-desc">
-                {trTemplateDesc(tpl.id, locale, tpl.description)}
-              </span>
-            </span>
-            <span class="create__picker-tpl-count u-tabular">
-              {tpl.exercises.length} {L.builder.exercisesWord}
-            </span>
-          </button>
-        ))}
-      </div>
-    </div>
-
-    <div class="create__picker-list" role="list">
-      <template x-if="availableExercises.length === 0">
-        <div class="create__picker-empty">
-          <p x-text="labels.emptyLibrary">{L.builder.emptyLibrary}</p>
-          <a
-            href={localizedPath('/exercises', locale)}
-            class="create__picker-empty-link"
-            x-text="labels.createExoLink"
-          >
-            {L.builder.createExoLink}
-          </a>
-        </div>
-      </template>
-
-      <template x-if="availableExercises.length > 0 && filteredExercises.length === 0 && exerciseSearch.trim() === ''">
-        <div class="create__picker-empty">
-          <p x-text="labels.allAdded">{L.builder.allAdded}</p>
-        </div>
-      </template>
-
-      <template x-if="availableExercises.length > 0 && filteredExercises.length === 0 && exerciseSearch.trim() !== ''">
-        <div class="create__picker-empty">
-          <p x-text="labels.noSearchMatch">{L.builder.noSearchMatch}</p>
-        </div>
-      </template>
-
-      <template x-for="ex in filteredExercises" :key="ex.id">
-        <div class="create__picker-item" role="listitem">
+      <div class="create__picker-controls" x-show="pickerTab === 'exercises'">
+        <div class="create__picker-search">
+          <SearchInput
+            class="create__picker-search-field"
+            inputClass="create__picker-input ses-search-input"
+            placeholder={L.builder.searchPlaceholder}
+            label={L.builder.searchAria}
+            x-model="exerciseSearch"
+            x-ref="pickerSearch"
+            @keydown.escape="closeDialogById('ses-picker-dialog')"
+            autocomplete="off"
+          />
           <button
             type="button"
-            class="create__picker-item-btn"
-            @click="addExercise(ex)"
-            :aria-label="labels.addExoAria + ' ' + $store.i18n.trExercise(ex.name) + ' ' + labels.toSession"
-          >
-            <span class="create__picker-item-name" x-text="$store.i18n.trExercise(ex.name)"></span>
-            <Badge
-              variant="category"
-              size="sm"
-              :class="'badge--cat-' + $store.i18n.muscleHue(ex.muscle)"
-              x-text="$store.i18n.trMuscle(ex.muscle)"
-            />
-          </button>
-          <button
-            type="button"
-            class="create__picker-tip-toggle"
-            @click="toggleTip(ex.id)"
-            :aria-expanded="isTipOpen(ex.id).toString()"
-            :aria-label="labels.showTipAria + ' ' + $store.i18n.trExercise(ex.name)"
-            title={L.builder.tipTitle}
-            x-show="hasTip(ex.name)"
-          >
-            <Icon name="infoCircle" size={18} />
-          </button>
-          <p
-            class="create__picker-tip ses-picker-tip"
-            x-show="isTipOpen(ex.id) && hasTip(ex.name)"
+            class="create__picker-clear"
+            x-show="exerciseSearch.length > 0"
             x-cloak
+            @click="exerciseSearch = ''; $refs.pickerSearch.focus()"
+            aria-label={L.common.clear}
+            title={L.common.clear}
           >
-            <span x-text="getTip(ex.name)"></span>
-            <a
-              class="create__picker-tip-video ses-tip-video"
-              :href="getVideoUrl(ex.name)"
-              target="_blank"
-              rel="noopener noreferrer"
-              :aria-label="labels.videoAria + ' ' + $store.i18n.trExercise(ex.name) + ' ' + labels.onYoutube"
-              title={L.builder.videoTitle}
-            >
-              <Icon name="play" size={20} />
-              <span x-text="labels.seeTechnique">{L.builder.seeTechnique}</span>
-            </a>
-          </p>
+            <Icon name="closeX" size={16} />
+          </button>
         </div>
-      </template>
+
+        <div class="create__picker-filters" role="group" aria-label={L.builder.allMuscles}>
+          <button
+            type="button"
+            class="f-pill"
+            :class="{ active: exerciseMuscleFilter === '' }"
+            :aria-pressed="(exerciseMuscleFilter === '').toString()"
+            @click="exerciseMuscleFilter = ''"
+          >
+            {L.builder.allMuscles}
+          </button>
+          <template x-for="muscle in muscleFilters" :key="muscle">
+            <button
+              type="button"
+              class="f-pill"
+              :class="{ active: exerciseMuscleFilter === muscle }"
+              :aria-pressed="(exerciseMuscleFilter === muscle).toString()"
+              @click="exerciseMuscleFilter = muscle"
+              x-text="$store.i18n.trMuscle(muscle)"
+            ></button>
+          </template>
+        </div>
+      </div>
+    </div>
+
+    <div class="create__picker-body">
+      <div class="create__picker-list" role="list" x-show="pickerTab === 'exercises'">
+        <template x-if="availableExercises.length === 0">
+          <div class="create__picker-empty">
+            <p x-text="labels.emptyLibrary">{L.builder.emptyLibrary}</p>
+            <a
+              href={localizedPath('/exercises', locale)}
+              class="create__picker-empty-link"
+              x-text="labels.createExoLink"
+            >
+              {L.builder.createExoLink}
+            </a>
+          </div>
+        </template>
+
+        <template x-if="availableExercises.length > 0 && filteredExercises.length === 0 && exerciseSearch.trim() === ''">
+          <div class="create__picker-empty">
+            <p x-text="labels.allAdded">{L.builder.allAdded}</p>
+          </div>
+        </template>
+
+        <template x-if="availableExercises.length > 0 && filteredExercises.length === 0 && exerciseSearch.trim() !== ''">
+          <div class="create__picker-empty">
+            <p x-text="labels.noSearchMatch">{L.builder.noSearchMatch}</p>
+          </div>
+        </template>
+
+        <template x-for="ex in filteredExercises" :key="ex.id">
+          <div class="create__picker-item" role="listitem">
+            <button
+              type="button"
+              class="create__picker-item-btn"
+              @click="addExercise(ex)"
+              :aria-label="labels.addExoAria + ' ' + $store.i18n.trExercise(ex.name) + ' ' + labels.toSession"
+            >
+              <span class="create__picker-item-meta">
+                <span
+                  class="create__picker-item-name"
+                  x-text="$store.i18n.trExercise(ex.name)"
+                ></span>
+                <span
+                  class="create__picker-item-muscle"
+                  x-text="$store.i18n.trMuscle(ex.muscle)"
+                ></span>
+              </span>
+              <span class="create__picker-item-add" aria-hidden="true">
+                <Icon name="plus" size={16} />
+              </span>
+            </button>
+            <button
+              type="button"
+              class="create__picker-tip-toggle"
+              @click="toggleTip(ex.id)"
+              :aria-expanded="isTipOpen(ex.id).toString()"
+              :aria-label="labels.showTipAria + ' ' + $store.i18n.trExercise(ex.name)"
+              title={L.builder.tipTitle}
+              x-show="hasTip(ex.name)"
+            >
+              <Icon name="infoCircle" size={18} />
+            </button>
+            <p
+              class="create__picker-tip ses-picker-tip"
+              x-show="isTipOpen(ex.id) && hasTip(ex.name)"
+              x-cloak
+            >
+              <span x-text="getTip(ex.name)"></span>
+              <a
+                class="create__picker-tip-video ses-tip-video"
+                :href="getVideoUrl(ex.name)"
+                target="_blank"
+                rel="noopener noreferrer"
+                :aria-label="labels.videoAria + ' ' + $store.i18n.trExercise(ex.name) + ' ' + labels.onYoutube"
+                title={L.builder.videoTitle}
+              >
+                <Icon name="play" size={20} />
+                <span x-text="labels.seeTechnique">{L.builder.seeTechnique}</span>
+              </a>
+            </p>
+          </div>
+        </template>
+      </div>
+
+      <div class="create__picker-templates" x-show="pickerTab === 'templates'" x-cloak>
+        <p class="create__picker-templates-hint">{L.builder.templateHint}</p>
+        <div class="create__picker-templates-grid">
+          {TRAINING_TEMPLATES.map((tpl) => (
+            <button type="button" class="create__picker-tpl" @click={`loadTemplate('${tpl.id}')`}>
+              <span class="create__picker-tpl-main">
+                <span class="create__picker-tpl-name">{trTemplateName(tpl.name, locale)}</span>
+                <span class="create__picker-tpl-desc">
+                  {trTemplateDesc(tpl.id, locale, tpl.description)}
+                </span>
+              </span>
+              <span class="create__picker-tpl-count u-tabular">
+                {tpl.exercises.length} {L.builder.exercisesWord}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   </div>
 
-  <div slot="footer">
+  <div slot="footer" class="create__picker-footer">
     <span class="create__picker-count" aria-live="polite">
       <span x-text="exercises.length"></span>{' '}
       <span x-text="exercises.length > 1 ? labels.exercisesWord : labels.exerciseWord"></span>{' '}
       {L.builder.addedWord}
     </span>
-    <Button variant="secondary" pill data-dialog-close>
+    <Button variant="primary" pill data-dialog-close x-show="exercises.length > 0" x-cloak>
+      {L.builder.done}
+    </Button>
+    <Button variant="secondary" pill data-dialog-close x-show="exercises.length === 0">
       {L.builder.close}
     </Button>
   </div>

@@ -7,14 +7,19 @@
   }
 
   .set-editor__row--table {
-    grid-template-columns: 3.2rem minmax(0, 1fr) 11.2rem 8rem 3.6rem;
+    grid-template-columns: 3.2rem minmax(0, 1fr) minmax(0, 1fr) 3.6rem;
     padding: 0.5rem 0;
   }
 
   .set-editor__row--card {
-    grid-template-columns: 3.2rem minmax(0, 1fr) 11.2rem 8rem 3.6rem;
+    grid-template-columns: 3.2rem minmax(0, 1fr) minmax(0, 1fr) 3.6rem;
     padding: 0.8rem 0;
     border-bottom: 1px solid var(--color-border);
+  }
+
+  :root[data-advanced='true'] .set-editor__row--table,
+  :root[data-advanced='true'] .set-editor__row--card {
+    grid-template-columns: 3.2rem minmax(0, 1fr) 11.2rem 8rem 3.6rem;
   }
 
   .set-editor__row--card:last-child {
@@ -38,7 +43,7 @@
   }
 
   @media (max-width: 640px) {
-    .set-editor__head {
+    :root[data-advanced='true'] .set-editor__head {
       display: none;
     }
   }
@@ -64,9 +69,16 @@
     display: none;
   }
 
+  .set-editor__type,
+  .set-editor__weight,
+  .set-editor__reps {
+    min-width: 0;
+  }
+
   .set-editor__select,
   .set-editor__input {
     width: 100%;
+    min-width: 0;
     height: var(--control-height-md);
     padding: 0 var(--control-pad-x);
     background-color: var(--color-surface);
@@ -174,6 +186,12 @@
   @media (max-width: 640px) {
     .set-editor__row--table,
     .set-editor__row--card {
+      grid-template-columns: 2.8rem minmax(0, 1fr) minmax(0, 1fr) var(--control-height-sm);
+      gap: 0.6rem;
+    }
+
+    :root[data-advanced='true'] .set-editor__row--table,
+    :root[data-advanced='true'] .set-editor__row--card {
       grid-template-columns: 1fr 1fr;
       grid-template-areas:
         'num action'
@@ -187,23 +205,23 @@
       border-radius: 0;
     }
 
-    .set-editor__num {
+    :root[data-advanced='true'] .set-editor__num {
       grid-area: num;
     }
-    .set-editor__type {
+    :root[data-advanced='true'] .set-editor__type {
       grid-area: type;
     }
-    .set-editor__weight {
+    :root[data-advanced='true'] .set-editor__weight {
       grid-area: weight;
     }
-    .set-editor__reps {
+    :root[data-advanced='true'] .set-editor__reps {
       grid-area: reps;
     }
-    .set-editor__action {
+    :root[data-advanced='true'] .set-editor__action {
       grid-area: action;
       justify-self: end;
     }
-    .set-editor__label {
+    :root[data-advanced='true'] .set-editor__label {
       display: block;
       margin-bottom: 0.35rem;
       color: var(--color-muted);

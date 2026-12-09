@@ -1,17 +1,17 @@
 ---
 import '../../../styles/components/builder-page.css';
-import '../../../styles/components/builder-library.css';
 
 import { resolveLocale, t, localizedPath } from '../../../i18n';
 
 import AppLayout from '../../../layouts/AppLayout.astro';
 import PageHeader from '../../../components/layout/PageHeader.astro';
 import BackLink from '../../../components/ui/BackLink.astro';
+import Button from '../../../components/ui/Button.astro';
+import Icon from '../../../components/ui/Icon.astro';
 
 import Input from '../../../components/ui/Input.astro';
 
 import CreateActionBar from '../../../components/builder/CreateActionBar.astro';
-import CreateLibraryPanel from '../../../components/builder/CreateLibraryPanel.astro';
 import CreateExerciseList from '../../../components/builder/CreateExerciseList.astro';
 import CreateNotes from '../../../components/builder/CreateNotes.astro';
 import CreatePicker from '../../../components/builder/CreatePicker.astro';
@@ -43,8 +43,6 @@ const isEditMode = Boolean(editId);
     <CreateActionBar />
 
     <div class="create__layout">
-      <CreateLibraryPanel />
-
       <div class="create__draft">
         <section class="create__section">
           <h2 class="create__section-title">{L.builder.infoTitle}</h2>
@@ -71,6 +69,15 @@ const isEditMode = Boolean(editId);
 
         <CreateExerciseList />
         <CreateNotes />
+
+        <div class="create__footer-actions" x-show="exercises.length > 0" x-cloak>
+          <Button variant="primary" pill :disabled="!canSave" @click="save()">
+            <Icon name="save" size={16} />
+            <span x-text="editSessionId ? labels.editSaveSession : labels.saveSession">
+              {L.builder.saveSession}
+            </span>
+          </Button>
+        </div>
       </div>
     </div>
 

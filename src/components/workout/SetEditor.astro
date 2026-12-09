@@ -62,7 +62,7 @@ const {
 <div class:list={['set-editor__row', `set-editor__row--${variant}`]} role="row">
   <div class="set-editor__num u-tabular" role="cell" x-text={numberExpr}></div>
 
-  <div class="set-editor__type" role="cell">
+  <div class="set-editor__type" role="cell" data-advanced-only>
     <span class="set-editor__label">{labels.type}</span>
     <select
       class="set-editor__select"

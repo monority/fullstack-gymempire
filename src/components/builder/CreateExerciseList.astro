@@ -1,9 +1,8 @@
 ---
-import { resolveLocale } from '../../i18n';
+import { resolveLocale, t, trTemplateName } from '../../i18n';
 
 /** Composant sans props — contrat explicite (ratchet CSS). */
 interface Props {}
-import { t } from '../../i18n';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import IconButton from '../ui/IconButton.astro';
@@ -11,9 +10,11 @@ import Badge from '../ui/Badge.astro';
 import SetEditor from '../workout/SetEditor.astro';
 import SetEditorHeader from '../workout/SetEditorHeader.astro';
 import { icons } from '../../lib/icons';
+import { TRAINING_TEMPLATES } from '../../lib/templates';
 
 const locale = resolveLocale(Astro.url.pathname);
 const L = t(locale);
+const quickTemplates = TRAINING_TEMPLATES.slice(0, 4);
 const setTypes = [
   { value: 'warmup', label: L.builder.types.warmup },
   { value: 'work', label: L.builder.types.work },
@@ -34,10 +35,24 @@ const setTypes = [
     <p class="create__empty-desc" x-text="labels.noExoDesc">
       {L.builder.noExoDesc}
     </p>
-    <Button variant="secondary" pill class="create__empty-add-btn" @click="openPicker()">
+    <Button variant="primary" pill class="create__empty-add-btn" @click="openPicker()">
       <Icon name="plus" size={18} />
       <span>{L.builder.addExercise}</span>
     </Button>
+    <div class="create__empty-templates" role="group" aria-label={L.builder.templates}>
+      <span class="create__empty-templates-label">{L.builder.templates}</span>
+      <div class="create__empty-templates-row">
+        {quickTemplates.map((tpl) => (
+          <button
+            type="button"
+            class="f-pill create__empty-tpl-pill"
+            @click={`loadTemplate('${tpl.id}')`}
+          >
+            {trTemplateName(tpl.name, locale)}
+          </button>
+        ))}
+      </div>
+    </div>
   </div>
 </template>
 
@@ -199,6 +214,7 @@ const setTypes = [
   class="create__validation"
   x-show="!canSave && (sessionName.trim() || exercises.length > 0)"
   x-cloak
+  aria-live="polite"
 >
   <template x-if="!sessionName.trim()">
     <span x-text="labels.needName">{L.builder.needName}</span>

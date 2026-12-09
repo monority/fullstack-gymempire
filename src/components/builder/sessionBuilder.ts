@@ -63,6 +63,7 @@ export interface SessionBuilderApp {
   allSessions: Session[];
   exerciseSearch: string;
   exerciseMuscleFilter: string;
+  pickerTab: 'exercises' | 'templates';
   sessionRpe: number | null;
   unit: ReturnType<typeof currentUnit>;
   sessionFatigue: number;
@@ -123,6 +124,7 @@ export function createSessionBuilderApp(deps: SessionBuilderDeps): SessionBuilde
     allSessions: [],
     exerciseSearch: '',
     exerciseMuscleFilter: '',
+    pickerTab: 'exercises',
     sessionRpe: null,
     unit: currentUnit(),
     sessionFatigue: 0,
@@ -236,7 +238,8 @@ export function createSessionBuilderApp(deps: SessionBuilderDeps): SessionBuilde
     },
 
     openPicker() {
-      // Recherche et filtre sont conservés d'une ouverture à l'autre.
+      // L'onglet revient sur les exercices ; recherche et filtre restent conservés.
+      this.pickerTab = 'exercises';
       host.openDialog('ses-picker-dialog');
       host.focusPickerSearch();
     },

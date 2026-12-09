@@ -13,7 +13,7 @@ const { labels, variant = 'table', unitExpr, actionLabel } = Astro.props;
   <div class="set-editor__num" role="columnheader">
     #
   </div>
-  <div class="set-editor__type" role="columnheader">
+  <div class="set-editor__type" role="columnheader" data-advanced-only>
     {labels.type}
   </div>
   <div class="set-editor__weight" role="columnheader">
