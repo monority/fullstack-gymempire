@@ -4,6 +4,9 @@ const mocks = vi.hoisted(() => ({
   setAuth: vi.fn(),
   isAuthenticated: vi.fn(),
   loginWithDemoAccount: vi.fn(),
+  cloudLogin: vi.fn(),
+  cloudRegister: vi.fn(),
+  cloudPull: vi.fn(),
 }));
 vi.mock('../../../lib/auth', () => ({
   setAuth: mocks.setAuth,
@@ -12,13 +15,19 @@ vi.mock('../../../lib/auth', () => ({
 vi.mock('../../../lib/demo-account', () => ({
   loginWithDemoAccount: mocks.loginWithDemoAccount,
 }));
+vi.mock('../../../lib/cloud-sync', () => ({
+  cloudLogin: mocks.cloudLogin,
+  cloudRegister: mocks.cloudRegister,
+  cloudPull: mocks.cloudPull,
+}));
 
-import { createLoginApp, isValidEmail, nameFromEmail } from '../loginApp';
+import { createLoginApp, isValidEmail, nameFromEmail, type LoginAppDeps } from '../loginApp';
 
 const labels = {
   defaultPseudo: 'Athlète',
   submit: 'Connexion',
   loading: 'Connexion…',
+  registerSubmit: 'Créer mon compte',
   showPassword: 'Afficher',
   hidePassword: 'Masquer',
   signupMessage: 'Bienvenue',
@@ -26,11 +35,17 @@ const labels = {
   switchToDark: 'Mode sombre',
   switchLocaleAria: 'Changer de langue',
   errors: {
+    nameRequired: 'Nom requis',
     emailRequired: 'Email requis',
     emailInvalid: 'Email invalide',
     passwordRequired: 'Mot de passe requis',
+    passwordTooShort: '8 caractères min',
+    invalid_credentials: 'Identifiants invalides',
+    email_taken: 'Email déjà utilisé',
+    invalid_invite_code: 'Code invalide',
+    authFailed: 'Échec',
   },
-};
+} as unknown as LoginAppDeps['labels'];
 
 function create(locale: 'fr' | 'en' = 'fr') {
   const navigated: string[] = [];
@@ -56,6 +71,9 @@ function create(locale: 'fr' | 'en' = 'fr') {
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.isAuthenticated.mockReturnValue(false);
+  mocks.cloudLogin.mockResolvedValue({ ok: true, mode: 'local' });
+  mocks.cloudRegister.mockResolvedValue({ ok: true, mode: 'local' });
+  mocks.cloudPull.mockResolvedValue(false);
 });
 
 describe('login pure helpers', () => {
@@ -78,28 +96,67 @@ describe('createLoginApp', () => {
     expect(navigated).toEqual(['/']);
   });
 
-  it('validates fields in order without calling auth', () => {
+  it('validates fields in order without calling auth', async () => {
     const { app } = create();
-    app.submit();
+    await app.submit();
     expect(app.error).toBe('Email requis');
     app.email = 'nope';
-    app.submit();
+    await app.submit();
     expect(app.error).toBe('Email invalide');
     app.email = 'a@b.com';
-    app.submit();
+    await app.submit();
     expect(app.error).toBe('Mot de passe requis');
     expect(mocks.setAuth).not.toHaveBeenCalled();
   });
 
-  it('authenticates and schedules the redirect', () => {
+  it('falls back to local auth when cloud returns local mode', async () => {
     const { app, scheduled } = create();
     app.email = 'jean.dupont@example.com';
     app.password = 'secret';
-    app.submit();
+    await app.submit();
     expect(mocks.setAuth).toHaveBeenCalledWith('jean.dupont@example.com', 'Jean Dupont');
+    expect(mocks.cloudPull).not.toHaveBeenCalled();
     expect(app.loading).toBe(true);
     expect(scheduled).toHaveLength(1);
     expect(scheduled[0].ms).toBe(240);
+  });
+
+  it('authenticates via cloud and pulls remote data', async () => {
+    mocks.cloudLogin.mockResolvedValue({
+      ok: true,
+      mode: 'cloud',
+      user: { id: 'u1', email: 'jean@example.com', name: 'Jean' },
+    });
+    const { app, scheduled } = create();
+    app.email = 'jean@example.com';
+    app.password = 'secret123';
+    await app.submit();
+    expect(mocks.setAuth).toHaveBeenCalledWith('jean@example.com', 'Jean');
+    expect(mocks.cloudPull).toHaveBeenCalledOnce();
+    expect(scheduled).toHaveLength(1);
+  });
+
+  it('supports register mode validation, errors, and registration', async () => {
+    const { app } = create();
+    app.error = 'stale';
+    app.setMode('register');
+    expect(app.error).toBe('');
+
+    await app.submit();
+    expect(app.error).toBe('Nom requis');
+
+    app.name = 'Alex';
+    app.email = 'alex@example.com';
+    app.password = 'short';
+    await app.submit();
+    expect(app.error).toBe('8 caractères min');
+
+    app.password = 'longenough123';
+    app.inviteCode = 'SECRET';
+    mocks.cloudRegister.mockResolvedValue({ ok: false, error: 'invalid_invite_code' });
+    await app.submit();
+    expect(app.loading).toBe(false);
+    expect(app.error).toBe('Code invalide');
   });
 
   it('toggles theme and persists it through the host', () => {

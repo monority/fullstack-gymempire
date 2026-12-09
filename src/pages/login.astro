@@ -9,6 +9,7 @@ import LoginHeader from '../components/layout/LoginHeader.astro';
 import Button from '../components/ui/Button.astro';
 import Icon from '../components/ui/Icon.astro';
 import Input from '../components/ui/Input.astro';
+import Segmented from '../components/ui/Segmented.astro';
 
 const locale = resolveLocale(Astro.url.pathname);
 const L = t(locale);
@@ -26,8 +27,36 @@ const L = t(locale);
         <p class="login__subtitle">{L.login.subtitle}</p>
       </div>
 
+      {/* ── Sélecteur Connexion / Inscription ── */}
+      <Segmented
+        model="mode"
+        ariaLabel={L.login.modeAria}
+        class="login__mode"
+        items={[
+          { value: 'login', label: L.login.modeLogin, action: "setMode('login')" },
+          { value: 'register', label: L.login.modeRegister, action: "setMode('register')" },
+        ]}
+      />
+
       {/* ── Formulaire principal ── */}
       <form class="login__form" aria-labelledby="login-title" @submit.prevent="submit" novalidate>
+        <div class="login__field" x-show="mode === 'register'" x-cloak>
+          <label for="login-name" class="login__label">
+            {L.login.name}
+          </label>
+          <Input
+            type="text"
+            id="login-name"
+            placeholder={L.login.namePlaceholder}
+            x-model="name"
+            @input="error = ''"
+            :required="mode === 'register'"
+            autocomplete="name"
+            bare
+            class="login__input"
+          />
+        </div>
+
         <div class="login__field">
           <label for="login-email" class="login__label">
             {L.login.email}
@@ -58,7 +87,7 @@ const L = t(locale);
               x-model="password"
               @input="error = ''"
               required
-              autocomplete="current-password"
+              :autocomplete="mode === 'register' ? 'new-password' : 'current-password'"
               bare
               class="login__input login__input--pw"
             />
@@ -79,6 +108,22 @@ const L = t(locale);
           </div>
         </div>
 
+        <div class="login__field" x-show="mode === 'register'" x-cloak>
+          <label for="login-invite" class="login__label">
+            {L.login.inviteCode}
+          </label>
+          <Input
+            type="text"
+            id="login-invite"
+            placeholder={L.login.inviteCodePlaceholder}
+            x-model="inviteCode"
+            @input="error = ''"
+            autocomplete="off"
+            bare
+            class="login__input"
+          />
+        </div>
+
         <p class="login__error" x-show="error" x-text="error" x-cloak role="alert"></p>
 
         <Button
@@ -90,7 +135,11 @@ const L = t(locale);
           :disabled="loading"
           class="login__submit"
         >
-          <span class="login__submit-label" x-show="!loading" x-text="labels.submit">
+          <span
+            class="login__submit-label"
+            x-show="!loading"
+            x-text="mode === 'register' ? labels.registerSubmit : labels.submit"
+          >
             {L.login.submit}
           </span>
           <span class="login__submit-loading" x-show="loading" x-cloak>

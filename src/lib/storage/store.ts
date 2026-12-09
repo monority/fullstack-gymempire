@@ -6,6 +6,12 @@
 import { isDemoAccount } from '../auth';
 
 let unlockedForSeed = false;
+let writeListener: (() => void) | null = null;
+
+/** Enregistre un callback appelé après chaque écriture réelle (hors démo/seed). */
+export function onStoreWrite(fn: (() => void) | null): void {
+  writeListener = fn;
+}
 
 /** Exécute un bloc en autorisant les écritures, même en compte démo. */
 export function withUnlockedWrites<T>(fn: () => T): T {
@@ -57,6 +63,7 @@ export function setStore<T>(key: string, value: T): void {
   if (!unlockedForSeed && isDemoAccount()) return;
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
+    if (!unlockedForSeed) writeListener?.();
   } catch {
     // Quota exceeded, private mode, or storage disabled — silently no-op
   }

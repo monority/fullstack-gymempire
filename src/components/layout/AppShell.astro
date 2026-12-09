@@ -45,13 +45,19 @@ const L = t(locale);
   import { registerLocale } from './localeRegistration';
   import { registerQuickRest } from './quickRestRegistration';
   import { getAuth, clearAuth } from '../../lib/auth';
+  import { cloudLogout, initCloudSync } from '../../lib/cloud-sync';
   import { logoutFromDemoAccount } from '../../lib/demo-account';
   import { localizedPath, getLocale } from '../../i18n/locale';
   import { isDockTabActive, type DockTab } from '../../lib/nav';
 
+  initCloudSync();
+
   document.addEventListener('click', (e) => {
     if ((e.target as HTMLElement | null)?.closest('[data-logout]')) {
-      if (!logoutFromDemoAccount()) clearAuth();
+      if (!logoutFromDemoAccount()) {
+        clearAuth();
+        void cloudLogout();
+      }
       window.location.href = localizedPath('/login', getLocale());
     }
   });

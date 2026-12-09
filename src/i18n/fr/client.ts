@@ -19,7 +19,7 @@ import calendrier from './calendrier';
 import calculateur from './calculateur';
 import timer from './timer';
 import settings from './settings';
-import login from './login';
+import { loginClient } from './login';
 import command from './command';
 
 const frClient: Dictionary = {
@@ -43,7 +43,7 @@ const frClient: Dictionary = {
   calculateur,
   timer,
   settings,
-  login,
+  login: loginClient as Dictionary['login'],
   ui: {} as Dictionary['ui'],
   command,
 };

@@ -9,16 +9,10 @@ export function registerLogin(): void {
   registerAlpine('loginApp', () =>
     createLoginApp({
       labels: {
-        defaultPseudo: LABELS.login.defaultPseudo,
-        submit: LABELS.login.submit,
-        loading: LABELS.login.loading,
-        showPassword: LABELS.login.showPassword,
-        hidePassword: LABELS.login.hidePassword,
-        signupMessage: LABELS.login.signupMessage,
+        ...LABELS.login,
         switchToLight: LABELS.layout.switchToLight,
         switchToDark: LABELS.layout.switchToDark,
         switchLocaleAria: LABELS.layout.switchLocale,
-        errors: LABELS.login.errors,
       },
       locale: () => (getLocale() === 'en' ? 'en' : 'fr'),
       localizedPath,
